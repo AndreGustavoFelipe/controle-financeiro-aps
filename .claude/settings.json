@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "VIGIA_LIMIAR": "95",
+    "VIGIA_LIMIAR_AGENTE": "85",
+    "CLAUDE_CODE_FORK_SUBAGENT": "0"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "\"C:/Users/imper/OneDrive/Documentos/APS SIMONE UNIFEBE/.claude/vigia/vigia.exe\" statusline",
+    "refreshInterval": 30
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/vigia/vigia.exe",
+            "args": [
+              "pre"
+            ],
+            "timeout": 605000
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(flutter *)",
+      "Bash(dart *)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git rev-parse *)",
+      "Bash(git push *)",
+      "Bash(git config *)",
+      "Bash(./.claude/vigia/vigia.exe *)",
+      "Bash(.claude/vigia/vigia.exe *)",
+      "Bash(mkdir *)",
+      "Bash(ls *)",
+      "Bash(cd *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(rm *)",
+      "Bash(cat *)",
+      "Bash(find *)",
+      "Bash(pwd)"
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+# Decisões
+
+Como responder: escreva na linha "Resposta:" ou diga na sessão pai ("aceito as recomendações", "D9: B").
+A sessão pai só usa decisão respondida. Decisão nova entra no fim.
+
+## D1 — Documento A3 x arquitetura
+O A3 especifica cliente-servidor (API Dart Frog, PostgreSQL, JWT, bcrypt, HTTPS, Riverpod, repositórios;
+RNF02–RNF07, figuras 6 a 10). O código segue a arquitetura (só local, drift, get_it + provider).
+- A (recomendado): o documento mantém a API como arquitetura-alvo; a 3.3.5 explica que o protótipo é local e
+  que a API entra depois só nos services; trocar Riverpod por provider + get_it e incluir drift no quadro de
+  ferramentas. Só o texto proposto, na spec 07.
+- B: reescrever o documento para a versão só local.
+Resposta: A (André, 01/12).
+
+## D2 — Pacotes fora da stack da arquitetura
+- (a) `fl_chart`: gráficos (só no extra x4). Alternativa: CustomPaint, sem pacote.
+- (b) `path_provider`: pasta do log diário do AppLogger (§7 da arquitetura). Sem ele, log só no console.
+- (c) `crypto`: hash da senha local. Necessário para a D3 = A.
+- (d) `flutter_localizations` (vem com o SDK): calendário e textos do Material em português.
+Recomendo aprovar os quatro.
+Resposta: aprovados os quatro (André, 01/12): "ok, aprovo."
+
+## D3 — Conta e login (RF01–RF03)
+Resposta: A (André, 01/12): "segue no A. deve ter um login."
+
+## D4 — Dados de exemplo
+Resposta: A, mínimo para os prints (André, 01/12): "sim, os dados também serão cadastrados durante os testes."
+
+## D5 — Escopo
+Fluxo principal: conta → registrar lançamento → histórico → limites com alertas → painel (saldo e totais).
+Demais telas com "Será implementada em breve.". Regra de corte: quinta 12h, semanal acima de 60% → orçamento
+"em breve". Extras na ordem da specs/00-spec-pai.md §3.
+Resposta: A (André, 01/12): "recomendado seguindo a regra de corte + em breve. caso tu termine tudo o que foi
+decidido inicialmente, e sobrar limite, podes dar continuidade ao que faltar."
+
+## D6 — Conferência visual (§11 da arquitetura)
+- A (recomendado): a pai segue para a próxima spec e lista o que conferir em ops/CONFERENCIA.md; tuas correções
+  entram como tarefa antes da spec seguinte.
+- B: a pai para a cada spec até você conferir.
+Resposta: A (André, 01/12).
+
+## D7 — Vigia
+Hook em 95% para qualquer ferramenta; abrir sub-sessão só abaixo de 85%; espera única até o reset.
+Resposta: A (André, 01/12): "ok. sobre o corte, analise o que consegue finalizar, oque nao dá tenta 'acabar
+incompleto' e usa o que sobrar do semanal pra fechar as pontas soltas."
+
+## D8 — Modelo e esforço
+Pai: Opus 5.5 medium. `executor`: Opus high. `executor-forte` (specs 01 e 04): Opus xhigh. `revisor`: Sonnet.
+Resposta: A (André, 01/12): "ok, mas vamos ter que configurar as permissões pra tu conseguir ter a liberdade de
+fazer essas trocas. coloque essa questão la no kit, ao dar inicio, para configurar certinho estas questões."
+→ ops/CONFIGURACAO.md.
+
+## D9 — Gasto do limite total do mês (RF17, RN05)
+O limite total é a soma dos limites das categorias (RN05). O "valor gasto" do total:
+- A (recomendado): todas as despesas do mês.
+- B: só as despesas das categorias que têm limite.
+Bloqueia: 04.
+Resposta: A (André, 01/12).
+
+## D10 — Detalhes assumidos nas specs
+Valem se você não vetar. Vete pelo número.
+1. Categorias padrão (RN03). Receitas: Salário, Renda extra, Rendimentos, Outras receitas.
+   Despesas: Alimentação, Moradia, Transporte, Saúde, Educação, Lazer, Contas e serviços, Compras, Outras despesas.
+2. Termo de consentimento: texto curto (os dados ficam só neste aparelho, usados só para o controle
+   financeiro; apagar o app apaga os dados). Você revisa o texto na conferência.
+3. E-mail guardado em minúsculas, sem espaços; senha só obrigatória (o A3 não define tamanho mínimo).
+4. Histórico sem filtro mostra tudo; filtros de período e de categoria, combináveis (extra x1).
+5. Lançamento com data futura é permitido (o saldo só conta até hoje, RN04).
+6. Editar lançamento cuja categoria foi desativada: pode manter a mesma (extra x1).
+7. Limites do mês: campo vazio = sem limite (remove o que havia).
+8. Ao passar de 100%, existem os dois alertas (80 e 100), cada um uma vez (RN06).
+9. Recorrência que começa dia 29, 30 ou 31: no mês sem esse dia, cai no último dia do mês (extra x3).
+10. Recorrência encerrada: as pendências já geradas continuam (extra x3).
+11. Lançamento gerado pela confirmação usa a descrição da recorrência (extra x3).
+12. Meta pode passar de 100% (extra x5).
+13. Painel: o saldo é sempre até hoje (RN04), independente do mês escolhido.
+14. Mapa de telas e rotas da specs/00-spec-pai.md §6.
+15. `analysis_options.yaml` exclui `.claude/**` (o vigia é ferramenta, não é código do app).
+Resposta: A, todos valem (André, 01/12): "Todos ok".
+
+## D11 — Tela "em breve"
+Componente único `TelaEmBreve(titulo)` em ui/core (TelaBase + "Será implementada em breve."), sem ViewModel,
+para toda rota ainda não implementada.
+Resposta: A (André, 01/12): "ok."
+
+## D12 — Faixas do semanal
+Abaixo de 85%: plano normal. 85% a 95%: não começa nada novo; fecha o que está pela metade ("acabar
+incompleto") e as pontas soltas, uma por vez. 95%: o vigia segura tudo até o reset.
+A trava de 85% para abrir sub-sessão vale só para a janela de 5 h (na semanal, 95%).
+Resposta: André (01/12): "Sobe pra 85 e 95".
+
+## D13 — Projeto Flutter de referência no teu PC
+"aqui ja roda outro projeto flutter com muita coisa aproveitavel. depois vemos certinho."
+Proposta: na configuração inicial você informa o caminho; as filhas só leem (nunca escrevem lá) e só aproveitam
+o que estiver de acordo com a docs/arquitetura.md.
+Resposta: seguir sem projeto de referência (André, 01/12).
+
+## D14 — Ambiente e git
+- Remoto: https://github.com/AndreGustavoFelipe/controle-financeiro-aps.git (repositório próprio na pasta do
+  projeto, branch main).
+- Commits com título curto e humano em português e um parágrafo do que mudou (substitui "spec NN: ...").
+- Ferramentas: Flutter em C:\dev\flutter (SSD); JDK, Android SDK e Gradle em F:\dev (HD). Dispositivo: celular
+  pelo adb; emulador sem Android Studio como reserva.
+Resposta: A (André, 01/12): "pode instalar tudo o que falta... o restante segue no seu sugerido."
