@@ -21,9 +21,9 @@ Ao terminar, a pai marca no ops/ESTADO.md "Configuração inicial: feita".
      escreve lá.
 4. Git: `git config user.name` e `git config user.email` preenchidos (dados do André). Remoto fica para depois.
 5. Vigia:
-   - `.claude/vigia/vigia.exe teste` → "vigia teste: OK".
+   - `F:/dev/python/python.exe .claude/vigia/vigia.py teste` → "vigia teste: OK".
    - A pai troca, no `.claude/settings.json`, o comando da `statusLine` pelo caminho absoluto com barras `/`
-     (pegue com `pwd`; ex.: `C:/Users/andre/projetos/controle_financeiro/.claude/vigia/vigia.exe statusline`).
+     (pegue com `pwd`; ex.: `C:/Users/andre/projetos/controle_financeiro/vigia.py statusline`).
    - Depois da primeira resposta da sessão, a barra mostra 5h e semana e o `uso.json` existe.
    - André roda `/hooks`: aparece o PreToolUse do vigia.
    - Se a barra ou o hook não rodarem (Git Bash x PowerShell, aspas, caminho), a pai ajusta só a forma de chamar

@@ -15,8 +15,8 @@
    `git config user.name "Teu Nome"` e `git config user.email "teu-email"`
    `git add -A` e `git commit -m "kit de orquestração"`
 3. Compile e teste o vigia:
-   `dart compile exe .claude/vigia/vigia.dart -o .claude/vigia/vigia.exe`
-   `.claude/vigia/vigia.exe teste` → tem que dar "vigia teste: OK". Se der erro de compilação, me mande a saída.
+   (vigia em Python desde a D17: nada a compilar)
+   `F:/dev/python/python.exe .claude/vigia/vigia.py teste` → tem que dar "vigia teste: OK". Se der erro de compilação, me mande a saída.
 4. Abra a sessão pai na pasta:
    `claude --model claude-opus-5-5 --effort medium --permission-mode auto`
    (sem o modo `auto`, use `--permission-mode acceptEdits`; aí ele pede confirmação para alguns comandos).
@@ -32,7 +32,7 @@
   Enquanto uma chamada espera, a barra mostra "PAUSADO até ...".
 - Faixas do semanal (D12): abaixo de 85% segue o plano; de 85% a 95% só fecha o que está aberto; em 95%, para e
   te avisa.
-- `.claude/vigia/vigia.exe status` mostra o estado e as últimas pausas.
+- `F:/dev/python/python.exe .claude/vigia/vigia.py status` mostra o estado e as últimas pausas.
 - Conferência visual: quando a pai disser "Conferir no emulador", rode `flutter run` (depois da spec 06,
   `flutter run --dart-define=AMBIENTE=demo`) e marque no ops/CONFERENCIA.md. Ajustes: escreva lá ou diga na sessão.
 - Se fechar o terminal: abra com o mesmo comando e diga `continue` (a pai retoma pelo ops/ESTADO.md).

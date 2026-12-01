@@ -7,7 +7,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "\"C:/Users/imper/OneDrive/Documentos/APS SIMONE UNIFEBE/.claude/vigia/vigia.exe\" statusline",
+    "command": "F:/dev/python/python.exe \"C:/Users/imper/OneDrive/Documentos/APS SIMONE UNIFEBE/.claude/vigia/vigia.py\" statusline",
     "refreshInterval": 30
   },
   "hooks": {
@@ -17,8 +17,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/vigia/vigia.exe",
+            "command": "F:/dev/python/python.exe",
             "args": [
+              "C:/Users/imper/OneDrive/Documentos/APS SIMONE UNIFEBE/.claude/vigia/vigia.py",
               "pre"
             ],
             "timeout": 605000

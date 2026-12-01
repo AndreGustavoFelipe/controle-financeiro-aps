@@ -47,7 +47,7 @@ x1 editar/excluir/filtros (RF07, RF08, RF10, RF11) → x2 categorias (RF04, RF05
 (RF12–RF14) → x4 gráfico, comparação e evolução (RF24–RF26) → x5 metas (RF19–RF21) → x6 acessibilidade.
 Depois de cada extra, rode de novo a parte 3 da 07 (para-o-documento) numa filha curta.
 
-Regras de orçamento (D12; confira `.claude/vigia/vigia.exe status` antes de abrir cada filha):
+Regras de orçamento (D12; antes de abrir cada filha: leia o uso pelo app (get_usage), grave com `F:/dev/python/python.exe .claude/vigia/vigia.py atualizar` e confira `F:/dev/python/python.exe .claude/vigia/vigia.py status`):
 - Semanal abaixo de 85%: plano normal.
 - Regra de corte: na quinta 12h, semanal acima de 60% → a 04 não começa; orçamento fica "em breve".
 - Semanal entre 85% e 95%: modo fechamento. Nenhuma spec ou extra novo. A spec em andamento termina reduzida
@@ -64,7 +64,7 @@ Ao retomar: leia ops/ESTADO.md e ops/DECISOES.md e siga.
 
 Para cada spec, na ordem:
 1. Próxima spec PENDENTE com dependências PRONTA e decisões respondidas. Nenhuma? Avise (formato §9) e pare.
-2. `vigia.exe status` e as regras de orçamento da §3. Registre o % semanal na linha da spec no ESTADO.
+2. Uso lido do app e gravado no vigia (`atualizar`), `status` e as regras de orçamento da §3. Registre o % semanal na linha da spec no ESTADO.
    Marque EM ANDAMENTO.
 3. Abra UMA filha (a da tabela) com o prompt da §5, em primeiro plano (`run_in_background: false`), e espere
    ela terminar antes de qualquer outra ação.
@@ -150,6 +150,9 @@ Caminhos em constantes em `config/router.dart`; proteção pelo `redirect` (sem 
 
 ## 7. Quando parar e chamar o André
 
+D15 vale por cima desta seção: nos casos abaixo (menos o semanal em 95%), a pai não para; segue a opção
+recomendada, anota em ops/DECISOES.md ("Decididas sem o André") e continua.
+
 - Decisão sem resposta que a próxima spec precisa.
 - Filha devolveu CONFLITO (algo pede para fugir da arquitetura) ou DÚVIDA de requisito.
 - Correção reprovada de novo na mesma spec.
@@ -162,8 +165,8 @@ Ao parar: registre no ESTADO, mande a mensagem (§9) e espere.
 ## 8. Vigia (limites de uso)
 
 - A barra de status recebe do Claude Code `rate_limits.five_hour` e `rate_limits.seven_day` (percentual e
-  horário do reset); `vigia.exe statusline` grava em `.claude/vigia/uso.json`.
-- O hook `PreToolUse` (`vigia.exe pre`) roda antes de toda ferramenta, na pai e nas filhas:
+  horário do reset); no app desktop a barra não roda; a pai grava o uso lido do app com `vigia.py atualizar` (D17). No terminal, `vigia.py statusline` grava em `.claude/vigia/uso.json`.
+- O hook `PreToolUse` (`vigia.py pre`) roda antes de toda ferramenta, na pai e nas filhas:
   - qualquer ferramenta com 5 h ou semanal em 95% ou mais → a chamada espera até o reset (+90 s) e segue;
   - abrir filha (ferramenta Agent/Task) com a janela de 5 h em 85% ou mais → mesma espera (o uso pode não
     atualizar durante a filha; se a 5 h estourar, o Claude Code para e não volta sozinho).
@@ -171,8 +174,9 @@ Ao parar: registre no ESTADO, mande a mensagem (§9) e espere.
 - Sem dados (antes da primeira resposta da sessão, ou conta sem esses campos), o vigia libera e a barra
   mostra "sem dados".
 - Se o vigia quebrar, ele não trava as ferramentas (sem `onFailure: block`): a pai percebe pelo
-  `vigia.exe status` antes de cada filha, para e avisa o André.
-- Nunca contorne o vigia (não desligue hook, não edite uso.json).
+  `vigia.py status` antes de cada filha, para e avisa o André.
+- Abrir filha com leitura ausente ou com mais de 6 h: o vigia recusa; leia o uso de novo e grave.
+- Nunca contorne o vigia (não desligue hook; uso.json só pelo modo `atualizar`, com o número real do app).
 
 ## 9. Como falar com o André
 

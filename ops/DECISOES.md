@@ -99,6 +99,26 @@ Resposta: seguir sem projeto de referência (André, 01/12).
 - Remoto: https://github.com/AndreGustavoFelipe/controle-financeiro-aps.git (repositório próprio na pasta do
   projeto, branch main).
 - Commits com título curto e humano em português e um parágrafo do que mudou (substitui "spec NN: ...").
+- Por enquanto só commit local; push total para o remoto depois, quando o André pedir (André, 01/12).
 - Ferramentas: Flutter em C:\dev\flutter (SSD); JDK, Android SDK e Gradle em F:\dev (HD). Dispositivo: celular
   pelo adb; emulador sem Android Studio como reserva.
 Resposta: A (André, 01/12): "pode instalar tudo o que falta... o restante segue no seu sugerido."
+
+## D15 — Autonomia
+O André fica fora quase o tempo todo. Conferência, pergunta ou decisão: a pai sempre segue a opção
+recomendada, sem esperar, e anota na seção "Decididas sem o André" (o que era, impacto, opções, qual seguiu).
+Vale também para CONFLITO/DÚVIDA de filha e para a conferência visual (fica listada em ops/CONFERENCIA.md).
+Resposta: A (André, 01/12): "conferencia, pergunta, decisão, você SEMPRE segue no recomendado e anota".
+
+## D16 — Compilar só quando necessário
+Nada de `flutter build`/`flutter run` sem motivo. `flutter analyze` e `flutter test` continuam obrigatórios.
+Resposta: A (André, 01/12): "só compila quando necessário."
+
+## D17 — Vigia no app desktop
+A barra de status não roda no app desktop, então o vigia em Dart ficava sem dados e liberava tudo.
+Novo vigia em Python (.claude/vigia/vigia.py) que lê o uso real da conta e faz o mesmo papel no hook.
+Resposta: A (André, 01/12): "instala o python aqui e cria um com ele."
+
+## Decididas sem o André (D15)
+
+Formato: data — assunto. O que era. Impacto. Opções. Seguida.
