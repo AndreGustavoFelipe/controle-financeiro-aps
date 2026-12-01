@@ -244,18 +244,10 @@ void main() {
 
   test('10. todo arquivo de lib é alcançável a partir do main.dart', () {
     final alcancaveis = _alcancaveisDe('lib/main.dart');
-    _conferir(
-      {
-        for (final arquivo in _dart('lib'))
-          if (!alcancaveis.contains(_caminho(arquivo))) _caminho(arquivo),
-      },
-      'código morto',
-      // Prontos para as features: saem quando a primeira os usar.
-      excecoes: const {
-        'lib/utils/conversores.dart',
-        'lib/utils/leitura_com_erro.dart',
-      },
-    );
+    _conferir({
+      for (final arquivo in _dart('lib'))
+        if (!alcancaveis.contains(_caminho(arquivo))) _caminho(arquivo),
+    }, 'código morto');
   });
 
   test('as travas reconhecem o que devem barrar', () {

@@ -10,5 +10,11 @@ void _registrarViewModels() {
     )
     ..registerFactory<MaisViewModel>(
       () => MaisViewModel(servico: getIt<ContaService>()),
+    )
+    ..registerFactory<LancamentosViewModel>(
+      () => LancamentosViewModel(servico: getIt<LancamentoService>()),
+    )
+    ..registerFactory<LancamentoViewModel>(
+      () => LancamentoViewModel(servico: getIt<LancamentoService>()),
     );
 }

@@ -20,11 +20,19 @@ Ajustes:
 - [ ] Ícone do app com o nome "Controle Financeiro"
 Ajustes:
 
-## spec 02 — conta (commit: ver ESTADO)
+## spec 02 — conta (commit 2b3f266)
 - [ ] Abrir sem sessão — esperado: tela Entrar
 - [ ] "Criar conta" leva ao cadastro; tocar no botão apagado acende as marcas dos campos
 - [ ] "Ler o termo" abre o texto do consentimento; revisar o texto
 - [ ] Criar a conta leva a Mais; Sair pede confirmação e volta a Entrar
 - [ ] Senha errada — "E-mail ou senha incorretos"; e-mail repetido — "Este e-mail já tem uma conta"
 - [ ] Repetir no tema escuro
+Ajustes:
+
+## spec 03 — lançamentos (commit: ver ESTADO)
+- [ ] Criar conta — abre em Lançamentos com "Nenhum lançamento"
+- [ ] Novo lançamento: despesa e receita; trocar o tipo limpa a categoria; data pelo calendário, aceita futura; Salvar vazio acende as marcas
+- [ ] Lista: receita "+" em verde, despesa "-" em vermelho
+- [ ] Painel, Orçamento, Metas e itens do Mais abrem "Será implementada em breve."
+- [ ] Tudo em tema claro e escuro
 Ajustes:

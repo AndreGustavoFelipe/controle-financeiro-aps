@@ -131,3 +131,6 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 01/12 — cofre ilegível ao abrir o app. Opções: quebrar ou seguir sem sessão. Impacto: o app não trava na abertura. Seguida: sem sessão, com aviso no log.
 - 01/12 — validação do Entrar. A spec não lista pendências. Opções: sem validação ou pendência oculta para e-mail/senha vazios (padrão da arquitetura). Seguida: pendência oculta.
 - 01/12 — classe de falha da conta. Opções: dentro do service ou arquivo próprio. Seguida: FalhaDaConta em data/services/falha_da_conta.dart (também usada por "Sessão encerrada").
+- 01/12 — assinatura de `registrar`. Sem o tipo não dá para conferir "categoria do tipo escolhido" (RN02). Opções: como na spec ou com `tipo`. Seguida: com `tipo`.
+- 01/12 — categorias da tela de lançamento. Opções: VM lê o DAO ou service lê. Seguida: `LancamentoService.categoriasAtivas()` (a VM não precisa saber quem está logado).
+- 01/12 — valor com mais de 2 casas na tela. Opções: mexer no `CampoDecimal` ou não. Impacto: "10,555" mostra "Informe o valor" ao salvar, em vez de "Use no máximo 2 casas decimais" (a regra continua na VM e no service). Seguida: não mexer (ponta solta para a 07).

@@ -4,6 +4,8 @@ import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/main.dart';
 import 'package:controle_financeiro/ui/features/conta/cadastro_view_model.dart';
 import 'package:controle_financeiro/ui/features/conta/entrar_view_model.dart';
+import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_model.dart';
+import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view_model.dart';
 import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apoio/conta.dart';
+import 'apoio/lancamentos.dart';
 
 void main() {
   late AppDatabase db;
@@ -20,6 +23,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
     conta = criarConta(db);
+    final lancamentos = criarLancamentos(db, conta.sessao);
     getIt
       ..registerFactory<CadastroViewModel>(
         () => CadastroViewModel(servico: conta.conta),
@@ -29,12 +33,33 @@ void main() {
       )
       ..registerFactory<MaisViewModel>(
         () => MaisViewModel(servico: conta.conta),
+      )
+      ..registerFactory<LancamentosViewModel>(
+        () => LancamentosViewModel(servico: lancamentos),
+      )
+      ..registerFactory<LancamentoViewModel>(
+        () => LancamentoViewModel(servico: lancamentos, agora: () => agoraFixo),
       );
   });
   tearDown(() async {
     await getIt.reset();
     await db.close();
   });
+
+  Future<void> cadastrarPelaTela(final WidgetTester tester) async {
+    await tester.pumpWidget(App(router: criarRouter(sessao: conta.sessao)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Criar conta'));
+    await tester.pumpAndSettle();
+    final campos = find.byType(TextField);
+    await tester.enterText(campos.at(0), 'Ana');
+    await tester.enterText(campos.at(1), 'ana@exemplo.com');
+    await tester.enterText(campos.at(2), 'segredo');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
+    await tester.pumpAndSettle();
+  }
 
   for (final brilho in Brightness.values) {
     testWidgets('sem sessão abre em Entrar no tema ${brilho.name}', (
@@ -53,24 +78,16 @@ void main() {
     });
   }
 
-  testWidgets('cria a conta, sai e volta para Entrar', (final tester) async {
-    await tester.pumpWidget(App(router: criarRouter(sessao: conta.sessao)));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Criar conta'));
-    await tester.pumpAndSettle();
-    final campos = find.byType(TextField);
-    await tester.enterText(campos.at(0), 'Ana');
-    await tester.enterText(campos.at(1), 'ana@exemplo.com');
-    await tester.enterText(campos.at(2), 'segredo');
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
-    await tester.pumpAndSettle();
+  testWidgets('cria a conta, abre em Lançamentos, sai e volta para Entrar', (
+    final tester,
+  ) async {
+    await cadastrarPelaTela(tester);
 
     expect(conta.sessao.autenticado, isTrue);
-    expect(find.text('Mais'), findsOneWidget);
+    expect(find.text('Nenhum lançamento'), findsOneWidget);
 
+    await tester.tap(find.text('Mais'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sair'));
     await tester.pumpAndSettle();
     expect(find.text('Sair da conta?'), findsOneWidget);
@@ -79,5 +96,52 @@ void main() {
 
     expect(conta.sessao.autenticado, isFalse);
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+  });
+
+  testWidgets('registra uma despesa e a vê no histórico', (final tester) async {
+    await cadastrarPelaTela(tester);
+
+    await tester.tap(find.text('Novo lançamento'));
+    await tester.pumpAndSettle();
+    expect(find.text('01/12/2026'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '42,50');
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alimentação').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lançamento registrado.'), findsOneWidget);
+    expect(find.text('Alimentação'), findsOneWidget);
+    expect(find.text('-R\$ 42,50'), findsOneWidget);
+  });
+
+  testWidgets('as abas e os itens do Mais sem tela abrem o "em breve"', (
+    final tester,
+  ) async {
+    await cadastrarPelaTela(tester);
+
+    for (final aba in ['Painel', 'Orçamento', 'Metas']) {
+      await tester.tap(find.widgetWithText(NavigationDestination, aba));
+      await tester.pumpAndSettle();
+      expect(find.text('Será implementada em breve.'), findsOneWidget);
+    }
+
+    await tester.tap(find.text('Mais'));
+    await tester.pumpAndSettle();
+    for (final item in [
+      'Categorias',
+      'Recorrências',
+      'Pendências',
+      'Análise de gastos',
+    ]) {
+      await tester.tap(find.text(item));
+      await tester.pumpAndSettle();
+      expect(find.text('Será implementada em breve.'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
   });
 }

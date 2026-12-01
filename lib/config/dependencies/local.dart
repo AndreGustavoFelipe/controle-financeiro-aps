@@ -9,5 +9,8 @@ void _registrarLocal() {
     ..registerLazySingleton<UsuarioDao>(() => getIt<AppDatabase>().usuarioDao)
     ..registerLazySingleton<CategoriaDao>(
       () => getIt<AppDatabase>().categoriaDao,
+    )
+    ..registerLazySingleton<LancamentoDao>(
+      () => getIt<AppDatabase>().lancamentoDao,
     );
 }

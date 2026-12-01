@@ -43,7 +43,7 @@ data/
   services/   a regra que precisa de dados: junta local + platform; abre transação
 domain/
   enums/      enums de negócio, com o rótulo de tela no próprio enum (.rotulo)
-  model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao)
+  model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao, valor)
 ui/
   core/       componentes canônicos, exportados por componentes.dart
   features/   uma pasta por módulo: xxx_view.dart + xxx_view_model.dart
@@ -148,7 +148,7 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
   'app'))`, fechado no dispose. Serviço global com estado é singleton; a VM o ouve e deixa de ouvir à mão.
 - `go_router`: `criarRouter()` em `config/router.dart`, caminhos em `Rotas` (constantes); proteção pelo `redirect`.
   `refreshListenable` = `SessaoService`; `redirect`: sem sessão → `/entrar` (fora `/entrar` e `/cadastro`); com sessão
-  nessas duas → `Rotas.inicial`. Hoje: `/entrar`, `/cadastro`, `/mais`; inicial provisória = `/mais` até a spec 03.
+  nessas duas → `Rotas.inicial`. Inicial = `/lancamentos` até a spec 05 (ADR-016).
 - `main`: `WidgetsFlutterBinding.ensureInitialized()` → `AppLogger.configurar()` → `initializeDateFormatting('pt_BR')`
   → `setupDependencies()` → `SessaoService.carregar()` → `runApp`. `MaterialApp.router` com tema claro e escuro,
   `ThemeMode.system`, locale pt_BR e `GlobalMaterialLocalizations.delegates`.
@@ -161,7 +161,7 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 ## 9. Banco (drift)
 
 - `schemaVersion` + um passo de migração por versão (`onUpgrade`, "um passo por versão"); nunca editar passo antigo.
-  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 2 (`usuario`, `categoria`).
+  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 3 (`usuario`, `categoria`, `lancamento`).
 - `beforeOpen`: `PRAGMA foreign_keys = ON`. SQL cru só em `data/local`.
 - `Decimal` como texto pelo `DecimalConverter`; soma em Dart, nunca `SUM()`.
 - Filtro no `where` do DAO, nunca `.where` em memória sobre a tabela inteira.
@@ -243,9 +243,9 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 10. Todo arquivo de `lib/` alcançável de `lib/main.dart` por import, export ou part.
 
 Exceção só pela entrada exata (`caminho: linha`, ou o caminho na regra 10), comentada com o motivo. A catraca falha
-também quando uma exceção deixa de acontecer, para a lista só encolher. Exceções hoje (regra 10):
-`utils/conversores.dart` e `utils/leitura_com_erro.dart`, prontos para as features
-(ADR-009). Um teste confere que cada regex barra o caso que deve.
+também quando uma exceção deixa de acontecer, para a lista só encolher. Hoje não há exceção
+(as da regra 10 saíram com a spec 03, ADR-017).
+Um teste confere que cada regex barra o caso que deve.
 
 ## 14. Testes e entrega
 
@@ -288,3 +288,10 @@ também quando uma exceção deixa de acontecer, para a lista só encolher. Exce
 - ADR-015 (01/12) — Sessão: `SessaoService` (ChangeNotifier singleton) guarda só o id do usuário no
   `flutter_secure_storage` pelo `CofreSeguro`; é o `refreshListenable` do router, que redireciona por ele. Cofre
   ilegível na abertura vira "sem sessão" (log de aviso). Falhas de conta e sessão: `FalhaDaConta` (`FalhaComMensagem`).
+- ADR-016 (01/12) — Abas: `StatefulShellRoute.indexedStack` com a `AbasView` (`ui/features/abas`, sem VM) e a
+  `NavigationBar` das 5 abas. As rotas empilhadas (formulário, detalhe e as do Mais) usam o navegador raiz
+  (`parentNavigatorKey`), cobrindo a barra; a volta do formulário relê a lista pelo `await context.push`.
+- ADR-017 (01/12) — Lançamentos: validação do valor (maior que zero, 2 casas, teto) no domínio
+  (`domain/model/valor.dart`), usada pela VM e pelo service; recusa do service por `FalhaDoLancamento`
+  (`FalhaComMensagem`). `registrar` recebe o tipo escolhido para conferir a categoria (RN02). Saem as exceções
+  da regra 10 (ADR-009): `conversores` e `leitura_com_erro` passam a ser usados.

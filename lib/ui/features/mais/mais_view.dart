@@ -1,6 +1,8 @@
 import 'package:controle_financeiro/config/dependencies.dart';
+import 'package:controle_financeiro/config/router.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -26,6 +28,18 @@ class _Corpo extends StatelessWidget {
       titulo: 'Mais',
       child: ListView(
         children: [
+          for (final (icone, titulo, rota) in const [
+            (Icons.category_outlined, 'Categorias', Rotas.categorias),
+            (Icons.repeat, 'Recorrências', Rotas.recorrencias),
+            (Icons.pending_actions_outlined, 'Pendências', Rotas.pendencias),
+            (Icons.insights_outlined, 'Análise de gastos', Rotas.analise),
+          ])
+            ListTile(
+              leading: Icon(icone),
+              title: Text(titulo),
+              onTap: () => context.push<void>(rota),
+            ),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Sair'),

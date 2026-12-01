@@ -728,18 +728,444 @@ class CategoriasCompanion extends UpdateCompanion<Categoria> {
   }
 }
 
+class $LancamentosTable extends Lancamentos
+    with TableInfo<$LancamentosTable, Lancamento> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LancamentosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES usuario (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _categoriaIdMeta = const VerificationMeta(
+    'categoriaId',
+  );
+  @override
+  late final GeneratedColumn<int> categoriaId = GeneratedColumn<int>(
+    'categoria_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categoria (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal, String> valor =
+      GeneratedColumn<String>(
+        'valor',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Decimal>($LancamentosTable.$convertervalor);
+  static const VerificationMeta _dataLancamentoMeta = const VerificationMeta(
+    'dataLancamento',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dataLancamento =
+      GeneratedColumn<DateTime>(
+        'data_lancamento',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _descricaoMeta = const VerificationMeta(
+    'descricao',
+  );
+  @override
+  late final GeneratedColumn<String> descricao = GeneratedColumn<String>(
+    'descricao',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 140),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    usuarioId,
+    categoriaId,
+    valor,
+    dataLancamento,
+    descricao,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lancamento';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Lancamento> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('categoria_id')) {
+      context.handle(
+        _categoriaIdMeta,
+        categoriaId.isAcceptableOrUnknown(
+          data['categoria_id']!,
+          _categoriaIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_categoriaIdMeta);
+    }
+    if (data.containsKey('data_lancamento')) {
+      context.handle(
+        _dataLancamentoMeta,
+        dataLancamento.isAcceptableOrUnknown(
+          data['data_lancamento']!,
+          _dataLancamentoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dataLancamentoMeta);
+    }
+    if (data.containsKey('descricao')) {
+      context.handle(
+        _descricaoMeta,
+        descricao.isAcceptableOrUnknown(data['descricao']!, _descricaoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Lancamento map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Lancamento(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      categoriaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}categoria_id'],
+      )!,
+      valor: $LancamentosTable.$convertervalor.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}valor'],
+        )!,
+      ),
+      dataLancamento: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}data_lancamento'],
+      )!,
+      descricao: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}descricao'],
+      ),
+    );
+  }
+
+  @override
+  $LancamentosTable createAlias(String alias) {
+    return $LancamentosTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Decimal, String> $convertervalor =
+      const DecimalConverter();
+}
+
+class Lancamento extends DataClass implements Insertable<Lancamento> {
+  final int id;
+  final int usuarioId;
+  final int categoriaId;
+  final Decimal valor;
+  final DateTime dataLancamento;
+  final String? descricao;
+  const Lancamento({
+    required this.id,
+    required this.usuarioId,
+    required this.categoriaId,
+    required this.valor,
+    required this.dataLancamento,
+    this.descricao,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['usuario_id'] = Variable<int>(usuarioId);
+    map['categoria_id'] = Variable<int>(categoriaId);
+    {
+      map['valor'] = Variable<String>(
+        $LancamentosTable.$convertervalor.toSql(valor),
+      );
+    }
+    map['data_lancamento'] = Variable<DateTime>(dataLancamento);
+    if (!nullToAbsent || descricao != null) {
+      map['descricao'] = Variable<String>(descricao);
+    }
+    return map;
+  }
+
+  LancamentosCompanion toCompanion(bool nullToAbsent) {
+    return LancamentosCompanion(
+      id: Value(id),
+      usuarioId: Value(usuarioId),
+      categoriaId: Value(categoriaId),
+      valor: Value(valor),
+      dataLancamento: Value(dataLancamento),
+      descricao: descricao == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descricao),
+    );
+  }
+
+  factory Lancamento.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Lancamento(
+      id: serializer.fromJson<int>(json['id']),
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      categoriaId: serializer.fromJson<int>(json['categoriaId']),
+      valor: serializer.fromJson<Decimal>(json['valor']),
+      dataLancamento: serializer.fromJson<DateTime>(json['dataLancamento']),
+      descricao: serializer.fromJson<String?>(json['descricao']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'categoriaId': serializer.toJson<int>(categoriaId),
+      'valor': serializer.toJson<Decimal>(valor),
+      'dataLancamento': serializer.toJson<DateTime>(dataLancamento),
+      'descricao': serializer.toJson<String?>(descricao),
+    };
+  }
+
+  Lancamento copyWith({
+    int? id,
+    int? usuarioId,
+    int? categoriaId,
+    Decimal? valor,
+    DateTime? dataLancamento,
+    Value<String?> descricao = const Value.absent(),
+  }) => Lancamento(
+    id: id ?? this.id,
+    usuarioId: usuarioId ?? this.usuarioId,
+    categoriaId: categoriaId ?? this.categoriaId,
+    valor: valor ?? this.valor,
+    dataLancamento: dataLancamento ?? this.dataLancamento,
+    descricao: descricao.present ? descricao.value : this.descricao,
+  );
+  Lancamento copyWithCompanion(LancamentosCompanion data) {
+    return Lancamento(
+      id: data.id.present ? data.id.value : this.id,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      categoriaId: data.categoriaId.present
+          ? data.categoriaId.value
+          : this.categoriaId,
+      valor: data.valor.present ? data.valor.value : this.valor,
+      dataLancamento: data.dataLancamento.present
+          ? data.dataLancamento.value
+          : this.dataLancamento,
+      descricao: data.descricao.present ? data.descricao.value : this.descricao,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Lancamento(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('valor: $valor, ')
+          ..write('dataLancamento: $dataLancamento, ')
+          ..write('descricao: $descricao')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, usuarioId, categoriaId, valor, dataLancamento, descricao);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Lancamento &&
+          other.id == this.id &&
+          other.usuarioId == this.usuarioId &&
+          other.categoriaId == this.categoriaId &&
+          other.valor == this.valor &&
+          other.dataLancamento == this.dataLancamento &&
+          other.descricao == this.descricao);
+}
+
+class LancamentosCompanion extends UpdateCompanion<Lancamento> {
+  final Value<int> id;
+  final Value<int> usuarioId;
+  final Value<int> categoriaId;
+  final Value<Decimal> valor;
+  final Value<DateTime> dataLancamento;
+  final Value<String?> descricao;
+  const LancamentosCompanion({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.categoriaId = const Value.absent(),
+    this.valor = const Value.absent(),
+    this.dataLancamento = const Value.absent(),
+    this.descricao = const Value.absent(),
+  });
+  LancamentosCompanion.insert({
+    this.id = const Value.absent(),
+    required int usuarioId,
+    required int categoriaId,
+    required Decimal valor,
+    required DateTime dataLancamento,
+    this.descricao = const Value.absent(),
+  }) : usuarioId = Value(usuarioId),
+       categoriaId = Value(categoriaId),
+       valor = Value(valor),
+       dataLancamento = Value(dataLancamento);
+  static Insertable<Lancamento> custom({
+    Expression<int>? id,
+    Expression<int>? usuarioId,
+    Expression<int>? categoriaId,
+    Expression<String>? valor,
+    Expression<DateTime>? dataLancamento,
+    Expression<String>? descricao,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (categoriaId != null) 'categoria_id': categoriaId,
+      if (valor != null) 'valor': valor,
+      if (dataLancamento != null) 'data_lancamento': dataLancamento,
+      if (descricao != null) 'descricao': descricao,
+    });
+  }
+
+  LancamentosCompanion copyWith({
+    Value<int>? id,
+    Value<int>? usuarioId,
+    Value<int>? categoriaId,
+    Value<Decimal>? valor,
+    Value<DateTime>? dataLancamento,
+    Value<String?>? descricao,
+  }) {
+    return LancamentosCompanion(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      categoriaId: categoriaId ?? this.categoriaId,
+      valor: valor ?? this.valor,
+      dataLancamento: dataLancamento ?? this.dataLancamento,
+      descricao: descricao ?? this.descricao,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (categoriaId.present) {
+      map['categoria_id'] = Variable<int>(categoriaId.value);
+    }
+    if (valor.present) {
+      map['valor'] = Variable<String>(
+        $LancamentosTable.$convertervalor.toSql(valor.value),
+      );
+    }
+    if (dataLancamento.present) {
+      map['data_lancamento'] = Variable<DateTime>(dataLancamento.value);
+    }
+    if (descricao.present) {
+      map['descricao'] = Variable<String>(descricao.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LancamentosCompanion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('valor: $valor, ')
+          ..write('dataLancamento: $dataLancamento, ')
+          ..write('descricao: $descricao')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $UsuariosTable usuarios = $UsuariosTable(this);
   late final $CategoriasTable categorias = $CategoriasTable(this);
+  late final $LancamentosTable lancamentos = $LancamentosTable(this);
   late final UsuarioDao usuarioDao = UsuarioDao(this as AppDatabase);
   late final CategoriaDao categoriaDao = CategoriaDao(this as AppDatabase);
+  late final LancamentoDao lancamentoDao = LancamentoDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [usuarios, categorias];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    usuarios,
+    categorias,
+    lancamentos,
+  ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
@@ -748,6 +1174,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('categoria', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'usuario',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('lancamento', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -786,6 +1219,24 @@ final class $$UsuariosTableReferences
     ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_categoriasRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LancamentosTable, List<Lancamento>>
+  _lancamentosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.lancamentos,
+    aliasName: 'usuario__id__lancamento__usuario_id',
+  );
+
+  $$LancamentosTableProcessedTableManager get lancamentosRefs {
+    final manager = $$LancamentosTableTableManager(
+      $_db,
+      $_db.lancamentos,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_lancamentosRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -842,6 +1293,31 @@ class $$UsuariosTableFilterComposer
           }) => $$CategoriasTableFilterComposer(
             $db: $db,
             $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> lancamentosRefs(
+    Expression<bool> Function($$LancamentosTableFilterComposer f) f,
+  ) {
+    final $$LancamentosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lancamentos,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancamentosTableFilterComposer(
+            $db: $db,
+            $table: $db.lancamentos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -937,6 +1413,31 @@ class $$UsuariosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> lancamentosRefs<T extends Object>(
+    Expression<T> Function($$LancamentosTableAnnotationComposer a) f,
+  ) {
+    final $$LancamentosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lancamentos,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancamentosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lancamentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsuariosTableTableManager
@@ -952,7 +1453,7 @@ class $$UsuariosTableTableManager
           $$UsuariosTableUpdateCompanionBuilder,
           (Usuario, $$UsuariosTableReferences),
           Usuario,
-          PrefetchHooks Function({bool categoriasRefs})
+          PrefetchHooks Function({bool categoriasRefs, bool lancamentosRefs})
         > {
   $$UsuariosTableTableManager(_$AppDatabase db, $UsuariosTable table)
     : super(
@@ -1001,36 +1502,61 @@ class $$UsuariosTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({categoriasRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (categoriasRefs) db.categorias],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (categoriasRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Usuario,
-                      $UsuariosTable,
-                      Categoria,
-                      $CategoriasTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$UsuariosTableReferences
-                          ._categoriasRefsTable(db),
-                      managerFromTypedResult: (p0) => $$UsuariosTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).categoriasRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'usuario_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({categoriasRefs = false, lancamentosRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (categoriasRefs) db.categorias,
+                    if (lancamentosRefs) db.lancamentos,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (categoriasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Usuario,
+                          $UsuariosTable,
+                          Categoria,
+                          $CategoriasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._categoriasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).categoriasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
+                      if (lancamentosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Usuario,
+                          $UsuariosTable,
+                          Lancamento,
+                          $LancamentosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._lancamentosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lancamentosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1047,7 +1573,7 @@ typedef $$UsuariosTableProcessedTableManager =
       $$UsuariosTableUpdateCompanionBuilder,
       (Usuario, $$UsuariosTableReferences),
       Usuario,
-      PrefetchHooks Function({bool categoriasRefs})
+      PrefetchHooks Function({bool categoriasRefs, bool lancamentosRefs})
     >;
 typedef $$CategoriasTableCreateCompanionBuilder =
     CategoriasCompanion Function({
@@ -1084,6 +1610,24 @@ final class $$CategoriasTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$LancamentosTable, List<Lancamento>>
+  _lancamentosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.lancamentos,
+    aliasName: 'categoria__id__lancamento__categoria_id',
+  );
+
+  $$LancamentosTableProcessedTableManager get lancamentosRefs {
+    final manager = $$LancamentosTableTableManager(
+      $_db,
+      $_db.lancamentos,
+    ).filter((f) => f.categoriaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_lancamentosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -1139,6 +1683,31 @@ class $$CategoriasTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> lancamentosRefs(
+    Expression<bool> Function($$LancamentosTableFilterComposer f) f,
+  ) {
+    final $$LancamentosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lancamentos,
+      getReferencedColumn: (t) => t.categoriaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancamentosTableFilterComposer(
+            $db: $db,
+            $table: $db.lancamentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -1238,6 +1807,31 @@ class $$CategoriasTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> lancamentosRefs<T extends Object>(
+    Expression<T> Function($$LancamentosTableAnnotationComposer a) f,
+  ) {
+    final $$LancamentosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lancamentos,
+      getReferencedColumn: (t) => t.categoriaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancamentosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lancamentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CategoriasTableTableManager
@@ -1253,7 +1847,7 @@ class $$CategoriasTableTableManager
           $$CategoriasTableUpdateCompanionBuilder,
           (Categoria, $$CategoriasTableReferences),
           Categoria,
-          PrefetchHooks Function({bool usuarioId})
+          PrefetchHooks Function({bool usuarioId, bool lancamentosRefs})
         > {
   $$CategoriasTableTableManager(_$AppDatabase db, $CategoriasTable table)
     : super(
@@ -1302,7 +1896,438 @@ class $$CategoriasTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({usuarioId = false}) {
+          prefetchHooksCallback:
+              ({usuarioId = false, lancamentosRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (lancamentosRefs) db.lancamentos,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (usuarioId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.usuarioId,
+                                    referencedTable: $$CategoriasTableReferences
+                                        ._usuarioIdTable(db),
+                                    referencedColumn:
+                                        $$CategoriasTableReferences
+                                            ._usuarioIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (lancamentosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Categoria,
+                          $CategoriasTable,
+                          Lancamento,
+                          $LancamentosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriasTableReferences
+                              ._lancamentosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriasTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lancamentosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'categoria_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CategoriasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoriasTable,
+      Categoria,
+      $$CategoriasTableFilterComposer,
+      $$CategoriasTableOrderingComposer,
+      $$CategoriasTableAnnotationComposer,
+      $$CategoriasTableCreateCompanionBuilder,
+      $$CategoriasTableUpdateCompanionBuilder,
+      (Categoria, $$CategoriasTableReferences),
+      Categoria,
+      PrefetchHooks Function({bool usuarioId, bool lancamentosRefs})
+    >;
+typedef $$LancamentosTableCreateCompanionBuilder =
+    LancamentosCompanion Function({
+      Value<int> id,
+      required int usuarioId,
+      required int categoriaId,
+      required Decimal valor,
+      required DateTime dataLancamento,
+      Value<String?> descricao,
+    });
+typedef $$LancamentosTableUpdateCompanionBuilder =
+    LancamentosCompanion Function({
+      Value<int> id,
+      Value<int> usuarioId,
+      Value<int> categoriaId,
+      Value<Decimal> valor,
+      Value<DateTime> dataLancamento,
+      Value<String?> descricao,
+    });
+
+final class $$LancamentosTableReferences
+    extends BaseReferences<_$AppDatabase, $LancamentosTable, Lancamento> {
+  $$LancamentosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsuariosTable _usuarioIdTable(_$AppDatabase db) =>
+      db.usuarios.createAlias('lancamento__usuario_id__usuario__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CategoriasTable _categoriaIdTable(_$AppDatabase db) =>
+      db.categorias.createAlias('lancamento__categoria_id__categoria__id');
+
+  $$CategoriasTableProcessedTableManager get categoriaId {
+    final $_column = $_itemColumn<int>('categoria_id')!;
+
+    final manager = $$CategoriasTableTableManager(
+      $_db,
+      $_db.categorias,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoriaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$LancamentosTableFilterComposer
+    extends Composer<_$AppDatabase, $LancamentosTable> {
+  $$LancamentosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal, Decimal, String> get valor =>
+      $composableBuilder(
+        column: $table.valor,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get dataLancamento => $composableBuilder(
+    column: $table.dataLancamento,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descricao => $composableBuilder(
+    column: $table.descricao,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableFilterComposer get categoriaId {
+    final $$CategoriasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableFilterComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LancamentosTableOrderingComposer
+    extends Composer<_$AppDatabase, $LancamentosTable> {
+  $$LancamentosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valor => $composableBuilder(
+    column: $table.valor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dataLancamento => $composableBuilder(
+    column: $table.dataLancamento,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descricao => $composableBuilder(
+    column: $table.descricao,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableOrderingComposer get categoriaId {
+    final $$CategoriasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableOrderingComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LancamentosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LancamentosTable> {
+  $$LancamentosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal, String> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dataLancamento => $composableBuilder(
+    column: $table.dataLancamento,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get descricao =>
+      $composableBuilder(column: $table.descricao, builder: (column) => column);
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableAnnotationComposer get categoriaId {
+    final $$CategoriasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LancamentosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LancamentosTable,
+          Lancamento,
+          $$LancamentosTableFilterComposer,
+          $$LancamentosTableOrderingComposer,
+          $$LancamentosTableAnnotationComposer,
+          $$LancamentosTableCreateCompanionBuilder,
+          $$LancamentosTableUpdateCompanionBuilder,
+          (Lancamento, $$LancamentosTableReferences),
+          Lancamento,
+          PrefetchHooks Function({bool usuarioId, bool categoriaId})
+        > {
+  $$LancamentosTableTableManager(_$AppDatabase db, $LancamentosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LancamentosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LancamentosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LancamentosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> usuarioId = const Value.absent(),
+                Value<int> categoriaId = const Value.absent(),
+                Value<Decimal> valor = const Value.absent(),
+                Value<DateTime> dataLancamento = const Value.absent(),
+                Value<String?> descricao = const Value.absent(),
+              }) => LancamentosCompanion(
+                id: id,
+                usuarioId: usuarioId,
+                categoriaId: categoriaId,
+                valor: valor,
+                dataLancamento: dataLancamento,
+                descricao: descricao,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int usuarioId,
+                required int categoriaId,
+                required Decimal valor,
+                required DateTime dataLancamento,
+                Value<String?> descricao = const Value.absent(),
+              }) => LancamentosCompanion.insert(
+                id: id,
+                usuarioId: usuarioId,
+                categoriaId: categoriaId,
+                valor: valor,
+                dataLancamento: dataLancamento,
+                descricao: descricao,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LancamentosTable, Lancamento>(table),
+                  $$LancamentosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({usuarioId = false, categoriaId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -1327,10 +2352,23 @@ class $$CategoriasTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.usuarioId,
-                                referencedTable: $$CategoriasTableReferences
+                                referencedTable: $$LancamentosTableReferences
                                     ._usuarioIdTable(db),
-                                referencedColumn: $$CategoriasTableReferences
+                                referencedColumn: $$LancamentosTableReferences
                                     ._usuarioIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (categoriaId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.categoriaId,
+                                referencedTable: $$LancamentosTableReferences
+                                    ._categoriaIdTable(db),
+                                referencedColumn: $$LancamentosTableReferences
+                                    ._categoriaIdTable(db)
                                     .id,
                               )
                               as T;
@@ -1347,19 +2385,19 @@ class $$CategoriasTableTableManager
       );
 }
 
-typedef $$CategoriasTableProcessedTableManager =
+typedef $$LancamentosTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $CategoriasTable,
-      Categoria,
-      $$CategoriasTableFilterComposer,
-      $$CategoriasTableOrderingComposer,
-      $$CategoriasTableAnnotationComposer,
-      $$CategoriasTableCreateCompanionBuilder,
-      $$CategoriasTableUpdateCompanionBuilder,
-      (Categoria, $$CategoriasTableReferences),
-      Categoria,
-      PrefetchHooks Function({bool usuarioId})
+      $LancamentosTable,
+      Lancamento,
+      $$LancamentosTableFilterComposer,
+      $$LancamentosTableOrderingComposer,
+      $$LancamentosTableAnnotationComposer,
+      $$LancamentosTableCreateCompanionBuilder,
+      $$LancamentosTableUpdateCompanionBuilder,
+      (Lancamento, $$LancamentosTableReferences),
+      Lancamento,
+      PrefetchHooks Function({bool usuarioId, bool categoriaId})
     >;
 
 class $AppDatabaseManager {
@@ -1369,4 +2407,6 @@ class $AppDatabaseManager {
       $$UsuariosTableTableManager(_db, _db.usuarios);
   $$CategoriasTableTableManager get categorias =>
       $$CategoriasTableTableManager(_db, _db.categorias);
+  $$LancamentosTableTableManager get lancamentos =>
+      $$LancamentosTableTableManager(_db, _db.lancamentos);
 }
