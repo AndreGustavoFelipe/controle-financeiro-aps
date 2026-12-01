@@ -252,7 +252,6 @@ void main() {
       'código morto',
       // Prontos para as features: saem quando a primeira os usar.
       excecoes: const {
-        'lib/utils/com_pendencias.dart',
         'lib/utils/conversores.dart',
         'lib/utils/leitura_com_erro.dart',
       },

@@ -1,5 +1,14 @@
 import 'package:controle_financeiro/data/local/app_database.dart';
+import 'package:controle_financeiro/data/local/dao/categoria_dao.dart';
+import 'package:controle_financeiro/data/local/dao/usuario_dao.dart';
+import 'package:controle_financeiro/data/platform/cofre_seguro.dart';
+import 'package:controle_financeiro/data/services/conta_service.dart';
+import 'package:controle_financeiro/data/services/sessao_service.dart';
+import 'package:controle_financeiro/ui/features/conta/cadastro_view_model.dart';
+import 'package:controle_financeiro/ui/features/conta/entrar_view_model.dart';
+import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
 part 'dependencies/local.dart';

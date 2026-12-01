@@ -8,8 +8,8 @@ Remoto git: origin = github.com/AndreGustavoFelipe/controle-financeiro-aps (repo
 
 | Spec | Status | Semanal ao iniciar | Commit | Testes | Observação |
 |---|---|---|---|---|---|
-| 01-base | EM ANDAMENTO | 17% | | | |
-| 02-conta | PENDENTE | | | | |
+| 01-base | PRONTA | 17% | 9f5c33f | 45/45 | revisor APROVADO; 4 decisões sozinhas (DECISOES) |
+| 02-conta | EM ANDAMENTO | 19% | | | |
 | 03-lancamentos | PENDENTE | | | | |
 | 04-orcamento | PENDENTE | | | | corte quinta 12h se semanal > 60% |
 | 05-painel | PENDENTE | | | | |
@@ -31,3 +31,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 01/12 Configuração inicial feita: D6 = A, D9 = A, D10 todos ok, D13 sem projeto de referência. Agentes conferidos nos arquivos (executor Opus high, executor-forte Opus xhigh, revisor Sonnet).
 - 01/12 Vigia trocado por vigia.py (D17), teste 25/25; uso gravado pela pai antes de cada filha. Windows sem suspensão/hibernação. Commits só locais (D14). Spec 01 iniciada.
 - 01/12 Filha da 01 abriu em segundo plano mesmo com run_in_background false (CONFIGURACAO item 6). Efeito: a pai fica livre para ler o uso enquanto a filha roda; segue sem abrir outra filha até ela terminar.
+- 01/12 Spec 01 PRONTA (9f5c33f): analyze 0, testes 45/45, revisor APROVADO. SQLite acha nos testes no Windows. Spec 02 iniciada (5 h 29%, semanal 19%).

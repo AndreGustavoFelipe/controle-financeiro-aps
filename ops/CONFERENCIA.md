@@ -14,8 +14,17 @@ Ajustes:
 ```
 
 
-## spec 01 — base (commit: ver ESTADO)
+## spec 01 — base (commit 9f5c33f)
 - [ ] Abrir o app: AppBar "Controle Financeiro" e o texto "Será implementada em breve." — esperado: centralizado, cores da marca
 - [ ] Tema escuro na mesma tela (trocar o tema do celular)
 - [ ] Ícone do app com o nome "Controle Financeiro"
+Ajustes:
+
+## spec 02 — conta (commit: ver ESTADO)
+- [ ] Abrir sem sessão — esperado: tela Entrar
+- [ ] "Criar conta" leva ao cadastro; tocar no botão apagado acende as marcas dos campos
+- [ ] "Ler o termo" abre o texto do consentimento; revisar o texto
+- [ ] Criar a conta leva a Mais; Sair pede confirmação e volta a Entrar
+- [ ] Senha errada — "E-mail ou senha incorretos"; e-mail repetido — "Este e-mail já tem uma conta"
+- [ ] Repetir no tema escuro
 Ajustes:

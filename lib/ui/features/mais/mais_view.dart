@@ -1,0 +1,49 @@
+import 'package:controle_financeiro/config/dependencies.dart';
+import 'package:controle_financeiro/ui/core/componentes.dart';
+import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+class MaisView extends StatelessWidget {
+  const MaisView({super.key});
+
+  @override
+  Widget build(final BuildContext context) =>
+      ChangeNotifierProvider<MaisViewModel>(
+        create: (_) => getIt<MaisViewModel>(),
+        child: const _Corpo(),
+      );
+}
+
+class _Corpo extends StatelessWidget {
+  const _Corpo();
+
+  @override
+  Widget build(final BuildContext context) {
+    final vm = context.watch<MaisViewModel>();
+    ouvirResultado(context, vm.sair);
+    return TelaBase(
+      titulo: 'Mais',
+      child: ListView(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Sair'),
+            enabled: !vm.sair.running,
+            onTap: () => _sair(context, vm),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _sair(final BuildContext context, final MaisViewModel vm) async {
+    final confirmou = await mostrarConfirmacao(
+      context,
+      titulo: 'Sair da conta?',
+      mensagem: 'Para voltar, entre de novo com e-mail e senha.',
+      rotuloConfirmar: 'Sair',
+    );
+    if (confirmou) await vm.sair.execute();
+  }
+}

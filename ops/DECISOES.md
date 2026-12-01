@@ -127,3 +127,7 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 01/12 — flutter_localizations (D2d). Os delegates de localização já vêm do `material_ui`, que depende dele; a versão do SDK está depreciada. Impacto: o pacote não aparece no pubspec (ADR-006). Opções: dependência direta ou delegates do `material_ui`. Seguida: delegates do `material_ui`.
 - 01/12 — utils sem uso. com_pendencias, conversores e leitura_com_erro ainda não são usados. Impacto: ficam na lista de exceções da regra 10 do teste de arquitetura até as specs que os usam (ADR-009). Opções: criar só quando usar ou criar agora com exceção. Seguida: criar agora com exceção.
 - 01/12 — README do flutter create. Boilerplate fora da spec (revisor apontou). Opções: manter ou apagar. Seguida: apagado.
+- 01/12 — hash da senha (D3). A spec não dá parâmetros. Impacto: só o custo do login. Opções: livres. Seguida: sha256 iterado 10.000x com sal aleatório de 16 bytes (hex).
+- 01/12 — cofre ilegível ao abrir o app. Opções: quebrar ou seguir sem sessão. Impacto: o app não trava na abertura. Seguida: sem sessão, com aviso no log.
+- 01/12 — validação do Entrar. A spec não lista pendências. Opções: sem validação ou pendência oculta para e-mail/senha vazios (padrão da arquitetura). Seguida: pendência oculta.
+- 01/12 — classe de falha da conta. Opções: dentro do service ou arquivo próprio. Seguida: FalhaDaConta em data/services/falha_da_conta.dart (também usada por "Sessão encerrada").

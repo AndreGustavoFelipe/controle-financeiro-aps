@@ -2,6 +2,7 @@ import 'package:controle_financeiro/config/app_logger.dart';
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/config/environment.dart';
 import 'package:controle_financeiro/config/router.dart';
+import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/ui/helper/tema.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -14,7 +15,9 @@ Future<void> main() async {
   Logger('main').info('ambiente ${ambiente.name}');
   await initializeDateFormatting('pt_BR');
   await setupDependencies();
-  runApp(App(router: criarRouter()));
+  final sessao = getIt<SessaoService>();
+  await sessao.carregar();
+  runApp(App(router: criarRouter(sessao: sessao)));
 }
 
 class App extends StatelessWidget {

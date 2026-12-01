@@ -23,7 +23,7 @@ Versões atuais no `pubspec.yaml` (adicionadas com `flutter pub add`).
 - `logging` (todo log; nunca `print`).
 - `decimal` para dinheiro (nunca `double`); `intl` para formatar.
 - `shared_preferences` (preferência simples), `flutter_secure_storage` (segredo).
-- Aprovados na D2: `path_provider` (pasta do log), `crypto` (hash da senha, entra na spec 02), `fl_chart`
+- Aprovados na D2: `path_provider` (pasta do log), `crypto` (hash da senha), `fl_chart`
   (só no extra x4), `flutter_localizations` (ADR-006).
 - `analysis_options.yaml` estrito: `strict-casts`, `strict-inference`, `strict-raw-types`;
   `always_use_package_imports`, `prefer_single_quotes`, `require_trailing_commas`,
@@ -43,7 +43,7 @@ data/
   services/   a regra que precisa de dados: junta local + platform; abre transação
 domain/
   enums/      enums de negócio, com o rótulo de tela no próprio enum (.rotulo)
-  model/      modelos e cálculos puros, sem Flutter (pendencia.dart)
+  model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao)
 ui/
   core/       componentes canônicos, exportados por componentes.dart
   features/   uma pasta por módulo: xxx_view.dart + xxx_view_model.dart
@@ -137,8 +137,9 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 - View: `ChangeNotifierProvider(create: (_) => getIt<XxxViewModel>()..ler())` + `context.watch`; `ouvirResultado`
   no build; todo campo num `CampoRotulado`.
 - DI: DAO, service e platform como `registerLazySingleton`; VM como `registerFactory`.
-- Testes de VM e service com `AppDatabase(NativeDatabase.memory())`, relógio fixo e
-  `SharedPreferences.setMockInitialValues`.
+- Testes de VM e service com `AppDatabase(NativeDatabase.memory())`, relógio fixo,
+  `SharedPreferences.setMockInitialValues` e `FlutterSecureStorage.setMockInitialValues`; `test/apoio/conta.dart`
+  monta `ContaService` + `SessaoService` + `CofreSeguro` com sal e relógio fixos.
 
 ## 8. DI, navegação, log e ambiente
 
@@ -146,10 +147,11 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
   `_registrarServices` e `_registrarViewModels`, um part file por camada. O banco: `AppDatabase(driftDatabase(name:
   'app'))`, fechado no dispose. Serviço global com estado é singleton; a VM o ouve e deixa de ouvir à mão.
 - `go_router`: `criarRouter()` em `config/router.dart`, caminhos em `Rotas` (constantes); proteção pelo `redirect`.
-  Hoje só `/` → `TelaEmBreve('Controle Financeiro')`, provisória até a spec 02.
+  `refreshListenable` = `SessaoService`; `redirect`: sem sessão → `/entrar` (fora `/entrar` e `/cadastro`); com sessão
+  nessas duas → `Rotas.inicial`. Hoje: `/entrar`, `/cadastro`, `/mais`; inicial provisória = `/mais` até a spec 03.
 - `main`: `WidgetsFlutterBinding.ensureInitialized()` → `AppLogger.configurar()` → `initializeDateFormatting('pt_BR')`
-  → `setupDependencies()` → `runApp`. `MaterialApp.router` com tema claro e escuro, `ThemeMode.system`, locale
-  pt_BR e `GlobalMaterialLocalizations.delegates`.
+  → `setupDependencies()` → `SessaoService.carregar()` → `runApp`. `MaterialApp.router` com tema claro e escuro,
+  `ThemeMode.system`, locale pt_BR e `GlobalMaterialLocalizations.delegates`.
 - Log: um `Logger('NomeDaClasse')` por classe. `AppLogger`: nível ALL em debug e INFO em release; console por
   `debugPrint` em debug; arquivo por dia em `<suporte do app>/logs/AAAA-MM-DD.log`, podado para os últimos 7 dias.
   Sem pasta (plugin indisponível), fica só no console (ADR-007).
@@ -159,7 +161,7 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 ## 9. Banco (drift)
 
 - `schemaVersion` + um passo de migração por versão (`onUpgrade`, "um passo por versão"); nunca editar passo antigo.
-  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 1, sem tabelas.
+  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 2 (`usuario`, `categoria`).
 - `beforeOpen`: `PRAGMA foreign_keys = ON`. SQL cru só em `data/local`.
 - `Decimal` como texto pelo `DecimalConverter`; soma em Dart, nunca `SUM()`.
 - Filtro no `where` do DAO, nunca `.where` em memória sobre a tabela inteira.
@@ -242,7 +244,7 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 
 Exceção só pela entrada exata (`caminho: linha`, ou o caminho na regra 10), comentada com o motivo. A catraca falha
 também quando uma exceção deixa de acontecer, para a lista só encolher. Exceções hoje (regra 10):
-`utils/com_pendencias.dart`, `utils/conversores.dart` e `utils/leitura_com_erro.dart`, prontos para as features
+`utils/conversores.dart` e `utils/leitura_com_erro.dart`, prontos para as features
 (ADR-009). Um teste confere que cada regex barra o caso que deve.
 
 ## 14. Testes e entrega
@@ -280,3 +282,9 @@ também quando uma exceção deixa de acontecer, para a lista só encolher. Exce
   da árvore construída (item preguiçoso de `ListView` longe da tela) não rola. Formulários curtos não sofrem isso.
 - ADR-012 (01/12) — D4: dados de exemplo só no ambiente demo (`--dart-define=AMBIENTE=demo`).
 - ADR-013 (01/12) — D10.15: o analyzer exclui `.claude/**` (o vigia não é código do app) e `**/*.g.dart`.
+- ADR-014 (01/12) — Senha local (D3 = A): sha256 iterado 10.000 vezes com sal aleatório de 16 bytes, guardado como
+  "sal$hash" em hex (`domain/model/senha.dart`); o bcrypt do RNF05 fica para a API (D1). E-mail guardado em
+  minúsculas e sem espaços (D10.3), normalizado no service e na VM pelo `normalizarEmail`.
+- ADR-015 (01/12) — Sessão: `SessaoService` (ChangeNotifier singleton) guarda só o id do usuário no
+  `flutter_secure_storage` pelo `CofreSeguro`; é o `refreshListenable` do router, que redireciona por ele. Cofre
+  ilegível na abertura vira "sem sessão" (log de aviso). Falhas de conta e sessão: `FalhaDaConta` (`FalhaComMensagem`).
