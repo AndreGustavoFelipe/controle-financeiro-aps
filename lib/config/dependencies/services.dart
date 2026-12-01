@@ -13,12 +13,23 @@ void _registrarServices() {
         sessao: getIt<SessaoService>(),
       ),
     )
+    ..registerLazySingleton<OrcamentoService>(
+      () => OrcamentoService(
+        limites: getIt<LimiteDao>(),
+        alertas: getIt<AlertaDao>(),
+        lancamentos: getIt<LancamentoDao>(),
+        categorias: getIt<CategoriaDao>(),
+        db: getIt<AppDatabase>(),
+        sessao: getIt<SessaoService>(),
+      ),
+    )
     ..registerLazySingleton<LancamentoService>(
       () => LancamentoService(
         lancamentos: getIt<LancamentoDao>(),
         categorias: getIt<CategoriaDao>(),
         db: getIt<AppDatabase>(),
         sessao: getIt<SessaoService>(),
+        orcamento: getIt<OrcamentoService>(),
       ),
     );
 }

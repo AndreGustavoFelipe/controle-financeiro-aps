@@ -1,6 +1,7 @@
 import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/services/lancamento_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
+import 'package:controle_financeiro/domain/model/consumo.dart';
 import 'package:controle_financeiro/domain/model/pendencia.dart';
 import 'package:controle_financeiro/domain/model/valor.dart';
 import 'package:controle_financeiro/utils/com_pendencias.dart';
@@ -47,6 +48,9 @@ class LancamentoViewModel extends ChangeNotifier
   int? _categoriaId;
   int? get categoriaId => _categoriaId;
   String _descricao = '';
+
+  String _mensagemDeSucesso = '';
+  String get mensagemDeSucesso => _mensagemDeSucesso;
 
   List<Categoria> get categoriasDoTipo => _categorias[_tipo] ?? const [];
 
@@ -149,12 +153,16 @@ class LancamentoViewModel extends ChangeNotifier
   Future<Result<bool>> _salvar() async {
     if (tentar(AcaoLancamento.salvar) != null) return const Result.ok(false);
     try {
-      await _servico.registrar(
+      final registrado = await _servico.registrar(
         tipo: _tipo,
         categoriaId: _categoriaId!,
         valor: _valor!,
         data: _data,
         descricao: _descricao,
+      );
+      _mensagemDeSucesso = mensagemComAlertas(
+        'Lançamento registrado.',
+        registrado.alertas,
       );
     } on Exception catch (e) {
       return Result.error(e);

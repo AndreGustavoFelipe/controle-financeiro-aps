@@ -1,19 +1,35 @@
 import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/services/lancamento_service.dart';
+import 'package:controle_financeiro/data/services/orcamento_service.dart';
 import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:drift/drift.dart';
 
 import 'conta.dart';
 
-LancamentoService criarLancamentos(
+OrcamentoService criarOrcamento(
   final AppDatabase db,
   final SessaoService sessao,
-) => LancamentoService(
+) => OrcamentoService(
+  limites: db.limiteDao,
+  alertas: db.alertaDao,
   lancamentos: db.lancamentoDao,
   categorias: db.categoriaDao,
   db: db,
   sessao: sessao,
+  agora: () => agoraFixo,
+);
+
+LancamentoService criarLancamentos(
+  final AppDatabase db,
+  final SessaoService sessao, {
+  final OrcamentoService? orcamento,
+}) => LancamentoService(
+  lancamentos: db.lancamentoDao,
+  categorias: db.categoriaDao,
+  db: db,
+  sessao: sessao,
+  orcamento: orcamento ?? criarOrcamento(db, sessao),
 );
 
 Future<int> cadastrarUsuario(final Conta conta, final String email) async {

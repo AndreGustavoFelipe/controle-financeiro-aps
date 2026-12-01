@@ -1,11 +1,15 @@
 import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/local/tables/categorias.dart';
 import 'package:controle_financeiro/data/local/tables/lancamentos.dart';
+import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
+import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 
 part 'lancamento_dao.g.dart';
 
 typedef LancamentoComCategoria = ({Lancamento lancamento, Categoria categoria});
+
+typedef DespesaDoMes = ({int categoriaId, Decimal valor});
 
 @DriftAccessor(tables: [Lancamentos, Categorias])
 class LancamentoDao extends DatabaseAccessor<AppDatabase>
@@ -35,6 +39,34 @@ class LancamentoDao extends DatabaseAccessor<AppDatabase>
           lancamento: linha.readTable(lancamentos),
           categoria: linha.readTable(categorias),
         ),
+    ];
+  }
+
+  Future<List<DespesaDoMes>> despesasDoMes(
+    final int usuarioId,
+    final DateTime competencia,
+  ) async {
+    final inicio = DateTime(competencia.year, competencia.month);
+    final fim = DateTime(competencia.year, competencia.month + 1);
+    final consulta =
+        select(lancamentos).join([
+          innerJoin(
+            categorias,
+            categorias.id.equalsExp(lancamentos.categoriaId),
+            useColumns: false,
+          ),
+        ])..where(
+          lancamentos.usuarioId.equals(usuarioId) &
+              categorias.tipo.equalsValue(TipoLancamento.despesa) &
+              lancamentos.dataLancamento.isBiggerOrEqualValue(inicio) &
+              lancamentos.dataLancamento.isSmallerThanValue(fim),
+        );
+    final linhas = await consulta.get();
+    return [
+      for (final lancamento in linhas.map(
+        (final linha) => linha.readTable(lancamentos),
+      ))
+        (categoriaId: lancamento.categoriaId, valor: lancamento.valor),
     ];
   }
 }

@@ -29,10 +29,18 @@ Ajustes:
 - [ ] Repetir no tema escuro
 Ajustes:
 
-## spec 03 — lançamentos (commit: ver ESTADO)
+## spec 03 — lançamentos (commit 596ac18)
 - [ ] Criar conta — abre em Lançamentos com "Nenhum lançamento"
 - [ ] Novo lançamento: despesa e receita; trocar o tipo limpa a categoria; data pelo calendário, aceita futura; Salvar vazio acende as marcas
 - [ ] Lista: receita "+" em verde, despesa "-" em vermelho
 - [ ] Painel, Orçamento, Metas e itens do Mais abrem "Será implementada em breve."
 - [ ] Tudo em tema claro e escuro
+Ajustes:
+
+## spec 04 — orçamento (commit: ver ESTADO)
+- [ ] Orçamento → Definir limites: Alimentação 100; total no rodapé; Salvar
+- [ ] Despesa de 80 e depois de 20 em Alimentação: a mensagem traz o alerta
+- [ ] Voltar à aba: barras âmbar e vermelha e a seção "Alertas do mês"
+- [ ] Subir o limite para 200: os alertas somem
+- [ ] ‹ › troca de mês; tema claro e escuro
 Ajustes:

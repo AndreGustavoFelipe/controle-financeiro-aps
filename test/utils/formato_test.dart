@@ -27,6 +27,18 @@ void main() {
     });
   });
 
+  test('formatarValor sem o símbolo, e o lerDecimal lê de volta', () {
+    expect(formatarValor(_d('1234.5')), '1.234,50');
+    expect(formatarValor(_d('80')), '80,00');
+    expect(lerDecimal(formatarValor(_d('9999999999.99'))), _d('9999999999.99'));
+  });
+
+  test('formatarPercentual com uma casa e vírgula', () {
+    expect(formatarPercentual(_d('80')), '80,0%');
+    expect(formatarPercentual(_d('79.9')), '79,9%');
+    expect(formatarPercentual(_d('125')), '125,0%');
+  });
+
   group('lerDecimal', () {
     test('aceita o formato brasileiro', () {
       expect(lerDecimal('1.234,56'), _d('1234.56'));

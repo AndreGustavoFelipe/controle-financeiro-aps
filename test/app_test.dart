@@ -6,7 +6,10 @@ import 'package:controle_financeiro/ui/features/conta/cadastro_view_model.dart';
 import 'package:controle_financeiro/ui/features/conta/entrar_view_model.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_model.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view_model.dart';
+import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
+import 'package:controle_financeiro/ui/features/orcamento/limites_view_model.dart';
+import 'package:controle_financeiro/ui/features/orcamento/orcamento_view_model.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +26,12 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
     conta = criarConta(db);
-    final lancamentos = criarLancamentos(db, conta.sessao);
+    final orcamento = criarOrcamento(db, conta.sessao);
+    final lancamentos = criarLancamentos(
+      db,
+      conta.sessao,
+      orcamento: orcamento,
+    );
     getIt
       ..registerFactory<CadastroViewModel>(
         () => CadastroViewModel(servico: conta.conta),
@@ -39,6 +47,16 @@ void main() {
       )
       ..registerFactory<LancamentoViewModel>(
         () => LancamentoViewModel(servico: lancamentos, agora: () => agoraFixo),
+      )
+      ..registerFactory<OrcamentoViewModel>(
+        () => OrcamentoViewModel(servico: orcamento, agora: () => agoraFixo),
+      )
+      ..registerFactoryParam<LimitesViewModel, DateTime?, void>(
+        (final competencia, _) => LimitesViewModel(
+          servico: orcamento,
+          competencia: competencia,
+          agora: () => agoraFixo,
+        ),
       );
   });
   tearDown(() async {
@@ -117,12 +135,78 @@ void main() {
     expect(find.text('-R\$ 42,50'), findsOneWidget);
   });
 
+  Future<void> abrirAba(final WidgetTester tester, final String aba) async {
+    await tester.tap(find.widgetWithText(NavigationDestination, aba));
+    await tester.pumpAndSettle();
+  }
+
+  for (final brilho in Brightness.values) {
+    testWidgets('define limites, lança até 80% e vê o alerta no Orçamento, '
+        'no tema ${brilho.name}', (final tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brilho;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await cadastrarPelaTela(tester);
+
+      await abrirAba(tester, 'Orçamento');
+      expect(find.text('dezembro de 2026'), findsOneWidget);
+      expect(find.text('Nenhum limite definido para este mês'), findsOneWidget);
+
+      await tester.tap(find.text('Definir limites'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.widgetWithText(CampoRotulado, 'Alimentação'),
+          matching: find.byType(TextField),
+        ),
+        '100',
+      );
+      await tester.pump();
+      expect(find.text(r'R$ 100,00'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Limites salvos.'), findsOneWidget);
+      expect(find.text(r'R$ 0,00 de R$ 100,00'), findsNWidgets(2));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      await abrirAba(tester, 'Lançamentos');
+      await tester.tap(find.text('Novo lançamento'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '80');
+      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alimentação').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Lançamento registrado. Alimentação atingiu 80% do limite. '
+          'O total do mês atingiu 80% do limite.',
+        ),
+        findsOneWidget,
+      );
+
+      await abrirAba(tester, 'Orçamento');
+      expect(find.text(r'R$ 80,00 de R$ 100,00'), findsNWidgets(2));
+      expect(find.text('Alertas do mês'), findsOneWidget);
+      expect(find.text('Alimentação atingiu 80% do limite'), findsOneWidget);
+      expect(find.text('O total do mês atingiu 80% do limite'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Mês anterior'));
+      await tester.pumpAndSettle();
+      expect(find.text('novembro de 2026'), findsOneWidget);
+      expect(find.text('Nenhum limite definido para este mês'), findsOneWidget);
+    });
+  }
+
   testWidgets('as abas e os itens do Mais sem tela abrem o "em breve"', (
     final tester,
   ) async {
     await cadastrarPelaTela(tester);
 
-    for (final aba in ['Painel', 'Orçamento', 'Metas']) {
+    for (final aba in ['Painel', 'Metas']) {
       await tester.tap(find.widgetWithText(NavigationDestination, aba));
       await tester.pumpAndSettle();
       expect(find.text('Será implementada em breve.'), findsOneWidget);

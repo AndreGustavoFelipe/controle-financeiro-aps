@@ -6,6 +6,8 @@ import 'package:controle_financeiro/ui/features/conta/entrar_view.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view.dart';
 import 'package:controle_financeiro/ui/features/mais/mais_view.dart';
+import 'package:controle_financeiro/ui/features/orcamento/limites_view.dart';
+import 'package:controle_financeiro/ui/features/orcamento/orcamento_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,6 +19,9 @@ abstract final class Rotas {
   static const novoLancamento = '/lancamentos/novo';
   static String lancamento(final int id) => '$lancamentos/$id';
   static const orcamento = '/orcamento';
+  static String limites(final DateTime competencia) =>
+      '$orcamento/limites?mes=${competencia.year.toString().padLeft(4, '0')}-'
+      '${competencia.month.toString().padLeft(2, '0')}';
   static const metas = '/metas';
   static const mais = '/mais';
   static const categorias = '/categorias';
@@ -32,12 +37,12 @@ GoRouter criarRouter({required final SessaoService sessao}) {
   // Empilhada sobre as abas: o formulário e o detalhe cobrem a barra de navegação.
   GoRoute empilhada(
     final String caminho,
-    final Widget Function() tela, {
+    final Widget Function(GoRouterState estado) tela, {
     final List<RouteBase> rotas = const [],
   }) => GoRoute(
     path: caminho,
     parentNavigatorKey: raiz,
-    builder: (_, _) => tela(),
+    builder: (_, final estado) => tela(estado),
     routes: rotas,
   );
 
@@ -71,23 +76,30 @@ GoRouter criarRouter({required final SessaoService sessao}) {
             Rotas.lancamentos,
             () => const LancamentosView(),
             rotas: [
-              empilhada('novo', () => const LancamentoView()),
-              empilhada(':id', () => const TelaEmBreve('Lançamento')),
+              empilhada('novo', (_) => const LancamentoView()),
+              empilhada(':id', (_) => const TelaEmBreve('Lançamento')),
             ],
           ),
           aba(
             Rotas.orcamento,
-            () => const TelaEmBreve('Orçamento'),
+            () => const OrcamentoView(),
             rotas: [
-              empilhada('limites', () => const TelaEmBreve('Limites do mês')),
+              empilhada(
+                'limites',
+                (final estado) => LimitesView(
+                  competencia: DateTime.tryParse(
+                    '${estado.uri.queryParameters['mes']}-01',
+                  ),
+                ),
+              ),
             ],
           ),
           aba(
             Rotas.metas,
             () => const TelaEmBreve('Metas'),
             rotas: [
-              empilhada('nova', () => const TelaEmBreve('Nova meta')),
-              empilhada(':id', () => const TelaEmBreve('Meta')),
+              empilhada('nova', (_) => const TelaEmBreve('Nova meta')),
+              empilhada(':id', (_) => const TelaEmBreve('Meta')),
             ],
           ),
           aba(Rotas.mais, () => const MaisView()),
@@ -95,18 +107,18 @@ GoRouter criarRouter({required final SessaoService sessao}) {
       ),
       empilhada(
         Rotas.categorias,
-        () => const TelaEmBreve('Categorias'),
-        rotas: [empilhada('nova', () => const TelaEmBreve('Nova categoria'))],
+        (_) => const TelaEmBreve('Categorias'),
+        rotas: [empilhada('nova', (_) => const TelaEmBreve('Nova categoria'))],
       ),
       empilhada(
         Rotas.recorrencias,
-        () => const TelaEmBreve('Recorrências'),
+        (_) => const TelaEmBreve('Recorrências'),
         rotas: [
-          empilhada('nova', () => const TelaEmBreve('Nova recorrência')),
-          empilhada('pendencias', () => const TelaEmBreve('Pendências')),
+          empilhada('nova', (_) => const TelaEmBreve('Nova recorrência')),
+          empilhada('pendencias', (_) => const TelaEmBreve('Pendências')),
         ],
       ),
-      empilhada(Rotas.analise, () => const TelaEmBreve('Análise de gastos')),
+      empilhada(Rotas.analise, (_) => const TelaEmBreve('Análise de gastos')),
     ],
   );
 }

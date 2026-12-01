@@ -1148,15 +1148,814 @@ class LancamentosCompanion extends UpdateCompanion<Lancamento> {
   }
 }
 
+class $LimitesOrcamentoTable extends LimitesOrcamento
+    with TableInfo<$LimitesOrcamentoTable, LimiteOrcamento> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LimitesOrcamentoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES usuario (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _categoriaIdMeta = const VerificationMeta(
+    'categoriaId',
+  );
+  @override
+  late final GeneratedColumn<int> categoriaId = GeneratedColumn<int>(
+    'categoria_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categoria (id)',
+    ),
+  );
+  static const VerificationMeta _competenciaMeta = const VerificationMeta(
+    'competencia',
+  );
+  @override
+  late final GeneratedColumn<DateTime> competencia = GeneratedColumn<DateTime>(
+    'competencia',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal, String> limite =
+      GeneratedColumn<String>(
+        'limite',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Decimal>($LimitesOrcamentoTable.$converterlimite);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    usuarioId,
+    categoriaId,
+    competencia,
+    limite,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'limite_orcamento';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LimiteOrcamento> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('categoria_id')) {
+      context.handle(
+        _categoriaIdMeta,
+        categoriaId.isAcceptableOrUnknown(
+          data['categoria_id']!,
+          _categoriaIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_categoriaIdMeta);
+    }
+    if (data.containsKey('competencia')) {
+      context.handle(
+        _competenciaMeta,
+        competencia.isAcceptableOrUnknown(
+          data['competencia']!,
+          _competenciaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_competenciaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {usuarioId, categoriaId, competencia},
+  ];
+  @override
+  LimiteOrcamento map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LimiteOrcamento(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      categoriaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}categoria_id'],
+      )!,
+      competencia: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}competencia'],
+      )!,
+      limite: $LimitesOrcamentoTable.$converterlimite.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}limite'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $LimitesOrcamentoTable createAlias(String alias) {
+    return $LimitesOrcamentoTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Decimal, String> $converterlimite =
+      const DecimalConverter();
+}
+
+class LimiteOrcamento extends DataClass implements Insertable<LimiteOrcamento> {
+  final int id;
+  final int usuarioId;
+  final int categoriaId;
+  final DateTime competencia;
+  final Decimal limite;
+  const LimiteOrcamento({
+    required this.id,
+    required this.usuarioId,
+    required this.categoriaId,
+    required this.competencia,
+    required this.limite,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['usuario_id'] = Variable<int>(usuarioId);
+    map['categoria_id'] = Variable<int>(categoriaId);
+    map['competencia'] = Variable<DateTime>(competencia);
+    {
+      map['limite'] = Variable<String>(
+        $LimitesOrcamentoTable.$converterlimite.toSql(limite),
+      );
+    }
+    return map;
+  }
+
+  LimitesOrcamentoCompanion toCompanion(bool nullToAbsent) {
+    return LimitesOrcamentoCompanion(
+      id: Value(id),
+      usuarioId: Value(usuarioId),
+      categoriaId: Value(categoriaId),
+      competencia: Value(competencia),
+      limite: Value(limite),
+    );
+  }
+
+  factory LimiteOrcamento.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LimiteOrcamento(
+      id: serializer.fromJson<int>(json['id']),
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      categoriaId: serializer.fromJson<int>(json['categoriaId']),
+      competencia: serializer.fromJson<DateTime>(json['competencia']),
+      limite: serializer.fromJson<Decimal>(json['limite']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'categoriaId': serializer.toJson<int>(categoriaId),
+      'competencia': serializer.toJson<DateTime>(competencia),
+      'limite': serializer.toJson<Decimal>(limite),
+    };
+  }
+
+  LimiteOrcamento copyWith({
+    int? id,
+    int? usuarioId,
+    int? categoriaId,
+    DateTime? competencia,
+    Decimal? limite,
+  }) => LimiteOrcamento(
+    id: id ?? this.id,
+    usuarioId: usuarioId ?? this.usuarioId,
+    categoriaId: categoriaId ?? this.categoriaId,
+    competencia: competencia ?? this.competencia,
+    limite: limite ?? this.limite,
+  );
+  LimiteOrcamento copyWithCompanion(LimitesOrcamentoCompanion data) {
+    return LimiteOrcamento(
+      id: data.id.present ? data.id.value : this.id,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      categoriaId: data.categoriaId.present
+          ? data.categoriaId.value
+          : this.categoriaId,
+      competencia: data.competencia.present
+          ? data.competencia.value
+          : this.competencia,
+      limite: data.limite.present ? data.limite.value : this.limite,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LimiteOrcamento(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('competencia: $competencia, ')
+          ..write('limite: $limite')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, usuarioId, categoriaId, competencia, limite);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LimiteOrcamento &&
+          other.id == this.id &&
+          other.usuarioId == this.usuarioId &&
+          other.categoriaId == this.categoriaId &&
+          other.competencia == this.competencia &&
+          other.limite == this.limite);
+}
+
+class LimitesOrcamentoCompanion extends UpdateCompanion<LimiteOrcamento> {
+  final Value<int> id;
+  final Value<int> usuarioId;
+  final Value<int> categoriaId;
+  final Value<DateTime> competencia;
+  final Value<Decimal> limite;
+  const LimitesOrcamentoCompanion({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.categoriaId = const Value.absent(),
+    this.competencia = const Value.absent(),
+    this.limite = const Value.absent(),
+  });
+  LimitesOrcamentoCompanion.insert({
+    this.id = const Value.absent(),
+    required int usuarioId,
+    required int categoriaId,
+    required DateTime competencia,
+    required Decimal limite,
+  }) : usuarioId = Value(usuarioId),
+       categoriaId = Value(categoriaId),
+       competencia = Value(competencia),
+       limite = Value(limite);
+  static Insertable<LimiteOrcamento> custom({
+    Expression<int>? id,
+    Expression<int>? usuarioId,
+    Expression<int>? categoriaId,
+    Expression<DateTime>? competencia,
+    Expression<String>? limite,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (categoriaId != null) 'categoria_id': categoriaId,
+      if (competencia != null) 'competencia': competencia,
+      if (limite != null) 'limite': limite,
+    });
+  }
+
+  LimitesOrcamentoCompanion copyWith({
+    Value<int>? id,
+    Value<int>? usuarioId,
+    Value<int>? categoriaId,
+    Value<DateTime>? competencia,
+    Value<Decimal>? limite,
+  }) {
+    return LimitesOrcamentoCompanion(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      categoriaId: categoriaId ?? this.categoriaId,
+      competencia: competencia ?? this.competencia,
+      limite: limite ?? this.limite,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (categoriaId.present) {
+      map['categoria_id'] = Variable<int>(categoriaId.value);
+    }
+    if (competencia.present) {
+      map['competencia'] = Variable<DateTime>(competencia.value);
+    }
+    if (limite.present) {
+      map['limite'] = Variable<String>(
+        $LimitesOrcamentoTable.$converterlimite.toSql(limite.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LimitesOrcamentoCompanion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('competencia: $competencia, ')
+          ..write('limite: $limite')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AlertasTable extends Alertas with TableInfo<$AlertasTable, Alerta> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlertasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES usuario (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _categoriaIdMeta = const VerificationMeta(
+    'categoriaId',
+  );
+  @override
+  late final GeneratedColumn<int> categoriaId = GeneratedColumn<int>(
+    'categoria_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categoria (id)',
+    ),
+  );
+  static const VerificationMeta _competenciaMeta = const VerificationMeta(
+    'competencia',
+  );
+  @override
+  late final GeneratedColumn<DateTime> competencia = GeneratedColumn<DateTime>(
+    'competencia',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FaixaAlerta, int> faixa =
+      GeneratedColumn<int>(
+        'faixa',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<FaixaAlerta>($AlertasTable.$converterfaixa);
+  static const VerificationMeta _geradoEmMeta = const VerificationMeta(
+    'geradoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> geradoEm = GeneratedColumn<DateTime>(
+    'gerado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    usuarioId,
+    categoriaId,
+    competencia,
+    faixa,
+    geradoEm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alerta';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Alerta> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('categoria_id')) {
+      context.handle(
+        _categoriaIdMeta,
+        categoriaId.isAcceptableOrUnknown(
+          data['categoria_id']!,
+          _categoriaIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('competencia')) {
+      context.handle(
+        _competenciaMeta,
+        competencia.isAcceptableOrUnknown(
+          data['competencia']!,
+          _competenciaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_competenciaMeta);
+    }
+    if (data.containsKey('gerado_em')) {
+      context.handle(
+        _geradoEmMeta,
+        geradoEm.isAcceptableOrUnknown(data['gerado_em']!, _geradoEmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_geradoEmMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {usuarioId, competencia, categoriaId, faixa},
+  ];
+  @override
+  Alerta map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Alerta(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      categoriaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}categoria_id'],
+      ),
+      competencia: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}competencia'],
+      )!,
+      faixa: $AlertasTable.$converterfaixa.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}faixa'],
+        )!,
+      ),
+      geradoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}gerado_em'],
+      )!,
+    );
+  }
+
+  @override
+  $AlertasTable createAlias(String alias) {
+    return $AlertasTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<FaixaAlerta, int> $converterfaixa =
+      const FaixaAlertaConverter();
+}
+
+class Alerta extends DataClass implements Insertable<Alerta> {
+  final int id;
+  final int usuarioId;
+  final int? categoriaId;
+  final DateTime competencia;
+  final FaixaAlerta faixa;
+  final DateTime geradoEm;
+  const Alerta({
+    required this.id,
+    required this.usuarioId,
+    this.categoriaId,
+    required this.competencia,
+    required this.faixa,
+    required this.geradoEm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['usuario_id'] = Variable<int>(usuarioId);
+    if (!nullToAbsent || categoriaId != null) {
+      map['categoria_id'] = Variable<int>(categoriaId);
+    }
+    map['competencia'] = Variable<DateTime>(competencia);
+    {
+      map['faixa'] = Variable<int>($AlertasTable.$converterfaixa.toSql(faixa));
+    }
+    map['gerado_em'] = Variable<DateTime>(geradoEm);
+    return map;
+  }
+
+  AlertasCompanion toCompanion(bool nullToAbsent) {
+    return AlertasCompanion(
+      id: Value(id),
+      usuarioId: Value(usuarioId),
+      categoriaId: categoriaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoriaId),
+      competencia: Value(competencia),
+      faixa: Value(faixa),
+      geradoEm: Value(geradoEm),
+    );
+  }
+
+  factory Alerta.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Alerta(
+      id: serializer.fromJson<int>(json['id']),
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      categoriaId: serializer.fromJson<int?>(json['categoriaId']),
+      competencia: serializer.fromJson<DateTime>(json['competencia']),
+      faixa: serializer.fromJson<FaixaAlerta>(json['faixa']),
+      geradoEm: serializer.fromJson<DateTime>(json['geradoEm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'categoriaId': serializer.toJson<int?>(categoriaId),
+      'competencia': serializer.toJson<DateTime>(competencia),
+      'faixa': serializer.toJson<FaixaAlerta>(faixa),
+      'geradoEm': serializer.toJson<DateTime>(geradoEm),
+    };
+  }
+
+  Alerta copyWith({
+    int? id,
+    int? usuarioId,
+    Value<int?> categoriaId = const Value.absent(),
+    DateTime? competencia,
+    FaixaAlerta? faixa,
+    DateTime? geradoEm,
+  }) => Alerta(
+    id: id ?? this.id,
+    usuarioId: usuarioId ?? this.usuarioId,
+    categoriaId: categoriaId.present ? categoriaId.value : this.categoriaId,
+    competencia: competencia ?? this.competencia,
+    faixa: faixa ?? this.faixa,
+    geradoEm: geradoEm ?? this.geradoEm,
+  );
+  Alerta copyWithCompanion(AlertasCompanion data) {
+    return Alerta(
+      id: data.id.present ? data.id.value : this.id,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      categoriaId: data.categoriaId.present
+          ? data.categoriaId.value
+          : this.categoriaId,
+      competencia: data.competencia.present
+          ? data.competencia.value
+          : this.competencia,
+      faixa: data.faixa.present ? data.faixa.value : this.faixa,
+      geradoEm: data.geradoEm.present ? data.geradoEm.value : this.geradoEm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Alerta(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('competencia: $competencia, ')
+          ..write('faixa: $faixa, ')
+          ..write('geradoEm: $geradoEm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, usuarioId, categoriaId, competencia, faixa, geradoEm);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Alerta &&
+          other.id == this.id &&
+          other.usuarioId == this.usuarioId &&
+          other.categoriaId == this.categoriaId &&
+          other.competencia == this.competencia &&
+          other.faixa == this.faixa &&
+          other.geradoEm == this.geradoEm);
+}
+
+class AlertasCompanion extends UpdateCompanion<Alerta> {
+  final Value<int> id;
+  final Value<int> usuarioId;
+  final Value<int?> categoriaId;
+  final Value<DateTime> competencia;
+  final Value<FaixaAlerta> faixa;
+  final Value<DateTime> geradoEm;
+  const AlertasCompanion({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.categoriaId = const Value.absent(),
+    this.competencia = const Value.absent(),
+    this.faixa = const Value.absent(),
+    this.geradoEm = const Value.absent(),
+  });
+  AlertasCompanion.insert({
+    this.id = const Value.absent(),
+    required int usuarioId,
+    this.categoriaId = const Value.absent(),
+    required DateTime competencia,
+    required FaixaAlerta faixa,
+    required DateTime geradoEm,
+  }) : usuarioId = Value(usuarioId),
+       competencia = Value(competencia),
+       faixa = Value(faixa),
+       geradoEm = Value(geradoEm);
+  static Insertable<Alerta> custom({
+    Expression<int>? id,
+    Expression<int>? usuarioId,
+    Expression<int>? categoriaId,
+    Expression<DateTime>? competencia,
+    Expression<int>? faixa,
+    Expression<DateTime>? geradoEm,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (categoriaId != null) 'categoria_id': categoriaId,
+      if (competencia != null) 'competencia': competencia,
+      if (faixa != null) 'faixa': faixa,
+      if (geradoEm != null) 'gerado_em': geradoEm,
+    });
+  }
+
+  AlertasCompanion copyWith({
+    Value<int>? id,
+    Value<int>? usuarioId,
+    Value<int?>? categoriaId,
+    Value<DateTime>? competencia,
+    Value<FaixaAlerta>? faixa,
+    Value<DateTime>? geradoEm,
+  }) {
+    return AlertasCompanion(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      categoriaId: categoriaId ?? this.categoriaId,
+      competencia: competencia ?? this.competencia,
+      faixa: faixa ?? this.faixa,
+      geradoEm: geradoEm ?? this.geradoEm,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (categoriaId.present) {
+      map['categoria_id'] = Variable<int>(categoriaId.value);
+    }
+    if (competencia.present) {
+      map['competencia'] = Variable<DateTime>(competencia.value);
+    }
+    if (faixa.present) {
+      map['faixa'] = Variable<int>(
+        $AlertasTable.$converterfaixa.toSql(faixa.value),
+      );
+    }
+    if (geradoEm.present) {
+      map['gerado_em'] = Variable<DateTime>(geradoEm.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertasCompanion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('categoriaId: $categoriaId, ')
+          ..write('competencia: $competencia, ')
+          ..write('faixa: $faixa, ')
+          ..write('geradoEm: $geradoEm')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $UsuariosTable usuarios = $UsuariosTable(this);
   late final $CategoriasTable categorias = $CategoriasTable(this);
   late final $LancamentosTable lancamentos = $LancamentosTable(this);
+  late final $LimitesOrcamentoTable limitesOrcamento = $LimitesOrcamentoTable(
+    this,
+  );
+  late final $AlertasTable alertas = $AlertasTable(this);
   late final UsuarioDao usuarioDao = UsuarioDao(this as AppDatabase);
   late final CategoriaDao categoriaDao = CategoriaDao(this as AppDatabase);
   late final LancamentoDao lancamentoDao = LancamentoDao(this as AppDatabase);
+  late final LimiteDao limiteDao = LimiteDao(this as AppDatabase);
+  late final AlertaDao alertaDao = AlertaDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1165,6 +1964,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     usuarios,
     categorias,
     lancamentos,
+    limitesOrcamento,
+    alertas,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1181,6 +1982,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('lancamento', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'usuario',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('limite_orcamento', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'usuario',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('alerta', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1237,6 +2052,45 @@ final class $$UsuariosTableReferences
     ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_lancamentosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LimitesOrcamentoTable, List<LimiteOrcamento>>
+  _limitesOrcamentoRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.limitesOrcamento,
+    aliasName: 'usuario__id__limite_orcamento__usuario_id',
+  );
+
+  $$LimitesOrcamentoTableProcessedTableManager get limitesOrcamentoRefs {
+    final manager = $$LimitesOrcamentoTableTableManager(
+      $_db,
+      $_db.limitesOrcamento,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _limitesOrcamentoRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AlertasTable, List<Alerta>> _alertasRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.alertas,
+    aliasName: 'usuario__id__alerta__usuario_id',
+  );
+
+  $$AlertasTableProcessedTableManager get alertasRefs {
+    final manager = $$AlertasTableTableManager(
+      $_db,
+      $_db.alertas,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_alertasRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1318,6 +2172,56 @@ class $$UsuariosTableFilterComposer
           }) => $$LancamentosTableFilterComposer(
             $db: $db,
             $table: $db.lancamentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> limitesOrcamentoRefs(
+    Expression<bool> Function($$LimitesOrcamentoTableFilterComposer f) f,
+  ) {
+    final $$LimitesOrcamentoTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.limitesOrcamento,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LimitesOrcamentoTableFilterComposer(
+            $db: $db,
+            $table: $db.limitesOrcamento,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> alertasRefs(
+    Expression<bool> Function($$AlertasTableFilterComposer f) f,
+  ) {
+    final $$AlertasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertas,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertasTableFilterComposer(
+            $db: $db,
+            $table: $db.alertas,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1438,6 +2342,56 @@ class $$UsuariosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> limitesOrcamentoRefs<T extends Object>(
+    Expression<T> Function($$LimitesOrcamentoTableAnnotationComposer a) f,
+  ) {
+    final $$LimitesOrcamentoTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.limitesOrcamento,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LimitesOrcamentoTableAnnotationComposer(
+            $db: $db,
+            $table: $db.limitesOrcamento,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> alertasRefs<T extends Object>(
+    Expression<T> Function($$AlertasTableAnnotationComposer a) f,
+  ) {
+    final $$AlertasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertas,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.alertas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsuariosTableTableManager
@@ -1453,7 +2407,12 @@ class $$UsuariosTableTableManager
           $$UsuariosTableUpdateCompanionBuilder,
           (Usuario, $$UsuariosTableReferences),
           Usuario,
-          PrefetchHooks Function({bool categoriasRefs, bool lancamentosRefs})
+          PrefetchHooks Function({
+            bool categoriasRefs,
+            bool lancamentosRefs,
+            bool limitesOrcamentoRefs,
+            bool alertasRefs,
+          })
         > {
   $$UsuariosTableTableManager(_$AppDatabase db, $UsuariosTable table)
     : super(
@@ -1503,12 +2462,19 @@ class $$UsuariosTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({categoriasRefs = false, lancamentosRefs = false}) {
+              ({
+                categoriasRefs = false,
+                lancamentosRefs = false,
+                limitesOrcamentoRefs = false,
+                alertasRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (categoriasRefs) db.categorias,
                     if (lancamentosRefs) db.lancamentos,
+                    if (limitesOrcamentoRefs) db.limitesOrcamento,
+                    if (alertasRefs) db.alertas,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -1553,6 +2519,46 @@ class $$UsuariosTableTableManager
                           referencedColumn: 'usuario_id',
                           typedResults: items,
                         ),
+                      if (limitesOrcamentoRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Usuario,
+                          $UsuariosTable,
+                          LimiteOrcamento,
+                          $LimitesOrcamentoTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._limitesOrcamentoRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).limitesOrcamentoRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
+                      if (alertasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Usuario,
+                          $UsuariosTable,
+                          Alerta,
+                          $AlertasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._alertasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).alertasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -1573,7 +2579,12 @@ typedef $$UsuariosTableProcessedTableManager =
       $$UsuariosTableUpdateCompanionBuilder,
       (Usuario, $$UsuariosTableReferences),
       Usuario,
-      PrefetchHooks Function({bool categoriasRefs, bool lancamentosRefs})
+      PrefetchHooks Function({
+        bool categoriasRefs,
+        bool lancamentosRefs,
+        bool limitesOrcamentoRefs,
+        bool alertasRefs,
+      })
     >;
 typedef $$CategoriasTableCreateCompanionBuilder =
     CategoriasCompanion Function({
@@ -1626,6 +2637,45 @@ final class $$CategoriasTableReferences
     ).filter((f) => f.categoriaId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_lancamentosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LimitesOrcamentoTable, List<LimiteOrcamento>>
+  _limitesOrcamentoRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.limitesOrcamento,
+    aliasName: 'categoria__id__limite_orcamento__categoria_id',
+  );
+
+  $$LimitesOrcamentoTableProcessedTableManager get limitesOrcamentoRefs {
+    final manager = $$LimitesOrcamentoTableTableManager(
+      $_db,
+      $_db.limitesOrcamento,
+    ).filter((f) => f.categoriaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _limitesOrcamentoRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AlertasTable, List<Alerta>> _alertasRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.alertas,
+    aliasName: 'categoria__id__alerta__categoria_id',
+  );
+
+  $$AlertasTableProcessedTableManager get alertasRefs {
+    final manager = $$AlertasTableTableManager(
+      $_db,
+      $_db.alertas,
+    ).filter((f) => f.categoriaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_alertasRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1701,6 +2751,56 @@ class $$CategoriasTableFilterComposer
           }) => $$LancamentosTableFilterComposer(
             $db: $db,
             $table: $db.lancamentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> limitesOrcamentoRefs(
+    Expression<bool> Function($$LimitesOrcamentoTableFilterComposer f) f,
+  ) {
+    final $$LimitesOrcamentoTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.limitesOrcamento,
+      getReferencedColumn: (t) => t.categoriaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LimitesOrcamentoTableFilterComposer(
+            $db: $db,
+            $table: $db.limitesOrcamento,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> alertasRefs(
+    Expression<bool> Function($$AlertasTableFilterComposer f) f,
+  ) {
+    final $$AlertasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertas,
+      getReferencedColumn: (t) => t.categoriaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertasTableFilterComposer(
+            $db: $db,
+            $table: $db.alertas,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1832,6 +2932,56 @@ class $$CategoriasTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> limitesOrcamentoRefs<T extends Object>(
+    Expression<T> Function($$LimitesOrcamentoTableAnnotationComposer a) f,
+  ) {
+    final $$LimitesOrcamentoTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.limitesOrcamento,
+      getReferencedColumn: (t) => t.categoriaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LimitesOrcamentoTableAnnotationComposer(
+            $db: $db,
+            $table: $db.limitesOrcamento,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> alertasRefs<T extends Object>(
+    Expression<T> Function($$AlertasTableAnnotationComposer a) f,
+  ) {
+    final $$AlertasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertas,
+      getReferencedColumn: (t) => t.categoriaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.alertas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CategoriasTableTableManager
@@ -1847,7 +2997,12 @@ class $$CategoriasTableTableManager
           $$CategoriasTableUpdateCompanionBuilder,
           (Categoria, $$CategoriasTableReferences),
           Categoria,
-          PrefetchHooks Function({bool usuarioId, bool lancamentosRefs})
+          PrefetchHooks Function({
+            bool usuarioId,
+            bool lancamentosRefs,
+            bool limitesOrcamentoRefs,
+            bool alertasRefs,
+          })
         > {
   $$CategoriasTableTableManager(_$AppDatabase db, $CategoriasTable table)
     : super(
@@ -1897,11 +3052,18 @@ class $$CategoriasTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({usuarioId = false, lancamentosRefs = false}) {
+              ({
+                usuarioId = false,
+                lancamentosRefs = false,
+                limitesOrcamentoRefs = false,
+                alertasRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (lancamentosRefs) db.lancamentos,
+                    if (limitesOrcamentoRefs) db.limitesOrcamento,
+                    if (alertasRefs) db.alertas,
                   ],
                   addJoins:
                       <
@@ -1958,6 +3120,46 @@ class $$CategoriasTableTableManager
                           referencedColumn: 'categoria_id',
                           typedResults: items,
                         ),
+                      if (limitesOrcamentoRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Categoria,
+                          $CategoriasTable,
+                          LimiteOrcamento,
+                          $LimitesOrcamentoTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriasTableReferences
+                              ._limitesOrcamentoRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriasTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).limitesOrcamentoRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'categoria_id',
+                          typedResults: items,
+                        ),
+                      if (alertasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Categoria,
+                          $CategoriasTable,
+                          Alerta,
+                          $AlertasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriasTableReferences
+                              ._alertasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriasTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).alertasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'categoria_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -1978,7 +3180,12 @@ typedef $$CategoriasTableProcessedTableManager =
       $$CategoriasTableUpdateCompanionBuilder,
       (Categoria, $$CategoriasTableReferences),
       Categoria,
-      PrefetchHooks Function({bool usuarioId, bool lancamentosRefs})
+      PrefetchHooks Function({
+        bool usuarioId,
+        bool lancamentosRefs,
+        bool limitesOrcamentoRefs,
+        bool alertasRefs,
+      })
     >;
 typedef $$LancamentosTableCreateCompanionBuilder =
     LancamentosCompanion Function({
@@ -2399,6 +3606,836 @@ typedef $$LancamentosTableProcessedTableManager =
       Lancamento,
       PrefetchHooks Function({bool usuarioId, bool categoriaId})
     >;
+typedef $$LimitesOrcamentoTableCreateCompanionBuilder =
+    LimitesOrcamentoCompanion Function({
+      Value<int> id,
+      required int usuarioId,
+      required int categoriaId,
+      required DateTime competencia,
+      required Decimal limite,
+    });
+typedef $$LimitesOrcamentoTableUpdateCompanionBuilder =
+    LimitesOrcamentoCompanion Function({
+      Value<int> id,
+      Value<int> usuarioId,
+      Value<int> categoriaId,
+      Value<DateTime> competencia,
+      Value<Decimal> limite,
+    });
+
+final class $$LimitesOrcamentoTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $LimitesOrcamentoTable, LimiteOrcamento> {
+  $$LimitesOrcamentoTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsuariosTable _usuarioIdTable(_$AppDatabase db) =>
+      db.usuarios.createAlias('limite_orcamento__usuario_id__usuario__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CategoriasTable _categoriaIdTable(_$AppDatabase db) => db.categorias
+      .createAlias('limite_orcamento__categoria_id__categoria__id');
+
+  $$CategoriasTableProcessedTableManager get categoriaId {
+    final $_column = $_itemColumn<int>('categoria_id')!;
+
+    final manager = $$CategoriasTableTableManager(
+      $_db,
+      $_db.categorias,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoriaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$LimitesOrcamentoTableFilterComposer
+    extends Composer<_$AppDatabase, $LimitesOrcamentoTable> {
+  $$LimitesOrcamentoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get competencia => $composableBuilder(
+    column: $table.competencia,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal, Decimal, String> get limite =>
+      $composableBuilder(
+        column: $table.limite,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableFilterComposer get categoriaId {
+    final $$CategoriasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableFilterComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LimitesOrcamentoTableOrderingComposer
+    extends Composer<_$AppDatabase, $LimitesOrcamentoTable> {
+  $$LimitesOrcamentoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get competencia => $composableBuilder(
+    column: $table.competencia,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get limite => $composableBuilder(
+    column: $table.limite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableOrderingComposer get categoriaId {
+    final $$CategoriasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableOrderingComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LimitesOrcamentoTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LimitesOrcamentoTable> {
+  $$LimitesOrcamentoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get competencia => $composableBuilder(
+    column: $table.competencia,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Decimal, String> get limite =>
+      $composableBuilder(column: $table.limite, builder: (column) => column);
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableAnnotationComposer get categoriaId {
+    final $$CategoriasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LimitesOrcamentoTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LimitesOrcamentoTable,
+          LimiteOrcamento,
+          $$LimitesOrcamentoTableFilterComposer,
+          $$LimitesOrcamentoTableOrderingComposer,
+          $$LimitesOrcamentoTableAnnotationComposer,
+          $$LimitesOrcamentoTableCreateCompanionBuilder,
+          $$LimitesOrcamentoTableUpdateCompanionBuilder,
+          (LimiteOrcamento, $$LimitesOrcamentoTableReferences),
+          LimiteOrcamento,
+          PrefetchHooks Function({bool usuarioId, bool categoriaId})
+        > {
+  $$LimitesOrcamentoTableTableManager(
+    _$AppDatabase db,
+    $LimitesOrcamentoTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LimitesOrcamentoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LimitesOrcamentoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LimitesOrcamentoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> usuarioId = const Value.absent(),
+                Value<int> categoriaId = const Value.absent(),
+                Value<DateTime> competencia = const Value.absent(),
+                Value<Decimal> limite = const Value.absent(),
+              }) => LimitesOrcamentoCompanion(
+                id: id,
+                usuarioId: usuarioId,
+                categoriaId: categoriaId,
+                competencia: competencia,
+                limite: limite,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int usuarioId,
+                required int categoriaId,
+                required DateTime competencia,
+                required Decimal limite,
+              }) => LimitesOrcamentoCompanion.insert(
+                id: id,
+                usuarioId: usuarioId,
+                categoriaId: categoriaId,
+                competencia: competencia,
+                limite: limite,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LimitesOrcamentoTable, LimiteOrcamento>(table),
+                  $$LimitesOrcamentoTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({usuarioId = false, categoriaId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (usuarioId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.usuarioId,
+                                referencedTable:
+                                    $$LimitesOrcamentoTableReferences
+                                        ._usuarioIdTable(db),
+                                referencedColumn:
+                                    $$LimitesOrcamentoTableReferences
+                                        ._usuarioIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (categoriaId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.categoriaId,
+                                referencedTable:
+                                    $$LimitesOrcamentoTableReferences
+                                        ._categoriaIdTable(db),
+                                referencedColumn:
+                                    $$LimitesOrcamentoTableReferences
+                                        ._categoriaIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LimitesOrcamentoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LimitesOrcamentoTable,
+      LimiteOrcamento,
+      $$LimitesOrcamentoTableFilterComposer,
+      $$LimitesOrcamentoTableOrderingComposer,
+      $$LimitesOrcamentoTableAnnotationComposer,
+      $$LimitesOrcamentoTableCreateCompanionBuilder,
+      $$LimitesOrcamentoTableUpdateCompanionBuilder,
+      (LimiteOrcamento, $$LimitesOrcamentoTableReferences),
+      LimiteOrcamento,
+      PrefetchHooks Function({bool usuarioId, bool categoriaId})
+    >;
+typedef $$AlertasTableCreateCompanionBuilder =
+    AlertasCompanion Function({
+      Value<int> id,
+      required int usuarioId,
+      Value<int?> categoriaId,
+      required DateTime competencia,
+      required FaixaAlerta faixa,
+      required DateTime geradoEm,
+    });
+typedef $$AlertasTableUpdateCompanionBuilder =
+    AlertasCompanion Function({
+      Value<int> id,
+      Value<int> usuarioId,
+      Value<int?> categoriaId,
+      Value<DateTime> competencia,
+      Value<FaixaAlerta> faixa,
+      Value<DateTime> geradoEm,
+    });
+
+final class $$AlertasTableReferences
+    extends BaseReferences<_$AppDatabase, $AlertasTable, Alerta> {
+  $$AlertasTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsuariosTable _usuarioIdTable(_$AppDatabase db) =>
+      db.usuarios.createAlias('alerta__usuario_id__usuario__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CategoriasTable _categoriaIdTable(_$AppDatabase db) =>
+      db.categorias.createAlias('alerta__categoria_id__categoria__id');
+
+  $$CategoriasTableProcessedTableManager? get categoriaId {
+    final $_column = $_itemColumn<int>('categoria_id');
+    if ($_column == null) return null;
+    final manager = $$CategoriasTableTableManager(
+      $_db,
+      $_db.categorias,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoriaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AlertasTableFilterComposer
+    extends Composer<_$AppDatabase, $AlertasTable> {
+  $$AlertasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get competencia => $composableBuilder(
+    column: $table.competencia,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<FaixaAlerta, FaixaAlerta, int> get faixa =>
+      $composableBuilder(
+        column: $table.faixa,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get geradoEm => $composableBuilder(
+    column: $table.geradoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableFilterComposer get categoriaId {
+    final $$CategoriasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableFilterComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertasTableOrderingComposer
+    extends Composer<_$AppDatabase, $AlertasTable> {
+  $$AlertasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get competencia => $composableBuilder(
+    column: $table.competencia,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get faixa => $composableBuilder(
+    column: $table.faixa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get geradoEm => $composableBuilder(
+    column: $table.geradoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableOrderingComposer get categoriaId {
+    final $$CategoriasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableOrderingComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AlertasTable> {
+  $$AlertasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get competencia => $composableBuilder(
+    column: $table.competencia,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<FaixaAlerta, int> get faixa =>
+      $composableBuilder(column: $table.faixa, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get geradoEm =>
+      $composableBuilder(column: $table.geradoEm, builder: (column) => column);
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriasTableAnnotationComposer get categoriaId {
+    final $$CategoriasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoriaId,
+      referencedTable: $db.categorias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categorias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AlertasTable,
+          Alerta,
+          $$AlertasTableFilterComposer,
+          $$AlertasTableOrderingComposer,
+          $$AlertasTableAnnotationComposer,
+          $$AlertasTableCreateCompanionBuilder,
+          $$AlertasTableUpdateCompanionBuilder,
+          (Alerta, $$AlertasTableReferences),
+          Alerta,
+          PrefetchHooks Function({bool usuarioId, bool categoriaId})
+        > {
+  $$AlertasTableTableManager(_$AppDatabase db, $AlertasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlertasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AlertasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AlertasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> usuarioId = const Value.absent(),
+                Value<int?> categoriaId = const Value.absent(),
+                Value<DateTime> competencia = const Value.absent(),
+                Value<FaixaAlerta> faixa = const Value.absent(),
+                Value<DateTime> geradoEm = const Value.absent(),
+              }) => AlertasCompanion(
+                id: id,
+                usuarioId: usuarioId,
+                categoriaId: categoriaId,
+                competencia: competencia,
+                faixa: faixa,
+                geradoEm: geradoEm,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int usuarioId,
+                Value<int?> categoriaId = const Value.absent(),
+                required DateTime competencia,
+                required FaixaAlerta faixa,
+                required DateTime geradoEm,
+              }) => AlertasCompanion.insert(
+                id: id,
+                usuarioId: usuarioId,
+                categoriaId: categoriaId,
+                competencia: competencia,
+                faixa: faixa,
+                geradoEm: geradoEm,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AlertasTable, Alerta>(table),
+                  $$AlertasTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({usuarioId = false, categoriaId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (usuarioId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.usuarioId,
+                                referencedTable: $$AlertasTableReferences
+                                    ._usuarioIdTable(db),
+                                referencedColumn: $$AlertasTableReferences
+                                    ._usuarioIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (categoriaId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.categoriaId,
+                                referencedTable: $$AlertasTableReferences
+                                    ._categoriaIdTable(db),
+                                referencedColumn: $$AlertasTableReferences
+                                    ._categoriaIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AlertasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AlertasTable,
+      Alerta,
+      $$AlertasTableFilterComposer,
+      $$AlertasTableOrderingComposer,
+      $$AlertasTableAnnotationComposer,
+      $$AlertasTableCreateCompanionBuilder,
+      $$AlertasTableUpdateCompanionBuilder,
+      (Alerta, $$AlertasTableReferences),
+      Alerta,
+      PrefetchHooks Function({bool usuarioId, bool categoriaId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2409,4 +4446,8 @@ class $AppDatabaseManager {
       $$CategoriasTableTableManager(_db, _db.categorias);
   $$LancamentosTableTableManager get lancamentos =>
       $$LancamentosTableTableManager(_db, _db.lancamentos);
+  $$LimitesOrcamentoTableTableManager get limitesOrcamento =>
+      $$LimitesOrcamentoTableTableManager(_db, _db.limitesOrcamento);
+  $$AlertasTableTableManager get alertas =>
+      $$AlertasTableTableManager(_db, _db.alertas);
 }

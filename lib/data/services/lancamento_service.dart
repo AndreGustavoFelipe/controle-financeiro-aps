@@ -2,13 +2,15 @@ import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/local/dao/categoria_dao.dart';
 import 'package:controle_financeiro/data/local/dao/lancamento_dao.dart';
 import 'package:controle_financeiro/data/services/falha_do_lancamento.dart';
+import 'package:controle_financeiro/data/services/orcamento_service.dart';
 import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
+import 'package:controle_financeiro/domain/model/consumo.dart';
 import 'package:controle_financeiro/domain/model/valor.dart';
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 
-typedef LancamentoRegistrado = ({int id});
+typedef LancamentoRegistrado = ({int id, List<AlertaDoMes> alertas});
 
 class LancamentoService {
   LancamentoService({
@@ -16,10 +18,12 @@ class LancamentoService {
     required final CategoriaDao categorias,
     required final AppDatabase db,
     required final SessaoService sessao,
+    required final OrcamentoService orcamento,
   }) : _lancamentos = lancamentos,
        _categorias = categorias,
        _db = db,
-       _sessao = sessao;
+       _sessao = sessao,
+       _orcamento = orcamento;
 
   static const tamanhoMaximoDaDescricao = 140;
 
@@ -27,6 +31,7 @@ class LancamentoService {
   final CategoriaDao _categorias;
   final AppDatabase _db;
   final SessaoService _sessao;
+  final OrcamentoService _orcamento;
 
   Future<Map<TipoLancamento, List<Categoria>>> categoriasAtivas() async {
     final usuarioId = _sessao.usuarioId;
@@ -64,7 +69,7 @@ class LancamentoService {
       throw const FalhaDoLancamento('Descrição longa demais');
     }
     final usuarioId = _sessao.usuarioId;
-    final id = await _db.transaction(() async {
+    return _db.transaction(() async {
       final categoria = await _categorias.porId(categoriaId, usuarioId);
       if (categoria == null) {
         throw const FalhaDoLancamento('Categoria não encontrada');
@@ -77,7 +82,7 @@ class LancamentoService {
           'Escolha uma categoria de ${tipo.rotulo.toLowerCase()}',
         );
       }
-      return _lancamentos.inserir(
+      final id = await _lancamentos.inserir(
         LancamentosCompanion.insert(
           usuarioId: usuarioId,
           categoriaId: categoriaId,
@@ -86,7 +91,10 @@ class LancamentoService {
           descricao: Value(texto.isEmpty ? null : texto),
         ),
       );
+      final alertas = tipo == TipoLancamento.despesa
+          ? await _orcamento.verificarLimites(data)
+          : const <AlertaDoMes>[];
+      return (id: id, alertas: alertas);
     });
-    return (id: id);
   }
 }

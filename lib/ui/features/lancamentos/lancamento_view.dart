@@ -41,7 +41,7 @@ class _CorpoState extends State<_Corpo> {
       vm.salvar,
       aoOk: (final salvou) {
         if (!salvou) return;
-        mostrarSucesso(context, 'Lançamento registrado.');
+        mostrarSucesso(context, vm.mensagemDeSucesso);
         fecharSeAtual(context);
       },
     );

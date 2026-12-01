@@ -136,6 +136,25 @@ void main() {
     expect(gravado.categoriaId, alimentacao.id);
     expect(gravado.dataLancamento, DateTime(2026, 12, 20));
     expect(gravado.descricao, 'Feira');
+    expect(vm.mensagemDeSucesso, 'Lançamento registrado.');
+  });
+
+  test('o alerta gerado vai na mensagem do lançamento', () async {
+    await criarOrcamento(db, conta.sessao).definirLimites(DateTime(2026, 12), {
+      alimentacao.id: Decimal.parse('100'),
+    });
+    final vm = await criarVm()
+      ..alterarValor(Decimal.parse('80'))
+      ..alterarCategoria(alimentacao.id);
+
+    await vm.salvar.execute();
+
+    expect((vm.salvar.result! as Ok<bool>).value, isTrue);
+    expect(
+      vm.mensagemDeSucesso,
+      'Lançamento registrado. Alimentação atingiu 80% do limite. '
+      'O total do mês atingiu 80% do limite.',
+    );
   });
 
   test('a falha volta com a frase e os dados continuam', () async {

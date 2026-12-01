@@ -43,7 +43,7 @@ data/
   services/   a regra que precisa de dados: junta local + platform; abre transação
 domain/
   enums/      enums de negócio, com o rótulo de tela no próprio enum (.rotulo)
-  model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao, valor)
+  model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao, valor, consumo)
 ui/
   core/       componentes canônicos, exportados por componentes.dart
   features/   uma pasta por módulo: xxx_view.dart + xxx_view_model.dart
@@ -96,7 +96,9 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
   `formatarData` ("01/12/2026"), `formatarMes` ("dezembro de 2026"), `lerDecimal` (formato brasileiro: o ponto só
   vale como milhar, em grupos de 3; vírgula decimal com até 2 casas; "10," vale 10; texto inválido, sinal ou mais
   de 2 casas → nulo). O limite de valor (maior que zero, até 9.999.999.999,99) é validação da VM.
-- `DecimalConverter`: `Decimal` gravado como texto.
+  `formatarValor` ("1.234,56", sem o símbolo; o `lerDecimal` lê de volta, para preencher o `CampoDecimal`) e
+  `formatarPercentual` ("80,0%").
+- `DecimalConverter`: `Decimal` gravado como texto. `FaixaAlertaConverter`: `FaixaAlerta` gravada como 80 ou 100.
 
 ### Componentes canônicos (`ui/core`, sempre pelo `componentes.dart`)
 
@@ -146,7 +148,11 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 - `getIt` em `config/dependencies.dart`; `setupDependencies()` chama `_registrarLocal`, `_registrarPlatform`,
   `_registrarServices` e `_registrarViewModels`, um part file por camada. O banco: `AppDatabase(driftDatabase(name:
   'app'))`, fechado no dispose. Serviço global com estado é singleton; a VM o ouve e deixa de ouvir à mão.
+- VM que recebe dado da rota: `registerFactoryParam<XxxViewModel, P, void>` e, na View,
+  `getIt<XxxViewModel>(param1: ...)`. Hoje: `LimitesViewModel` (a competência).
 - `go_router`: `criarRouter()` em `config/router.dart`, caminhos em `Rotas` (constantes); proteção pelo `redirect`.
+  Parâmetro de rota vai na query, montado por função em `Rotas` (`Rotas.limites(competencia)` →
+  `/orcamento/limites?mes=AAAA-MM`); o `builder` da rota empilhada recebe o `GoRouterState`.
   `refreshListenable` = `SessaoService`; `redirect`: sem sessão → `/entrar` (fora `/entrar` e `/cadastro`); com sessão
   nessas duas → `Rotas.inicial`. Inicial = `/lancamentos` até a spec 05 (ADR-016).
 - `main`: `WidgetsFlutterBinding.ensureInitialized()` → `AppLogger.configurar()` → `initializeDateFormatting('pt_BR')`
@@ -161,7 +167,8 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 ## 9. Banco (drift)
 
 - `schemaVersion` + um passo de migração por versão (`onUpgrade`, "um passo por versão"); nunca editar passo antigo.
-  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 3 (`usuario`, `categoria`, `lancamento`).
+  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 4 (`usuario`, `categoria`,
+  `lancamento`, `limite_orcamento`, `alerta`).
 - `beforeOpen`: `PRAGMA foreign_keys = ON`. SQL cru só em `data/local`.
 - `Decimal` como texto pelo `DecimalConverter`; soma em Dart, nunca `SUM()`.
 - Filtro no `where` do DAO, nunca `.where` em memória sobre a tabela inteira.
@@ -198,6 +205,11 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 - Bottom sheet montado por função: o controller pertence ao widget; o resultado sai no `Navigator.pop(ctx, valor)`.
 - Texto de tela em português, sem jargão interno; rótulo de enum no enum.
 - RNF11: todo campo pelo `CampoRotulado`; todo ícone clicável com `tooltip`.
+- Aba que mostra o que muda em outra tela relê quando volta a ficar visível: no `didChangeDependencies`,
+  `TickerMode.valuesOf(context).enabled` passa de falso a verdadeiro (outra aba ou rota por cima) e a View chama
+  `ler()` num post-frame. Hoje: Orçamento (ADR-019).
+- Lista de campos que o `BotaoAcao` precisa achar (um por registro): `SingleChildScrollView` + `Column`, não
+  `ListView` preguiçoso (ADR-011).
 - Padrão repetido 3 vezes vira componente; componente sem uso sai.
 
 ## 11. Regras transversais
@@ -295,3 +307,14 @@ Um teste confere que cada regex barra o caso que deve.
   (`domain/model/valor.dart`), usada pela VM e pelo service; recusa do service por `FalhaDoLancamento`
   (`FalhaComMensagem`). `registrar` recebe o tipo escolhido para conferir a categoria (RN02). Saem as exceções
   da regra 10 (ADR-009): `conversores` e `leitura_com_erro` passam a ser usados.
+- ADR-018 (01/12) — Orçamento (spec 04): `OrcamentoService` com `verificarLimites` (UC09) sem transação própria:
+  roda dentro da de quem grava (`definirLimites` e `LancamentoService.registrar`, só para despesa) e devolve os
+  alertas novos. Limite total = soma dos limites; gasto total = todas as despesas do mês (D9 = A). O service confere
+  o alerta antes de inserir, porque o NULL do total não colide no índice único. Percentual truncado em 1 casa
+  (79,96% aparece 79,9%, coerente com o alerta). Os alertas novos vão na mensagem de sucesso: o `Command0<bool>`
+  continua e a VM expõe `mensagemDeSucesso` (`mensagemComAlertas` do domínio). Tela de limites lê pelo
+  `OrcamentoService.limitesParaDefinir` (a VM não sabe quem está logado). Campo de limite apagado = sem limite
+  (D10.7); texto que não vira número é pendência "Valor inválido", não "sem limite" (a View passa `vazio`).
+- ADR-019 (01/12) — Releitura da aba pelo `TickerMode` (seção 10): o `StatefulShellRoute.indexedStack` mantém a aba
+  viva e escondida, e o Overlay desliga o ticker da rota coberta; os dois chegam à View como `TickerMode` falso.
+  Cobre a troca de aba e a volta de uma rota empilhada, sem serviço notificador.

@@ -134,3 +134,6 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 01/12 — assinatura de `registrar`. Sem o tipo não dá para conferir "categoria do tipo escolhido" (RN02). Opções: como na spec ou com `tipo`. Seguida: com `tipo`.
 - 01/12 — categorias da tela de lançamento. Opções: VM lê o DAO ou service lê. Seguida: `LancamentoService.categoriasAtivas()` (a VM não precisa saber quem está logado).
 - 01/12 — valor com mais de 2 casas na tela. Opções: mexer no `CampoDecimal` ou não. Impacto: "10,555" mostra "Informe o valor" ao salvar, em vez de "Use no máximo 2 casas decimais" (a regra continua na VM e no service). Seguida: não mexer (ponta solta para a 07).
+- 01/12 — texto inválido no campo de limite ("10,555"). Opções: tratar como vazio (apaga o limite) ou pendência. Impacto: o limite não some sem querer. Seguida: pendência "Valor inválido", que bloqueia.
+- 01/12 — aba Orçamento com dados velhos ao voltar. Opções: não reler, serviço que avisa mudança, TickerMode. Seguida: TickerMode, a View relê ao voltar a ficar visível (ADR-019, sem pacote novo).
+- 01/12 — menores da 04 (ADR-018): competência pela query `?mes=AAAA-MM`; mensagem de sucesso com os alertas vem da VM; percentual truncado em 1 casa; dica "Deixe em branco a categoria sem limite." na tela de limites.
