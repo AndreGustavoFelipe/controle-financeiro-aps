@@ -122,10 +122,14 @@ class OrcamentoService {
   }
 
   /// Sem transação própria: roda dentro da de quem gravou, e só mexe no banco.
-  Future<List<AlertaDoMes>> verificarLimites(final DateTime competencia) async {
-    final usuarioId = _sessao.usuarioId;
+  /// O cadastro ainda não tem sessão e passa o [usuarioId].
+  Future<List<AlertaDoMes>> verificarLimites(
+    final DateTime competencia, {
+    final int? usuarioId,
+  }) async {
+    final dono = usuarioId ?? _sessao.usuarioId;
     final mes = _mes(competencia);
-    final doMes = await _doMes(usuarioId, mes);
+    final doMes = await _doMes(dono, mes);
     final atingidas = <_ChaveDoAlerta>{
       for (final MapEntry(key: categoriaId, value: limite)
           in doMes.limites.entries)
@@ -138,12 +142,12 @@ class OrcamentoService {
         (categoriaId: null, faixa: faixa),
     };
     final existentes = <_ChaveDoAlerta>{};
-    for (final alerta in await _alertas.doMes(usuarioId, mes)) {
+    for (final alerta in await _alertas.doMes(dono, mes)) {
       final chave = (categoriaId: alerta.categoriaId, faixa: alerta.faixa);
       if (atingidas.contains(chave)) {
         existentes.add(chave);
       } else {
-        await _alertas.remover(usuarioId, alerta.id);
+        await _alertas.remover(dono, alerta.id);
       }
     }
     // O índice único não barra o alerta do total repetido: no SQLite, NULL
@@ -154,7 +158,7 @@ class OrcamentoService {
     for (final novo in novos) {
       await _alertas.inserir(
         AlertasCompanion.insert(
-          usuarioId: usuarioId,
+          usuarioId: dono,
           categoriaId: Value(novo.categoriaId),
           competencia: mes,
           faixa: novo.faixa,
@@ -162,7 +166,7 @@ class OrcamentoService {
         ),
       );
     }
-    final nomes = await _nomesDasDespesas(usuarioId);
+    final nomes = await _nomesDasDespesas(dono);
     return [
       for (final novo in novos)
         (categoria: nomes[novo.categoriaId], faixa: novo.faixa),

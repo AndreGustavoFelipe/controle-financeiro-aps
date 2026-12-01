@@ -45,10 +45,16 @@ Ajustes:
 - [ ] ‹ › troca de mês; tema claro e escuro
 Ajustes:
 
-## spec 05 — painel (commit: ver ESTADO)
+## spec 05 — painel (commit a79e1d1)
 - [ ] Login abre no Painel: saldo R$ 0,00 e "Sem lançamentos neste mês"
 - [ ] Depois de uma receita e uma despesa, o Painel mostra saldo e totais atualizados
 - [ ] ‹ › troca de mês e o saldo não muda; saldo negativo em vermelho
 - [ ] Com alertas, "N alertas neste mês" leva ao Orçamento; "Ver análise de gastos" abre o em breve
 - [ ] Tema claro e escuro; fonte grande (1,3×)
+Ajustes:
+
+## spec 06 — dados de exemplo (commit: ver ESTADO)
+- [ ] `flutter run --dart-define=AMBIENTE=demo`, criar conta
+- [ ] Painel: saldo, totais e "5 alertas neste mês"
+- [ ] Lançamentos: 21 itens; Orçamento: 3 barras e os alertas; Limites preenchidos
 Ajustes:

@@ -1,3 +1,4 @@
+import 'package:controle_financeiro/config/environment.dart';
 import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/local/dao/alerta_dao.dart';
 import 'package:controle_financeiro/data/local/dao/categoria_dao.dart';
@@ -7,6 +8,7 @@ import 'package:controle_financeiro/data/local/dao/usuario_dao.dart';
 import 'package:controle_financeiro/data/platform/cofre_seguro.dart';
 import 'package:controle_financeiro/data/services/analise_service.dart';
 import 'package:controle_financeiro/data/services/conta_service.dart';
+import 'package:controle_financeiro/data/services/dados_exemplo_service.dart';
 import 'package:controle_financeiro/data/services/lancamento_service.dart';
 import 'package:controle_financeiro/data/services/orcamento_service.dart';
 import 'package:controle_financeiro/data/services/sessao_service.dart';

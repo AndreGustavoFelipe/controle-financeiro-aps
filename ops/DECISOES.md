@@ -140,3 +140,6 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 01/12 — saldo do painel ao trocar de mês. Opções: tudo num carregamento só ou o saldo fica e só a parte do mês espera. Seguida: o saldo fica (não pisca).
 - 01/12 — destino de "N alertas neste mês". Opções: Orçamento no mês que já mostra ou passar o mês do Painel. Impacto: se o Painel estiver em outro mês, o Orçamento abre no mês dele. Seguida: o mês que o Orçamento já mostra (a aba não recebe mês).
 - 01/12 — seletor de mês do painel. Opções: copiar o do Orçamento ou virar componente. Seguida: copiado como widget privado (componente só na 3ª repetição).
+- 01/12 — onde ler o ambiente demo. Opções: no service ou na DI. Seguida: na DI (`ContaService(dadosExemplo:)` recebe nulo fora do demo); `data/` não importa `config/`.
+- 01/12 — `verificarLimites` durante o cadastro (ainda sem sessão). Opções: parâmetro opcional `usuarioId` ou duplicar a lógica. Seguida: parâmetro opcional.
+- 01/12 — alerta do total nos dados de exemplo. Pela D9 o total também alerta (80% e 100%). Impacto: o demo mostra 5 alertas. Seguida: manter.

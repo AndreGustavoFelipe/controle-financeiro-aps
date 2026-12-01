@@ -5,12 +5,23 @@ void _registrarServices() {
     ..registerLazySingleton<SessaoService>(
       () => SessaoService(cofre: getIt<CofreSeguro>()),
     )
+    ..registerLazySingleton<DadosExemploService>(
+      () => DadosExemploService(
+        categorias: getIt<CategoriaDao>(),
+        lancamentos: getIt<LancamentoDao>(),
+        limites: getIt<LimiteDao>(),
+        orcamento: getIt<OrcamentoService>(),
+      ),
+    )
     ..registerLazySingleton<ContaService>(
       () => ContaService(
         db: getIt<AppDatabase>(),
         usuarios: getIt<UsuarioDao>(),
         categorias: getIt<CategoriaDao>(),
         sessao: getIt<SessaoService>(),
+        dadosExemplo: ambiente == Ambiente.demo
+            ? getIt<DadosExemploService>()
+            : null,
       ),
     )
     ..registerLazySingleton<OrcamentoService>(

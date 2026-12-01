@@ -1,6 +1,7 @@
 import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/local/dao/categoria_dao.dart';
 import 'package:controle_financeiro/data/local/dao/usuario_dao.dart';
+import 'package:controle_financeiro/data/services/dados_exemplo_service.dart';
 import 'package:controle_financeiro/data/services/falha_da_conta.dart';
 import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/model/categorias_padrao.dart';
@@ -13,12 +14,14 @@ class ContaService {
     required final UsuarioDao usuarios,
     required final CategoriaDao categorias,
     required final SessaoService sessao,
+    final DadosExemploService? dadosExemplo,
     final String Function()? gerarSal,
     final DateTime Function()? agora,
   }) : _db = db,
        _usuarios = usuarios,
        _categorias = categorias,
        _sessao = sessao,
+       _dadosExemplo = dadosExemplo,
        _gerarSal = gerarSal ?? gerarSalAleatorio,
        _agora = agora ?? DateTime.now;
 
@@ -26,6 +29,7 @@ class ContaService {
   final UsuarioDao _usuarios;
   final CategoriaDao _categorias;
   final SessaoService _sessao;
+  final DadosExemploService? _dadosExemplo;
   final String Function() _gerarSal;
   final DateTime Function() _agora;
 
@@ -60,6 +64,7 @@ class ContaService {
             tipo: categoria.tipo,
           ),
       ]);
+      await _dadosExemplo?.gerarPara(id);
       return id;
     });
     await _sessao.iniciar(id);

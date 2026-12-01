@@ -162,8 +162,9 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 - Log: um `Logger('NomeDaClasse')` por classe. `AppLogger`: nível ALL em debug e INFO em release; console por
   `debugPrint` em debug; arquivo por dia em `<suporte do app>/logs/AAAA-MM-DD.log`, podado para os últimos 7 dias.
   Sem pasta (plugin indisponível), fica só no console (ADR-007).
-- Ambiente: `ambiente` (`Ambiente.dev` ou `Ambiente.demo`) lido de `--dart-define=AMBIENTE`, padrão dev. O demo
-  gera os dados de exemplo no cadastro (D4, spec 06).
+- Ambiente: `ambiente` (`Ambiente.dev` ou `Ambiente.demo`) lido de `--dart-define=AMBIENTE`, padrão dev. No demo,
+  a DI passa o `DadosExemploService` ao `ContaService`, que o chama na transação do cadastro; no dev passa nulo
+  (D4, ADR-021).
 
 ## 9. Banco (drift)
 
@@ -325,3 +326,8 @@ Um teste confere que cada regex barra o caso que deve.
   domínio (`analise_gastos.dart`). Na troca de mês o saldo fica na tela e só a parte do mês espera. Rota inicial
   passa a `/painel` (substitui a parte "inicial" do ADR-016). O link de alertas leva à aba Orçamento, no mês que ela
   já mostra.
+- ADR-021 (01/12) — Dados de exemplo (spec 06): `DadosExemploService.gerarPara(usuarioId)` grava pelos DAOs, dentro da
+  transação do cadastro, 3 receitas e 18 despesas fixas nos 2 meses até o `agora` (dias sorteados com semente fixa),
+  limites do mês atual em Alimentação (91%), Transporte (115%) e Lazer (20%) e roda o `verificarLimites`. A escolha do
+  ambiente fica na DI (`ContaService.dadosExemplo` nulo no dev): `data/` não lê `config/`. Como o cadastro ainda não
+  tem sessão, `verificarLimites` aceita `usuarioId` opcional (sem ele, o da sessão).
