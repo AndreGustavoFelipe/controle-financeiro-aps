@@ -1,4 +1,5 @@
 import 'package:controle_financeiro/data/local/app_database.dart';
+import 'package:controle_financeiro/data/services/analise_service.dart';
 import 'package:controle_financeiro/data/services/lancamento_service.dart';
 import 'package:controle_financeiro/data/services/orcamento_service.dart';
 import 'package:controle_financeiro/data/services/sessao_service.dart';
@@ -59,3 +60,14 @@ Future<Categoria> categoria(
 Future<void> desativar(final AppDatabase db, final int categoriaId) =>
     (db.update(db.categorias)..where((final t) => t.id.equals(categoriaId)))
         .write(const CategoriasCompanion(ativa: Value(false)));
+
+AnaliseService criarAnalise(
+  final AppDatabase db,
+  final SessaoService sessao, {
+  final DateTime Function()? agora,
+}) => AnaliseService(
+  lancamentos: db.lancamentoDao,
+  alertas: db.alertaDao,
+  sessao: sessao,
+  agora: agora ?? () => agoraFixo,
+);

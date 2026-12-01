@@ -5,6 +5,7 @@ import 'package:controle_financeiro/data/local/dao/lancamento_dao.dart';
 import 'package:controle_financeiro/data/local/dao/limite_dao.dart';
 import 'package:controle_financeiro/data/local/dao/usuario_dao.dart';
 import 'package:controle_financeiro/data/platform/cofre_seguro.dart';
+import 'package:controle_financeiro/data/services/analise_service.dart';
 import 'package:controle_financeiro/data/services/conta_service.dart';
 import 'package:controle_financeiro/data/services/lancamento_service.dart';
 import 'package:controle_financeiro/data/services/orcamento_service.dart';
@@ -16,6 +17,7 @@ import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view_mod
 import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view_model.dart';
+import 'package:controle_financeiro/ui/features/painel/painel_view_model.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';

@@ -11,8 +11,8 @@ Remoto git: origin = github.com/AndreGustavoFelipe/controle-financeiro-aps (repo
 | 01-base | PRONTA | 17% | 9f5c33f | 45/45 | revisor APROVADO; 4 decisões sozinhas (DECISOES) |
 | 02-conta | PRONTA | 19% | 2b3f266 | 68/68 | 4 decisões sozinhas |
 | 03-lancamentos | PRONTA | 21% | 596ac18 | 88/88 | 3 decisões sozinhas |
-| 04-orcamento | EM ANDAMENTO | 22% | | | corte quinta 12h se semanal > 60% |
-| 05-painel | PENDENTE | | | | |
+| 04-orcamento | PRONTA | 22% | f061cf9 | 127/127 | 3 decisões sozinhas |
+| 05-painel | EM ANDAMENTO | 24% | | | |
 | 06-dados-exemplo | PENDENTE | | | | |
 | 07-fechamento | PENDENTE | | | | |
 | x1 lançamentos completo | EXTRA | | | | |
@@ -34,3 +34,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 01/12 Spec 01 PRONTA (9f5c33f): analyze 0, testes 45/45, revisor APROVADO. SQLite acha nos testes no Windows. Spec 02 iniciada (5 h 29%, semanal 19%).
 - 01/12 Spec 02 PRONTA (2b3f266): analyze 0, testes 68/68.
 - 01/12 Spec 03 PRONTA (596ac18): analyze 0, testes 88/88. Spec 04 iniciada (5 h 46%, semanal 22%).
+- 01/12 Spec 04 PRONTA (f061cf9): analyze 0, testes 127/127. Spec 05 iniciada (5 h 63%, semanal 24%).

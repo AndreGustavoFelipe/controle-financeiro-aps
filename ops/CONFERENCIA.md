@@ -37,10 +37,18 @@ Ajustes:
 - [ ] Tudo em tema claro e escuro
 Ajustes:
 
-## spec 04 — orçamento (commit: ver ESTADO)
+## spec 04 — orçamento (commit f061cf9)
 - [ ] Orçamento → Definir limites: Alimentação 100; total no rodapé; Salvar
 - [ ] Despesa de 80 e depois de 20 em Alimentação: a mensagem traz o alerta
 - [ ] Voltar à aba: barras âmbar e vermelha e a seção "Alertas do mês"
 - [ ] Subir o limite para 200: os alertas somem
 - [ ] ‹ › troca de mês; tema claro e escuro
+Ajustes:
+
+## spec 05 — painel (commit: ver ESTADO)
+- [ ] Login abre no Painel: saldo R$ 0,00 e "Sem lançamentos neste mês"
+- [ ] Depois de uma receita e uma despesa, o Painel mostra saldo e totais atualizados
+- [ ] ‹ › troca de mês e o saldo não muda; saldo negativo em vermelho
+- [ ] Com alertas, "N alertas neste mês" leva ao Orçamento; "Ver análise de gastos" abre o em breve
+- [ ] Tema claro e escuro; fonte grande (1,3×)
 Ajustes:

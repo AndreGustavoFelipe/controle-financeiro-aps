@@ -137,3 +137,6 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 01/12 — texto inválido no campo de limite ("10,555"). Opções: tratar como vazio (apaga o limite) ou pendência. Impacto: o limite não some sem querer. Seguida: pendência "Valor inválido", que bloqueia.
 - 01/12 — aba Orçamento com dados velhos ao voltar. Opções: não reler, serviço que avisa mudança, TickerMode. Seguida: TickerMode, a View relê ao voltar a ficar visível (ADR-019, sem pacote novo).
 - 01/12 — menores da 04 (ADR-018): competência pela query `?mes=AAAA-MM`; mensagem de sucesso com os alertas vem da VM; percentual truncado em 1 casa; dica "Deixe em branco a categoria sem limite." na tela de limites.
+- 01/12 — saldo do painel ao trocar de mês. Opções: tudo num carregamento só ou o saldo fica e só a parte do mês espera. Seguida: o saldo fica (não pisca).
+- 01/12 — destino de "N alertas neste mês". Opções: Orçamento no mês que já mostra ou passar o mês do Painel. Impacto: se o Painel estiver em outro mês, o Orçamento abre no mês dele. Seguida: o mês que o Orçamento já mostra (a aba não recebe mês).
+- 01/12 — seletor de mês do painel. Opções: copiar o do Orçamento ou virar componente. Seguida: copiado como widget privado (componente só na 3ª repetição).

@@ -8,6 +8,7 @@ import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view.dar
 import 'package:controle_financeiro/ui/features/mais/mais_view.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view.dart';
+import 'package:controle_financeiro/ui/features/painel/painel_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,7 +29,7 @@ abstract final class Rotas {
   static const recorrencias = '/recorrencias';
   static const pendencias = '/recorrencias/pendencias';
   static const analise = '/analise';
-  static const inicial = lancamentos;
+  static const inicial = painel;
 }
 
 GoRouter criarRouter({required final SessaoService sessao}) {
@@ -71,7 +72,7 @@ GoRouter criarRouter({required final SessaoService sessao}) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, final navegacao) => AbasView(navegacao: navegacao),
         branches: [
-          aba(Rotas.painel, () => const TelaEmBreve('Painel')),
+          aba(Rotas.painel, () => const PainelView()),
           aba(
             Rotas.lancamentos,
             () => const LancamentosView(),

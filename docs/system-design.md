@@ -43,7 +43,8 @@ data/
   services/   a regra que precisa de dados: junta local + platform; abre transação
 domain/
   enums/      enums de negócio, com o rótulo de tela no próprio enum (.rotulo)
-  model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao, valor, consumo)
+  model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao, valor, consumo,
+              analise_gastos)
 ui/
   core/       componentes canônicos, exportados por componentes.dart
   features/   uma pasta por módulo: xxx_view.dart + xxx_view_model.dart
@@ -154,7 +155,7 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
   Parâmetro de rota vai na query, montado por função em `Rotas` (`Rotas.limites(competencia)` →
   `/orcamento/limites?mes=AAAA-MM`); o `builder` da rota empilhada recebe o `GoRouterState`.
   `refreshListenable` = `SessaoService`; `redirect`: sem sessão → `/entrar` (fora `/entrar` e `/cadastro`); com sessão
-  nessas duas → `Rotas.inicial`. Inicial = `/lancamentos` até a spec 05 (ADR-016).
+  nessas duas → `Rotas.inicial`. Inicial = `/painel` (ADR-020).
 - `main`: `WidgetsFlutterBinding.ensureInitialized()` → `AppLogger.configurar()` → `initializeDateFormatting('pt_BR')`
   → `setupDependencies()` → `SessaoService.carregar()` → `runApp`. `MaterialApp.router` com tema claro e escuro,
   `ThemeMode.system`, locale pt_BR e `GlobalMaterialLocalizations.delegates`.
@@ -207,7 +208,7 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 - RNF11: todo campo pelo `CampoRotulado`; todo ícone clicável com `tooltip`.
 - Aba que mostra o que muda em outra tela relê quando volta a ficar visível: no `didChangeDependencies`,
   `TickerMode.valuesOf(context).enabled` passa de falso a verdadeiro (outra aba ou rota por cima) e a View chama
-  `ler()` num post-frame. Hoje: Orçamento (ADR-019).
+  `ler()` num post-frame. Hoje: Orçamento e Painel (ADR-019).
 - Lista de campos que o `BotaoAcao` precisa achar (um por registro): `SingleChildScrollView` + `Column`, não
   `ListView` preguiçoso (ADR-011).
 - Padrão repetido 3 vezes vira componente; componente sem uso sai.
@@ -318,3 +319,9 @@ Um teste confere que cada regex barra o caso que deve.
 - ADR-019 (01/12) — Releitura da aba pelo `TickerMode` (seção 10): o `StatefulShellRoute.indexedStack` mantém a aba
   viva e escondida, e o Overlay desliga o ticker da rota coberta; os dois chegam à View como `TickerMode` falso.
   Cobre a troca de aba e a volta de uma rota empilhada, sem serviço notificador.
+- ADR-020 (01/12) — Painel (spec 05): `AnaliseService.painel(competencia)` devolve o saldo até hoje (independe do mês,
+  D10.13), receitas e despesas do mês pela data (inclusive data futura dentro do mês) e a quantidade de alertas do mês.
+  `LancamentoDao.ate` e `noPeriodo` incluem o dia inteiro das pontas e trazem (data, valor, tipo); as somas ficam no
+  domínio (`analise_gastos.dart`). Na troca de mês o saldo fica na tela e só a parte do mês espera. Rota inicial
+  passa a `/painel` (substitui a parte "inicial" do ADR-016). O link de alertas leva à aba Orçamento, no mês que ela
+  já mostra.

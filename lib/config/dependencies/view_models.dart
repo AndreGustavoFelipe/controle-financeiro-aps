@@ -20,6 +20,9 @@ void _registrarViewModels() {
     ..registerFactory<OrcamentoViewModel>(
       () => OrcamentoViewModel(servico: getIt<OrcamentoService>()),
     )
+    ..registerFactory<PainelViewModel>(
+      () => PainelViewModel(servico: getIt<AnaliseService>()),
+    )
     ..registerFactoryParam<LimitesViewModel, DateTime?, void>(
       (final competencia, _) => LimitesViewModel(
         servico: getIt<OrcamentoService>(),

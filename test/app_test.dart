@@ -10,6 +10,7 @@ import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view_model.dart';
+import 'package:controle_financeiro/ui/features/painel/painel_view_model.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,12 @@ void main() {
       ..registerFactory<OrcamentoViewModel>(
         () => OrcamentoViewModel(servico: orcamento, agora: () => agoraFixo),
       )
+      ..registerFactory<PainelViewModel>(
+        () => PainelViewModel(
+          servico: criarAnalise(db, conta.sessao),
+          agora: () => agoraFixo,
+        ),
+      )
       ..registerFactoryParam<LimitesViewModel, DateTime?, void>(
         (final competencia, _) => LimitesViewModel(
           servico: orcamento,
@@ -79,6 +86,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> abrirAba(final WidgetTester tester, final String aba) async {
+    await tester.tap(find.widgetWithText(NavigationDestination, aba));
+    await tester.pumpAndSettle();
+  }
+
   for (final brilho in Brightness.values) {
     testWidgets('sem sessão abre em Entrar no tema ${brilho.name}', (
       final tester,
@@ -96,13 +108,16 @@ void main() {
     });
   }
 
-  testWidgets('cria a conta, abre em Lançamentos, sai e volta para Entrar', (
+  testWidgets('cria a conta, abre no Painel, sai e volta para Entrar', (
     final tester,
   ) async {
     await cadastrarPelaTela(tester);
 
     expect(conta.sessao.autenticado, isTrue);
-    expect(find.text('Nenhum lançamento'), findsOneWidget);
+    expect(find.text('Saldo atual'), findsOneWidget);
+    expect(find.text(r'R$ 0,00'), findsOneWidget);
+    expect(find.text('dezembro de 2026'), findsOneWidget);
+    expect(find.text('Sem lançamentos neste mês'), findsOneWidget);
 
     await tester.tap(find.text('Mais'));
     await tester.pumpAndSettle();
@@ -116,9 +131,13 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
   });
 
-  testWidgets('registra uma despesa e a vê no histórico', (final tester) async {
+  testWidgets('registra uma despesa e a vê no histórico e no Painel', (
+    final tester,
+  ) async {
     await cadastrarPelaTela(tester);
 
+    await abrirAba(tester, 'Lançamentos');
+    expect(find.text('Nenhum lançamento'), findsOneWidget);
     await tester.tap(find.text('Novo lançamento'));
     await tester.pumpAndSettle();
     expect(find.text('01/12/2026'), findsOneWidget);
@@ -133,12 +152,25 @@ void main() {
     expect(find.text('Lançamento registrado.'), findsOneWidget);
     expect(find.text('Alimentação'), findsOneWidget);
     expect(find.text('-R\$ 42,50'), findsOneWidget);
-  });
-
-  Future<void> abrirAba(final WidgetTester tester, final String aba) async {
-    await tester.tap(find.widgetWithText(NavigationDestination, aba));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-  }
+
+    await abrirAba(tester, 'Painel');
+    expect(find.text('-R\$ 42,50'), findsOneWidget);
+    expect(find.text('Despesas'), findsOneWidget);
+    expect(find.text('R\$ 42,50'), findsOneWidget);
+    expect(find.text('R\$ 0,00'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Mês anterior'));
+    await tester.pumpAndSettle();
+    expect(find.text('novembro de 2026'), findsOneWidget);
+    expect(find.text('Sem lançamentos neste mês'), findsOneWidget);
+    expect(find.text('-R\$ 42,50'), findsOneWidget);
+
+    await tester.tap(find.text('Ver análise de gastos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Será implementada em breve.'), findsOneWidget);
+  });
 
   for (final brilho in Brightness.values) {
     testWidgets('define limites, lança até 80% e vê o alerta no Orçamento, '
@@ -194,6 +226,11 @@ void main() {
       expect(find.text('Alimentação atingiu 80% do limite'), findsOneWidget);
       expect(find.text('O total do mês atingiu 80% do limite'), findsOneWidget);
 
+      await abrirAba(tester, 'Painel');
+      await tester.tap(find.text('2 alertas neste mês'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alertas do mês'), findsOneWidget);
+
       await tester.tap(find.byTooltip('Mês anterior'));
       await tester.pumpAndSettle();
       expect(find.text('novembro de 2026'), findsOneWidget);
@@ -206,11 +243,8 @@ void main() {
   ) async {
     await cadastrarPelaTela(tester);
 
-    for (final aba in ['Painel', 'Metas']) {
-      await tester.tap(find.widgetWithText(NavigationDestination, aba));
-      await tester.pumpAndSettle();
-      expect(find.text('Será implementada em breve.'), findsOneWidget);
-    }
+    await abrirAba(tester, 'Metas');
+    expect(find.text('Será implementada em breve.'), findsOneWidget);
 
     await tester.tap(find.text('Mais'));
     await tester.pumpAndSettle();

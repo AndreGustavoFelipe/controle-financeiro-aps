@@ -2,6 +2,7 @@ import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/local/tables/categorias.dart';
 import 'package:controle_financeiro/data/local/tables/lancamentos.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
+import 'package:controle_financeiro/domain/model/analise_gastos.dart';
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 
@@ -69,4 +70,44 @@ class LancamentoDao extends DatabaseAccessor<AppDatabase>
         (categoriaId: lancamento.categoriaId, valor: lancamento.valor),
     ];
   }
+
+  /// Inclui o dia inteiro de [data].
+  Future<List<ValorDoTipo>> ate(final int usuarioId, final DateTime data) =>
+      _valoresDoTipo(
+        lancamentos.usuarioId.equals(usuarioId) &
+            lancamentos.dataLancamento.isSmallerThanValue(_diaSeguinte(data)),
+      );
+
+  /// Inclui os dias inteiros de [de] e de [ate].
+  Future<List<ValorDoTipo>> noPeriodo(
+    final int usuarioId,
+    final DateTime de,
+    final DateTime ate,
+  ) => _valoresDoTipo(
+    lancamentos.usuarioId.equals(usuarioId) &
+        lancamentos.dataLancamento.isBiggerOrEqualValue(
+          DateTime(de.year, de.month, de.day),
+        ) &
+        lancamentos.dataLancamento.isSmallerThanValue(_diaSeguinte(ate)),
+  );
+
+  Future<List<ValorDoTipo>> _valoresDoTipo(
+    final Expression<bool> filtro,
+  ) async {
+    final consulta = select(lancamentos).join([
+      innerJoin(categorias, categorias.id.equalsExp(lancamentos.categoriaId)),
+    ])..where(filtro);
+    final linhas = await consulta.get();
+    return [
+      for (final linha in linhas)
+        (
+          data: linha.readTable(lancamentos).dataLancamento,
+          valor: linha.readTable(lancamentos).valor,
+          tipo: linha.readTable(categorias).tipo,
+        ),
+    ];
+  }
+
+  static DateTime _diaSeguinte(final DateTime data) =>
+      DateTime(data.year, data.month, data.day + 1);
 }
