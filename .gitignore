@@ -3,6 +3,7 @@
 .claude/vigia/historico.log
 .claude/vigia/pausa.json
 .claude/vigia/*.tmp
+.claude/vigia/ultimo_pre.txt
 .claude/vigia/vigia.exe
 .claude/settings.local.json
 

@@ -283,6 +283,10 @@ def modo_atualizar():
 def modo_pre():
     abre_filha = abre_subagente(ler_entrada())
     agora = agora_s()
+    try:
+        arquivo("ultimo_pre.txt").write_text(str(agora), encoding="utf-8")
+    except OSError:
+        pass
     uso = ler_uso()
     if abre_filha and (not uso or agora - uso["atualizado_em"] > VALIDADE_PARA_AGENTE_S):
         print("vigia: leitura de uso ausente ou velha; atualize o uso.json (modo atualizar) e repita.",
@@ -312,6 +316,11 @@ def modo_status():
     pausa = ler_pausa(agora)
     print("pausa: nao" if not pausa else f"pausa: ate {data_hora(pausa['ate'])} - {pausa['motivo']}")
     espera = decidir_espera(uso, agora, limiar())
+    try:
+        ultimo = int(arquivo("ultimo_pre.txt").read_text(encoding="utf-8"))
+        print(f"hook: ultima chamada {data_hora(ultimo)} (ha {agora - ultimo}s)")
+    except (OSError, ValueError):
+        print("hook: nunca chamado")
     print(f"gate: livre (limiar {limiar()}%; sub-sessao {limiar_agente()}% na janela de 5 h)"
           if espera is None else f"gate: seguraria {espera[0]}s - {espera[1]}")
     log = arquivo("historico.log")
