@@ -43,6 +43,7 @@ class LancamentoViewModel extends ChangeNotifier
   TipoLancamento _tipo = TipoLancamento.despesa;
   TipoLancamento get tipo => _tipo;
   Decimal? _valor;
+  bool _valorVazio = true;
   late DateTime _data;
   DateTime get data => _data;
   int? _categoriaId;
@@ -61,8 +62,11 @@ class LancamentoViewModel extends ChangeNotifier
     notifyListeners();
   }
 
-  void alterarValor(final Decimal? valor) {
-    _valor = valor;
+  /// O texto que não vira número também chega nulo; [vazio] separa o campo
+  /// apagado do valor digitado errado.
+  void alterarValor(final Decimal? valor, {required final bool vazio}) {
+    _valor = vazio ? null : valor;
+    _valorVazio = vazio;
     notifyListeners();
   }
 
@@ -94,11 +98,18 @@ class LancamentoViewModel extends ChangeNotifier
     final valor = _valor;
     final descricao = _descricao.trim();
     return [
-      if (valor == null)
+      if (valor == null && _valorVazio)
         const Pendencia(
           campo: CampoLancamento.valor,
           mensagem: 'Informe o valor',
           antesDaTentativa: AntesDaTentativa.oculta,
+        )
+      else if (valor == null)
+        const Pendencia(
+          campo: CampoLancamento.valor,
+          mensagem: 'Valor inválido',
+          explicacao: 'Use só números e vírgula, como 1.234,56.',
+          solucoes: ['Confira os dígitos e a vírgula'],
         )
       else
         ?_pendenciaDoValor(valor),

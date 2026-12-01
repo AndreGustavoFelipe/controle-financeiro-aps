@@ -50,11 +50,15 @@ void main() {
       expect(lerDecimal('1.000.000'), _d('1000000'));
     });
 
-    test('rejeita mais de 2 casas e texto inválido', () {
+    test('lê mais de 2 casas para a validação recusar', () {
+      expect(lerDecimal('10,555'), _d('10.555'));
+      expect(lerDecimal('10,555')!.scale, 3);
+    });
+
+    test('rejeita texto inválido', () {
       for (final texto in [
         '',
         'abc',
-        '10,555',
         '10.5',
         '1.23',
         '12.34,5',

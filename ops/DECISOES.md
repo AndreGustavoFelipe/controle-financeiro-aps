@@ -143,3 +143,5 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 01/12 — onde ler o ambiente demo. Opções: no service ou na DI. Seguida: na DI (`ContaService(dadosExemplo:)` recebe nulo fora do demo); `data/` não importa `config/`.
 - 01/12 — `verificarLimites` durante o cadastro (ainda sem sessão). Opções: parâmetro opcional `usuarioId` ou duplicar a lógica. Seguida: parâmetro opcional.
 - 01/12 — alerta do total nos dados de exemplo. Pela D9 o total também alerta (80% e 100%). Impacto: o demo mostra 5 alertas. Seguida: manter.
+- 01/12 — Figuras 8 e 10 do A3 citam repositórios. Opções: mudar as figuras ou explicar no texto. Impacto: as figuras ficam como estão. Seguida: a abertura proposta da 3.3.5 explica que os services fazem esse papel (dentro da D1 = A).
+- 01/12 — valor com mais de 2 casas (ponta solta da 03). Resolvida na 07: `lerDecimal` lê todas as casas e a tela recusa com "Use no máximo 2 casas decimais"; texto que não vira número ("10.5", "1.234") mostra "Valor inválido".

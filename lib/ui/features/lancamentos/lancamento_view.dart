@@ -79,7 +79,11 @@ class _CorpoState extends State<_Corpo> {
             CampoRotulado(
               rotulo: 'Valor',
               pendencia: vm.pendenciaDe(CampoLancamento.valor),
-              child: CampoDecimal(controller: _valor, aoMudar: vm.alterarValor),
+              child: CampoDecimal(
+                controller: _valor,
+                aoMudar: (final valor) =>
+                    vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
+              ),
             ),
             CampoRotulado(
               rotulo: 'Data',

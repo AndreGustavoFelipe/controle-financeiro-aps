@@ -53,7 +53,7 @@ Ajustes:
 - [ ] Tema claro e escuro; fonte grande (1,3×)
 Ajustes:
 
-## spec 06 — dados de exemplo (commit: ver ESTADO)
+## spec 06 — dados de exemplo (commit 89f1346)
 - [ ] `flutter run --dart-define=AMBIENTE=demo`, criar conta
 - [ ] Painel: saldo, totais e "5 alertas neste mês"
 - [ ] Lançamentos: 21 itens; Orçamento: 3 barras e os alertas; Limites preenchidos

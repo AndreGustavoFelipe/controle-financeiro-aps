@@ -95,8 +95,9 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
   `FalhaComMensagem` + `mensagemDeErro`.
 - `formato.dart`: `formatarMoeda` ("R$ 1.234,56", "-R$ 1.234,56"; arredonda a centavos, sem `double`),
   `formatarData` ("01/12/2026"), `formatarMes` ("dezembro de 2026"), `lerDecimal` (formato brasileiro: o ponto só
-  vale como milhar, em grupos de 3; vírgula decimal com até 2 casas; "10," vale 10; texto inválido, sinal ou mais
-  de 2 casas → nulo). O limite de valor (maior que zero, até 9.999.999.999,99) é validação da VM.
+  vale como milhar, em grupos de 3; vírgula decimal com quantas casas vierem; "10," vale 10; texto inválido ou
+  sinal → nulo). O limite de valor (maior que zero, até 2 casas, até 9.999.999.999,99) é validação da VM; a View
+  passa também se o campo está vazio, para a VM separar "Informe o valor" de "Valor inválido" (ADR-022).
   `formatarValor` ("1.234,56", sem o símbolo; o `lerDecimal` lê de volta, para preencher o `CampoDecimal`) e
   `formatarPercentual` ("80,0%").
 - `DecimalConverter`: `Decimal` gravado como texto. `FaixaAlertaConverter`: `FaixaAlerta` gravada como 80 ou 100.
@@ -331,3 +332,8 @@ Um teste confere que cada regex barra o caso que deve.
   limites do mês atual em Alimentação (91%), Transporte (115%) e Lazer (20%) e roda o `verificarLimites`. A escolha do
   ambiente fica na DI (`ContaService.dadosExemplo` nulo no dev): `data/` não lê `config/`. Como o cadastro ainda não
   tem sessão, `verificarLimites` aceita `usuarioId` opcional (sem ele, o da sessão).
+- ADR-022 (01/12) — Fechamento (spec 07): o `lerDecimal` lê qualquer quantidade de casas, e a VM recusa mais de 2 com
+  "Use no máximo 2 casas decimais" (antes "10,555" virava nulo e aparecia "Informe o valor"). O formulário de
+  lançamento recebe `vazio` como o de limites (ADR-018): campo apagado = "Informe o valor" (oculta até a tentativa);
+  texto que não vira número = "Valor inválido", que bloqueia na hora. Material para o documento em
+  docs/para-o-documento.md.

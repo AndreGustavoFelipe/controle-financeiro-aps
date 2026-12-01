@@ -2,6 +2,7 @@ import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_model.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view_model.dart';
+import 'package:controle_financeiro/utils/formato.dart';
 import 'package:controle_financeiro/utils/mensagem_erro.dart';
 import 'package:controle_financeiro/utils/result.dart';
 import 'package:decimal/decimal.dart';
@@ -73,7 +74,7 @@ void main() {
   test('casas demais, valor acima do máximo e descrição longa bloqueiam '
       'na hora', () async {
     final vm = await criarVm()
-      ..alterarValor(Decimal.parse('1.234'))
+      ..alterarValor(Decimal.parse('1.234'), vazio: false)
       ..alterarDescricao('a' * 141);
     expect(vm.pendenciaDe(CampoLancamento.valor)?.bloqueia, isTrue);
     expect(
@@ -82,13 +83,29 @@ void main() {
     );
 
     vm
-      ..alterarValor(Decimal.parse('10000000000'))
+      ..alterarValor(Decimal.parse('10000000000'), vazio: false)
       ..alterarDescricao('a' * 140);
     expect(
       vm.pendenciaDe(CampoLancamento.valor)?.mensagem,
       'Valor acima do máximo',
     );
     expect(vm.pendenciaDe(CampoLancamento.descricao), isNull);
+  });
+
+  test('o texto do campo: casas demais, inválido e apagado', () async {
+    final vm = await criarVm()
+      ..alterarValor(lerDecimal('10,555'), vazio: false);
+    expect(
+      vm.pendenciaDe(CampoLancamento.valor)?.mensagem,
+      'Use no máximo 2 casas decimais',
+    );
+
+    vm.alterarValor(lerDecimal('10.5'), vazio: false);
+    expect(vm.pendenciaDe(CampoLancamento.valor)?.mensagem, 'Valor inválido');
+    expect(vm.bloqueioDe(AcaoLancamento.salvar)?.campo, CampoLancamento.valor);
+
+    vm.alterarValor(lerDecimal(''), vazio: true);
+    expect(vm.pendenciaDe(CampoLancamento.valor), isNull);
   });
 
   test('a troca de tipo limpa a categoria', () async {
@@ -123,7 +140,7 @@ void main() {
 
   test('salvar grava o lançamento', () async {
     final vm = await criarVm()
-      ..alterarValor(Decimal.parse('42.5'))
+      ..alterarValor(Decimal.parse('42.5'), vazio: false)
       ..alterarCategoria(alimentacao.id)
       ..alterarData(DateTime(2026, 12, 20, 9))
       ..alterarDescricao('Feira');
@@ -144,7 +161,7 @@ void main() {
       alimentacao.id: Decimal.parse('100'),
     });
     final vm = await criarVm()
-      ..alterarValor(Decimal.parse('80'))
+      ..alterarValor(Decimal.parse('80'), vazio: false)
       ..alterarCategoria(alimentacao.id);
 
     await vm.salvar.execute();
@@ -159,7 +176,7 @@ void main() {
 
   test('a falha volta com a frase e os dados continuam', () async {
     final vm = await criarVm()
-      ..alterarValor(Decimal.parse('10'))
+      ..alterarValor(Decimal.parse('10'), vazio: false)
       ..alterarCategoria(alimentacao.id);
     await desativar(db, alimentacao.id);
 
@@ -184,7 +201,7 @@ void main() {
     expect(historico.itens, isEmpty);
 
     final vm = await criarVm()
-      ..alterarValor(Decimal.parse('15'))
+      ..alterarValor(Decimal.parse('15'), vazio: false)
       ..alterarCategoria(alimentacao.id);
     await vm.salvar.execute();
     await historico.ler();

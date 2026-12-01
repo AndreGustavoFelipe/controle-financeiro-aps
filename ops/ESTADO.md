@@ -13,8 +13,8 @@ Remoto git: origin = github.com/AndreGustavoFelipe/controle-financeiro-aps (repo
 | 03-lancamentos | PRONTA | 21% | 596ac18 | 88/88 | 3 decisões sozinhas |
 | 04-orcamento | PRONTA | 22% | f061cf9 | 127/127 | 3 decisões sozinhas |
 | 05-painel | PRONTA | 24% | a79e1d1 | 139/139 | 3 decisões sozinhas |
-| 06-dados-exemplo | EM ANDAMENTO | 25% | | | |
-| 07-fechamento | PENDENTE | | | | |
+| 06-dados-exemplo | PRONTA | 25% | 89f1346 | 143/143 | 3 decisões sozinhas |
+| 07-fechamento | EM ANDAMENTO | 25% | | | |
 | x1 lançamentos completo | EXTRA | | | | |
 | x2 categorias | EXTRA | | | | |
 | x3 recorrências | EXTRA | | | | |
@@ -36,3 +36,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 01/12 Spec 03 PRONTA (596ac18): analyze 0, testes 88/88. Spec 04 iniciada (5 h 46%, semanal 22%).
 - 01/12 Spec 04 PRONTA (f061cf9): analyze 0, testes 127/127. Spec 05 iniciada (5 h 63%, semanal 24%).
 - 01/12 Spec 05 PRONTA (a79e1d1): analyze 0, testes 139/139. Spec 06 iniciada (5 h 69%, semanal 25%).
+- 01/12 Spec 06 PRONTA (89f1346): analyze 0, testes 143/143. Spec 07 iniciada (5 h 73%, semanal 25%).

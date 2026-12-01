@@ -1,0 +1,116 @@
+# Material para o documento A3
+
+Situação em 01/12/2026. Fluxo principal funcionando: conta → lançamento → histórico → limites com alertas → painel.
+O resto abre a tela "Será implementada em breve.".
+
+## Rastreabilidade (RF → protótipo)
+
+| RF | Situação | Tela / rota | Service | Testes |
+|---|---|---|---|---|
+| RF01 Cadastrar conta | funcional | Criar conta `/cadastro` | `ContaService.cadastrar` | conta_service_test, cadastro_view_model_test, app_test |
+| RF02 Autenticar | funcional | Entrar `/entrar` | `ContaService.entrar`, `SessaoService` | conta_service_test, entrar_view_model_test, app_test |
+| RF03 Encerrar sessão | funcional | Mais `/mais` → Sair | `ContaService.sair` | conta_service_test, mais_view_model_test, app_test |
+| RF04 Cadastrar categoria | em breve | `/categorias/nova` | — | — |
+| RF05 Desativar categoria | em breve | `/categorias` | — | — |
+| RF06 Registrar lançamento | funcional | Novo lançamento `/lancamentos/novo` | `LancamentoService.registrar` | lancamento_service_test, lancamento_view_model_test, app_test |
+| RF07 Editar lançamento | em breve | `/lancamentos/:id` | — | — |
+| RF08 Excluir lançamento | em breve | `/lancamentos/:id` | — | — |
+| RF09 Histórico | funcional | Lançamentos `/lancamentos` | `LancamentoService.historico` | lancamento_service_test, lancamento_view_model_test, app_test |
+| RF10 Filtro por período | em breve | — | — | — |
+| RF11 Filtro por categoria | em breve | — | — | — |
+| RF12 Cadastrar recorrência | em breve | `/recorrencias/nova` | — | — |
+| RF13 Encerrar recorrência | em breve | `/recorrencias` | — | — |
+| RF14 Confirmar ocorrência | em breve | `/recorrencias/pendencias` | — | — |
+| RF15 Definir limite | funcional | Limites do mês `/orcamento/limites` | `OrcamentoService.definirLimites` | orcamento_service_test, limites_view_model_test, app_test |
+| RF16 Acompanhar categoria | funcional | Orçamento `/orcamento` | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test, consumo_test |
+| RF17 Acompanhar total | funcional | Orçamento `/orcamento` (Total do mês) | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test |
+| RF18 Alertas 80% e 100% | funcional | Orçamento (Alertas do mês), mensagem ao salvar, Painel | `OrcamentoService.verificarLimites` | orcamento_service_test, consumo_test, lancamento_view_model_test, limites_view_model_test, app_test |
+| RF19 Cadastrar meta | em breve | `/metas/nova` | — | — |
+| RF20 Aporte em meta | em breve | `/metas/:id` | — | — |
+| RF21 Acompanhar meta | em breve | aba Metas `/metas` | — | — |
+| RF22 Saldo atual | funcional | Painel `/painel` | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
+| RF23 Totais do mês | funcional | Painel `/painel` | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
+| RF24 Gráfico por categoria | em breve | `/analise` | — | — |
+| RF25 Comparação com o mês anterior | em breve | `/analise` | — | — |
+| RF26 Evolução de seis meses | em breve | `/analise` | — | — |
+
+Funcionais: 12 de 26 (RF01–RF03, RF06, RF09, RF15–RF18, RF22, RF23). As categorias padrão (RN03) já são criadas no
+cadastro; só a tela de categorias está em breve.
+
+## 3.3.6 Operacionalidade
+
+Rodar no ambiente demo: `flutter run --dart-define=AMBIENTE=demo` e criar uma conta nova (o cadastro grava 21
+lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer, com 5 alertas). Tema claro.
+
+| # | Tela | Rota | RF | Como chegar | Print |
+|---|---|---|---|---|---|
+| 1 | Entrar | `/entrar` | RF02 | abrir o app sem sessão | tela vazia |
+| 2 | Criar conta | `/cadastro` | RF01 | Entrar → "Criar conta" | campos preenchidos e o termo marcado; um segundo print com o texto do termo ("Ler o termo") |
+| 3 | Painel | `/painel` | RF22, RF23, RF18 | abre após criar a conta | saldo atual, receitas e despesas do mês e "5 alertas neste mês" |
+| 4 | Lançamentos | `/lancamentos` | RF09 | aba Lançamentos | lista em ordem decrescente de data, receitas em verde e despesas em vermelho |
+| 5 | Novo lançamento | `/lancamentos/novo` | RF06 | Lançamentos → "Novo lançamento" | (a) "Salvar" vazio com as marcas dos campos; (b) despesa de R$ 180,00 em Lazer e Salvar: a mensagem traz "Lazer atingiu 80% do limite." |
+| 6 | Orçamento | `/orcamento` | RF16, RF17, RF18 | aba Orçamento | barras das categorias e do total, seção "Alertas do mês" |
+| 7 | Limites do mês | `/orcamento/limites` | RF15 | Orçamento → "Definir limites" | campos por categoria e o total no rodapé |
+| 8 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
+| 9 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
+
+## 3.4.1 Testes aplicados
+
+`flutter test`: 145 testes em 25 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
+Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.memory()`) e relógio fixo.
+
+| Arquivo | Testes | O que verifica |
+|---|---|---|
+| test/data/services/conta_service_test.dart | 7 | cadastro com 13 categorias padrão (RF01, RN03), e-mail repetido, cadastro sem aceite (RNF08), entrar e sair (RF02, RF03) |
+| test/ui/features/conta/cadastro_view_model_test.dart | 5 | validação dos campos e do aceite, sucesso inicia a sessão (RF01) |
+| test/ui/features/conta/entrar_view_model_test.dart | 3 | campos vazios, entrar e senha errada (RF02) |
+| test/ui/features/mais/mais_view_model_test.dart | 1 | sair encerra a sessão (RF03) |
+| test/data/services/lancamento_service_test.dart | 10 | valor maior que zero e até 2 casas (RN01, RNF09), categoria do usuário, ativa e do tipo (RN02), histórico decrescente (RF09), registros só do usuário |
+| test/ui/features/lancamentos/lancamento_view_model_test.dart | 10 | formulário do lançamento (RF06): marcas, casas demais, valor inválido, troca de tipo, alerta na mensagem (RF18), falha mantém os dados |
+| test/data/services/orcamento_service_test.dart | 17 | alertas de 80% e 100% uma vez por faixa e removidos quando deixam de valer (RN06, RF18), total = soma dos limites (RN05, RF17), um limite por categoria e mês (RF15), acompanhamento (RF16) |
+| test/ui/features/orcamento/limites_view_model_test.dart | 7 | definir, somar e remover limites (RF15), alerta na mensagem |
+| test/ui/features/orcamento/orcamento_view_model_test.dart | 3 | troca de mês e consumo com alertas (RF16–RF18) |
+| test/domain/consumo_test.dart | 7 | percentual consumido e faixas de alerta (RF16, RN06) |
+| test/data/services/analise_service_test.dart | 6 | saldo até hoje e totais do mês pela data (RN04, RF22, RF23), virada de ano, só do usuário |
+| test/domain/analise_gastos_test.dart | 3 | soma de receitas e despesas (RF22, RF23) |
+| test/ui/features/painel/painel_view_model_test.dart | 3 | troca de mês sem mudar o saldo (RN04) |
+| test/data/services/dados_exemplo_service_test.dart | 4 | dados de exemplo só no ambiente demo |
+| test/domain/senha_test.dart | 6 | hash com sal, e-mail normalizado, categorias padrão (RN03) |
+| test/app_test.dart | 7 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, telas "em breve" |
+| test/ui/core/componentes_test.dart | 5 | componentes de tela: botão bloqueado, explicação da pendência, erro com "Tentar de novo", confirmação |
+| test/ui/helper/tema_test.dart | 4 | contraste mínimo de 4,5:1 das cores da marca nos temas claro e escuro (RNF10) e a tipografia da marca |
+| test/arquitetura_test.dart | 11 | travas de arquitetura: camadas, SQL só no banco, nenhum print, cores só do tema, nenhum código morto |
+| test/utils/*.dart (5 arquivos) | 25 | formato de moeda e data, leitura de valor, Command, Result, descarte seguro, pendências |
+| test/data/local/app_database_test.dart | 1 | banco abre com as chaves estrangeiras ligadas |
+
+## 3.3.5 Codificação (trechos sugeridos)
+
+1. lib/data/services/lancamento_service.dart, linhas 51–99 (`registrar`): valida o valor (RN01) e a categoria (RN02)
+   e, numa transação só, grava o lançamento e verifica os limites quando é despesa (UC04 inclui UC09).
+2. lib/data/services/orcamento_service.dart, linhas 124–174 (`verificarLimites`): recalcula as faixas de 80% e 100%
+   de cada categoria e do total, remove o alerta que deixou de valer e grava só os novos (RN06).
+3. lib/ui/features/lancamentos/lancamento_view_model.dart, linhas 164–182 (`_salvar`): o padrão MVVM + Command +
+   Result, em que a tela só dispara o comando e recebe o resultado, sem regra de negócio.
+
+## Ajustes do documento (D1 = A)
+
+O documento mantém a API (Dart Frog, PostgreSQL, JWT, bcrypt, HTTPS) como arquitetura-alvo. Texto proposto:
+
+- 3.3.1, depois do primeiro parágrafo: "O protótipo apresentado neste trabalho executa somente no dispositivo: os
+  dados ficam em um banco SQLite local, acessado pelo pacote drift, e a API Dart Frog, o PostgreSQL e o JWT
+  permanecem como arquitetura-alvo para a versão seguinte."
+- Quadro 10: a linha "Riverpod e fl_chart" passa a "provider, get_it e fl_chart — Gerência de estado das telas
+  (provider), injeção de dependências (get_it) e exibição dos gráficos"; nova linha "drift (SQLite) —
+  Armazenamento local dos dados no protótipo, conforme o MER e o dicionário de dados". Na linha "flutter_test e
+  Postman", o Postman fica para os testes da API.
+- Parágrafo após o Quadro 10: "o aplicativo usa Flutter, Riverpod e fl_chart" passa a "o aplicativo usa Flutter,
+  provider, get_it, drift e fl_chart". Referência: trocar RIVERPOD por PROVIDER, GET_IT e DRIFT (pub.dev).
+- 3.3.2: "os view models, gerenciados pelo Riverpod" passa a "os view models, fornecidos às telas pelo provider e
+  criados pelo get_it".
+- 3.3.5 (abertura): "O protótipo segue a arquitetura recomendada pelo Flutter (MVVM com Command e Result) e guarda
+  os dados localmente com o drift. A comunicação com a API das Figuras 6 a 10 ficará restrita à camada de serviços:
+  quando a API for implementada, somente os serviços passarão a fazer as requisições HTTP, e as telas e os view
+  models permanecem como estão. No protótipo, os serviços cumprem o papel dos repositórios das Figuras 8 e 10, e a
+  senha é guardada como hash SHA-256 com sal; o bcrypt (RNF05) fica na API."
+- RNF02 a RNF07 continuam no documento como requisitos da arquitetura-alvo; no protótipo, o isolamento por usuário
+  (RNF07) é feito filtrando cada consulta pelo usuário da sessão.

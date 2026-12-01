@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 const _localidade = 'pt_BR';
 
-final _numeroBrasileiro = RegExp(r'^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{0,2}))?$');
+final _numeroBrasileiro = RegExp(r'^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d*))?$');
 
 String formatarMoeda(final Decimal valor) {
   final arredondado = valor.round(scale: 2);
@@ -32,6 +32,7 @@ String formatarMes(final DateTime mes) =>
     DateFormat.yMMMM(_localidade).format(mes);
 
 /// Aceita "1.234,56", "1234,56", "10" e "10,5"; o ponto só vale como milhar.
+/// Lê todas as casas: quem recusa mais de 2 é a validação, com a frase certa.
 Decimal? lerDecimal(final String texto) {
   final achado = _numeroBrasileiro.firstMatch(texto.trim());
   if (achado == null) return null;
