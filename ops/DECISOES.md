@@ -122,3 +122,8 @@ Resposta: A (André, 01/12): "instala o python aqui e cria um com ele."
 ## Decididas sem o André (D15)
 
 Formato: data — assunto. O que era. Impacto. Opções. Seguida.
+- 01/12 — material_ui. O Flutter 3.50 deprecia `flutter/material.dart` e o `flutter create` usa o pacote `material_ui`. Impacto: todo import de Material é `package:material_ui/material_ui.dart` (ADR-004). Opções: voltar ao import antigo (analyze reclama) ou usar `material_ui`. Seguida: `material_ui`.
+- 01/12 — versão do Dart. Da 3.13 em diante `final` em parâmetro dá erro, e o código da §5 da arquitetura usa. Impacto: `sdk: ^3.10.0`; recurso de linguagem posterior à 3.10 não entra (ADR-005). Opções: sdk ^3.10.0 ou tirar os `final`. Seguida: sdk ^3.10.0 (código da arquitetura literal).
+- 01/12 — flutter_localizations (D2d). Os delegates de localização já vêm do `material_ui`, que depende dele; a versão do SDK está depreciada. Impacto: o pacote não aparece no pubspec (ADR-006). Opções: dependência direta ou delegates do `material_ui`. Seguida: delegates do `material_ui`.
+- 01/12 — utils sem uso. com_pendencias, conversores e leitura_com_erro ainda não são usados. Impacto: ficam na lista de exceções da regra 10 do teste de arquitetura até as specs que os usam (ADR-009). Opções: criar só quando usar ou criar agora com exceção. Seguida: criar agora com exceção.
+- 01/12 — README do flutter create. Boilerplate fora da spec (revisor apontou). Opções: manter ou apagar. Seguida: apagado.

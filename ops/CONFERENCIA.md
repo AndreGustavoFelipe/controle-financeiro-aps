@@ -13,3 +13,9 @@ Modelo de bloco:
 Ajustes:
 ```
 
+
+## spec 01 — base (commit: ver ESTADO)
+- [ ] Abrir o app: AppBar "Controle Financeiro" e o texto "Será implementada em breve." — esperado: centralizado, cores da marca
+- [ ] Tema escuro na mesma tela (trocar o tema do celular)
+- [ ] Ícone do app com o nome "Controle Financeiro"
+Ajustes:

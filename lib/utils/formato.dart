@@ -1,0 +1,39 @@
+import 'package:decimal/decimal.dart';
+import 'package:intl/intl.dart';
+
+const _localidade = 'pt_BR';
+
+final _numeroBrasileiro = RegExp(r'^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{0,2}))?$');
+
+String formatarMoeda(final Decimal valor) {
+  final arredondado = valor.round(scale: 2);
+  final fixo = arredondado.abs().toStringAsFixed(2);
+  final ponto = fixo.indexOf('.');
+  final inteiro = _agruparMilhares(fixo.substring(0, ponto));
+  final centavos = fixo.substring(ponto + 1);
+  final sinal = arredondado < Decimal.zero ? '-' : '';
+  return '${sinal}R\$ $inteiro,$centavos';
+}
+
+String formatarData(final DateTime data) =>
+    DateFormat('dd/MM/yyyy', _localidade).format(data);
+
+String formatarMes(final DateTime mes) =>
+    DateFormat.yMMMM(_localidade).format(mes);
+
+/// Aceita "1.234,56", "1234,56", "10" e "10,5"; o ponto só vale como milhar.
+Decimal? lerDecimal(final String texto) {
+  final achado = _numeroBrasileiro.firstMatch(texto.trim());
+  if (achado == null) return null;
+  final inteiro = achado.group(1)!.replaceAll('.', '');
+  final fracao = achado.group(2) ?? '';
+  return Decimal.parse(fracao.isEmpty ? inteiro : '$inteiro.$fracao');
+}
+
+String _agruparMilhares(final String digitos) {
+  final grupos = <String>[];
+  for (var fim = digitos.length; fim > 0; fim -= 3) {
+    grupos.insert(0, digitos.substring(fim > 3 ? fim - 3 : 0, fim));
+  }
+  return grupos.join('.');
+}

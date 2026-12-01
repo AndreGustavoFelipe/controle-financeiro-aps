@@ -8,7 +8,7 @@ Remoto git: origin = github.com/AndreGustavoFelipe/controle-financeiro-aps (repo
 
 | Spec | Status | Semanal ao iniciar | Commit | Testes | Observação |
 |---|---|---|---|---|---|
-| 01-base | PENDENTE | | | | |
+| 01-base | EM ANDAMENTO | 17% | | | |
 | 02-conta | PENDENTE | | | | |
 | 03-lancamentos | PENDENTE | | | | |
 | 04-orcamento | PENDENTE | | | | corte quinta 12h se semanal > 60% |
@@ -29,3 +29,5 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 01/12 Ambiente: Flutter 3.50.1 em C:\dev\flutter; JDK 21 e Android cmdline-tools em F:\dev; ANDROID_HOME, GRADLE_USER_HOME e ANDROID_AVD_HOME em F:\dev; telemetria desligada. Vigia compilado, teste 24/24; statusLine com caminho absoluto. Git init na pasta do projeto com remoto. Falta: licenças do Android SDK (André aceita) e pacotes do SDK.
 - 01/12 Licenças aceitas (a pedido do André); platform-tools 37.0.3, Android 36 e build-tools 36.0.0 em F:\dev\android-sdk. flutter doctor ok para Android (Visual Studio não é necessário). D1 = A.
 - 01/12 Configuração inicial feita: D6 = A, D9 = A, D10 todos ok, D13 sem projeto de referência. Agentes conferidos nos arquivos (executor Opus high, executor-forte Opus xhigh, revisor Sonnet).
+- 01/12 Vigia trocado por vigia.py (D17), teste 25/25; uso gravado pela pai antes de cada filha. Windows sem suspensão/hibernação. Commits só locais (D14). Spec 01 iniciada.
+- 01/12 Filha da 01 abriu em segundo plano mesmo com run_in_background false (CONFIGURACAO item 6). Efeito: a pai fica livre para ler o uso enquanto a filha roda; segue sem abrir outra filha até ela terminar.
