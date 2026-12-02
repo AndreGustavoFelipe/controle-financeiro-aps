@@ -3,7 +3,7 @@
 Atualizado pela sessão pai ao fim de cada passo do loop.
 
 Configuração inicial: feita (01/12)
-Modo: normal (normal | fechamento | parado — specs/00-spec-pai.md §3)
+Modo: concluído (fluxo principal e extras prontos) (normal | fechamento | parado — specs/00-spec-pai.md §3)
 Remoto git: origin = github.com/AndreGustavoFelipe/controle-financeiro-aps (repo próprio na pasta, main)
 
 | Spec | Status | Semanal ao iniciar | Commit | Testes | Observação |
@@ -45,3 +45,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 02/12 x5 PRONTA (50d06e5): analyze 0, testes 254/254, 26 de 26 RF. x6 iniciada (5 h 49%, semanal 34%).
 - 02/12 x6 PRONTA (f7c9554): analyze 0, testes 292/292. Todos os extras prontos (5 h 53%, semanal 35%). Próximo: build Android de verificação e revisão final.
 - 02/12 D16: build Android de verificação (debug) — o app nunca tinha sido compilado para Android; necessário antes da entrega.
+- 02/12 Build Android debug OK (build/app/outputs/flutter-apk/app-debug.apk). Primeiro build falhou por falta do NDK 28.2: instalado em F:\dev\android-sdk (o Gradle também instalou CMake 3.22.1). Revisão final dos extras: REPROVADO → correção 9390e6d, analyze 0, testes 293/293. Tudo pronto (5 h 58%, semanal 35%). Push pendente até o André pedir (D14).
