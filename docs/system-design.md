@@ -96,7 +96,8 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 - `formato.dart`: `formatarMoeda` ("R$ 1.234,56", "-R$ 1.234,56"; arredonda a centavos, sem `double`),
   `formatarData` ("01/12/2026"), `formatarMes` ("dezembro de 2026"), `lerDecimal` (formato brasileiro: o ponto só
   vale como milhar, em grupos de 3; vírgula decimal com quantas casas vierem; "10," vale 10; texto inválido ou
-  sinal → nulo). O limite de valor (maior que zero, até 2 casas, até 9.999.999.999,99) é validação da VM; a View
+  sinal → nulo). O limite de valor (maior que zero, até 2 casas, até 9.999.999.999,99) é validação da VM, pelo
+  `pendenciaDoValor(campo, valor, vazio:)` de `domain/model/valor.dart`, o mesmo em todo campo de valor; a View
   passa também se o campo está vazio, para a VM separar "Informe o valor" de "Valor inválido" (ADR-022).
   `formatarValor` ("1.234,56", sem o símbolo; o `lerDecimal` lê de volta, para preencher o `CampoDecimal`),
   `formatarPercentual` ("80,0%") e `formatarMesCurto` ("dez", rótulo do gráfico).
@@ -260,6 +261,7 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 8. Nenhum `print` em `lib/`; em `ui/features`, nada de `Color(`, `Colors.`, `fontSize:` ou `fontWeight:`.
 9. `ui/features` importa `ui/core` e `ui/helper` só pelo `componentes.dart`.
 10. Todo arquivo de `lib/` alcançável de `lib/main.dart` por import, export ou part.
+11. Um arquivo de `ui/features/<modulo>` não importa outro módulo de `ui/features` (ADR-029).
 
 Exceção só pela entrada exata (`caminho: linha`, ou o caminho na regra 10), comentada com o motivo. A catraca falha
 também quando uma exceção deixa de acontecer, para a lista só encolher. Hoje não há exceção
@@ -390,3 +392,7 @@ Um teste confere que cada regex barra o caso que deve.
   memória, sessão e `agora` fixos e os dados de exemplo. O único que falhava era o `BotaoAcao` bloqueado: usava a
   transparência do botão desabilitado (contraste 2,3:1), mas continua ativo. Passa a `surfaceContainerHighest` com
   texto `onSurfaceVariant`, ainda cinza e distinto do botão livre.
+- ADR-029 (02/12) — Revisão: o `pendenciaDoValor` sai da nova recorrência para `domain/model/valor.dart` (substitui o
+  "reaproveita o `pendenciaDoValor` da nova recorrência" do ADR-027); lançamento, recorrência, pendências, meta e
+  aporte usam o mesmo, sem mudar mensagem. Nova trava 11: uma feature não importa outra; o que duas usam mora no
+  domínio ou em `utils/`.

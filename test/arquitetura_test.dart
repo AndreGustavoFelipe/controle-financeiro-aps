@@ -22,6 +22,9 @@ final _importProibidoNoPlatform = RegExp(
 final _importDeUiForaDoBarrel = RegExp(
   r"^import 'package:controle_financeiro/ui/(helper/|core/(?!componentes\.dart'))",
 );
+final _importDeFeature = RegExp(
+  r"^import 'package:controle_financeiro/ui/features/(\w+)/",
+);
 final _sqlCru = RegExp(r'\bcustom(Statement|Select|Update|Insert)\s*\(');
 final _leituraProibidaNaView = RegExp(
   r'\bgetIt(\.get)?\s*(<\s*(?!\w+ViewModel\s*>)|\()|\bGetIt\.(instance|I)\b',
@@ -242,6 +245,16 @@ void main() {
     );
   });
 
+  test('11. uma feature não importa outra', () {
+    _conferir({
+      for (final arquivo in _dart('lib/ui/features'))
+        for (final linha in arquivo.readAsLinesSync())
+          if (_importDeFeature.firstMatch(linha) case final achado?
+              when achado.group(1) != _caminho(arquivo).split('/')[3])
+            '${_caminho(arquivo)}: ${linha.trim()}',
+    }, 'o que duas features usam mora no domínio ou em utils');
+  });
+
   test('10. todo arquivo de lib é alcançável a partir do main.dart', () {
     final alcancaveis = _alcancaveisDe('lib/main.dart');
     _conferir({
@@ -284,6 +297,11 @@ void main() {
     confere(
       _importDeUiForaDoBarrel,
       "import 'package:controle_financeiro/ui/core/tela_base.dart';",
+      "import 'package:controle_financeiro/ui/core/componentes.dart';",
+    );
+    confere(
+      _importDeFeature,
+      "import 'package:controle_financeiro/ui/features/metas/meta_view.dart';",
       "import 'package:controle_financeiro/ui/core/componentes.dart';",
     );
     confere(

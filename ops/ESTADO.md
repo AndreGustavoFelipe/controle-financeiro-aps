@@ -44,3 +44,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 02/12 x4 PRONTA (aedb720): analyze 0, testes 233/233. x5 iniciada (5 h 37%, semanal 32%).
 - 02/12 x5 PRONTA (50d06e5): analyze 0, testes 254/254, 26 de 26 RF. x6 iniciada (5 h 49%, semanal 34%).
 - 02/12 x6 PRONTA (f7c9554): analyze 0, testes 292/292. Todos os extras prontos (5 h 53%, semanal 35%). Próximo: build Android de verificação e revisão final.
+- 02/12 D16: build Android de verificação (debug) — o app nunca tinha sido compilado para Android; necessário antes da entrega.

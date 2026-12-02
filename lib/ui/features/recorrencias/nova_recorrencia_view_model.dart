@@ -7,7 +7,6 @@ import 'package:controle_financeiro/domain/model/valor.dart';
 import 'package:controle_financeiro/utils/com_pendencias.dart';
 import 'package:controle_financeiro/utils/command.dart';
 import 'package:controle_financeiro/utils/descarte_seguro.dart';
-import 'package:controle_financeiro/utils/formato.dart';
 import 'package:controle_financeiro/utils/leitura_com_erro.dart';
 import 'package:controle_financeiro/utils/result.dart';
 import 'package:decimal/decimal.dart';
@@ -16,48 +15,6 @@ import 'package:flutter/foundation.dart';
 enum CampoRecorrencia { valor, categoria, descricao }
 
 enum AcaoRecorrencia { salvar }
-
-/// O texto que não vira número também chega nulo; [vazio] separa o campo
-/// apagado do valor digitado errado.
-Pendencia? pendenciaDoValor(
-  final Enum campo,
-  final Decimal? valor, {
-  required final bool vazio,
-}) {
-  if (valor == null) {
-    return vazio
-        ? Pendencia(
-            campo: campo,
-            mensagem: 'Informe o valor',
-            antesDaTentativa: AntesDaTentativa.oculta,
-          )
-        : Pendencia(
-            campo: campo,
-            mensagem: 'Valor inválido',
-            explicacao: 'Use só números e vírgula, como 1.234,56.',
-            solucoes: const ['Confira os dígitos e a vírgula'],
-          );
-  }
-  return switch (problemaDoValor(valor)) {
-    ProblemaDoValor.naoPositivo => Pendencia(
-      campo: campo,
-      mensagem: 'Informe um valor maior que zero',
-      antesDaTentativa: AntesDaTentativa.oculta,
-    ),
-    ProblemaDoValor.casasDemais => Pendencia(
-      campo: campo,
-      mensagem: 'Use no máximo 2 casas decimais',
-      solucoes: const ['Arredonde para os centavos'],
-    ),
-    ProblemaDoValor.acimaDoMaximo => Pendencia(
-      campo: campo,
-      mensagem: 'Valor acima do máximo',
-      explicacao: 'O maior valor aceito é ${formatarMoeda(valorMaximo)}.',
-      solucoes: const ['Confira os dígitos do valor'],
-    ),
-    null => null,
-  };
-}
 
 class NovaRecorrenciaViewModel extends ChangeNotifier
     with DescarteSeguro, LeituraComErro, ComPendencias {
@@ -75,7 +32,6 @@ class NovaRecorrenciaViewModel extends ChangeNotifier
 
   final RecorrenciaService _servico;
 
-  /// Devolve se gravou: com bloqueio, Ok(false) e a marca acende.
   late final Command0<bool> salvar;
 
   Map<TipoLancamento, List<Categoria>> _categorias = const {};

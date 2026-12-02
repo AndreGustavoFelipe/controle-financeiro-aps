@@ -2,7 +2,7 @@ import 'package:controle_financeiro/data/local/dao/ocorrencia_dao.dart';
 import 'package:controle_financeiro/data/services/recorrencia_service.dart';
 import 'package:controle_financeiro/domain/model/consumo.dart';
 import 'package:controle_financeiro/domain/model/pendencia.dart';
-import 'package:controle_financeiro/ui/features/recorrencias/nova_recorrencia_view_model.dart';
+import 'package:controle_financeiro/domain/model/valor.dart';
 import 'package:controle_financeiro/utils/com_pendencias.dart';
 import 'package:controle_financeiro/utils/command.dart';
 import 'package:controle_financeiro/utils/descarte_seguro.dart';
@@ -25,7 +25,6 @@ class PendenciasViewModel extends ChangeNotifier
 
   final RecorrenciaService _servico;
 
-  /// Devolve se gravou: com bloqueio, Ok(false) e a marca acende.
   late final Command0<bool> confirmar;
   late final Command0<void> ignorar;
 

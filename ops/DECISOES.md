@@ -163,3 +163,4 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 02/12 — progresso da meta com 1 casa. Opções: truncar ou arredondar. Impacto: 99,96% aparece 99,9%, nunca 100% antes da hora. Seguida: truncar, como no orçamento.
 - 02/12 — "Sem prazo" na meta. Opções: Cancelar do calendário apaga ou botão próprio. Impacto: fechar o calendário sem querer não apaga o prazo. Seguida: X "Sem prazo" no campo.
 - 02/12 — barra de progresso repetida 3 vezes e TelaEmBreve sem uso. Seguida: componente `BarraDeProgresso` (Orçamento usa, visual igual); TelaEmBreve removida porque nenhuma rota usa mais (fica no histórico do git).
+- 02/12 — revisão final dos extras (REPROVADO, 1 ciclo de correção). `pendenciaDoValor` foi para `domain/model/valor.dart` (ui/helper e utils quebrariam as travas 1 e 7); lançamento usa a mesma função; comentário repetido saiu de 6 VMs (fica só a cópia literal da §6); nova trava 11 no teste de arquitetura: feature não importa feature (ADR-029).

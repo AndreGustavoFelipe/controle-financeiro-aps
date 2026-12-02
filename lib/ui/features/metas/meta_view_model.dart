@@ -2,7 +2,7 @@ import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/services/meta_service.dart';
 import 'package:controle_financeiro/domain/model/pendencia.dart';
 import 'package:controle_financeiro/domain/model/progresso_meta.dart';
-import 'package:controle_financeiro/ui/features/recorrencias/nova_recorrencia_view_model.dart';
+import 'package:controle_financeiro/domain/model/valor.dart';
 import 'package:controle_financeiro/utils/com_pendencias.dart';
 import 'package:controle_financeiro/utils/command.dart';
 import 'package:controle_financeiro/utils/descarte_seguro.dart';
@@ -32,7 +32,6 @@ class MetaViewModel extends ChangeNotifier
   final int _id;
   final DateTime Function() _agora;
 
-  /// Devolve se gravou: com bloqueio, Ok(false) e a marca acende.
   late final Command0<bool> registrarAporte;
 
   DetalheDaMeta? _detalhe;

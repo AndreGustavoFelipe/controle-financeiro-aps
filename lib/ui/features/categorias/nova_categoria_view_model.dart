@@ -28,7 +28,6 @@ class NovaCategoriaViewModel extends ChangeNotifier
 
   final CategoriaService _servico;
 
-  /// Devolve se gravou: com bloqueio, Ok(false) e a marca acende.
   late final Command0<bool> salvar;
 
   Map<TipoLancamento, Map<String, Categoria>> _existentes = const {};

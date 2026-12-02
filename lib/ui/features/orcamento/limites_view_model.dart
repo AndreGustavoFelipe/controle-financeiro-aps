@@ -33,7 +33,6 @@ class LimitesViewModel extends ChangeNotifier
   final OrcamentoService _servico;
   final DateTime competencia;
 
-  /// Devolve se gravou: com bloqueio, Ok(false) e a marca acende.
   late final Command0<bool> salvar;
 
   List<LimiteDaCategoria> _categorias = const [];
