@@ -56,7 +56,14 @@ class _CorpoState extends State<_Corpo> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SeletorDeMes(vm),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Espacos.pequeno),
+            child: SeletorDeMes(
+              competencia: vm.competencia,
+              aoAnterior: vm.mesAnterior,
+              aoProximo: vm.proximoMes,
+            ),
+          ),
           Expanded(
             child: ConteudoOuErro(
               pronto: vm.pronto,
@@ -80,41 +87,6 @@ class _CorpoState extends State<_Corpo> {
       ),
     );
   }
-}
-
-class _SeletorDeMes extends StatelessWidget {
-  const _SeletorDeMes(this.vm);
-
-  final OrcamentoViewModel vm;
-
-  @override
-  Widget build(final BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: Espacos.pequeno),
-    child: Row(
-      children: [
-        IconButton(
-          icon: const Icon(Icons.chevron_left),
-          tooltip: 'Mês anterior',
-          onPressed: vm.mesAnterior,
-        ),
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              formatarMes(vm.competencia),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-        ),
-        IconButton(
-          icon: const Icon(Icons.chevron_right),
-          tooltip: 'Próximo mês',
-          onPressed: vm.proximoMes,
-        ),
-      ],
-    ),
-  );
 }
 
 class _Acompanhamento extends StatelessWidget {

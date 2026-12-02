@@ -4,6 +4,7 @@ import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/painel/painel_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
 import 'package:decimal/decimal.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -61,7 +62,11 @@ class _CorpoState extends State<_Corpo> {
           children: [
             _Saldo(vm.saldo),
             const SizedBox(height: Espacos.medio),
-            _SeletorDeMes(vm),
+            SeletorDeMes(
+              competencia: vm.competencia,
+              aoAnterior: vm.mesAnterior,
+              aoProximo: vm.proximoMes,
+            ),
             if (!vm.mesPronto)
               const Padding(
                 padding: EdgeInsets.all(Espacos.grande),
@@ -106,6 +111,8 @@ class _CorpoState extends State<_Corpo> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go(Rotas.orcamento),
               ),
+            if (vm.mesPronto && vm.despesasPorCategoria.isNotEmpty)
+              _DespesasPorCategoria(vm),
           ],
         ),
       ),
@@ -139,38 +146,6 @@ class _Saldo extends StatelessWidget {
   );
 }
 
-class _SeletorDeMes extends StatelessWidget {
-  const _SeletorDeMes(this.vm);
-
-  final PainelViewModel vm;
-
-  @override
-  Widget build(final BuildContext context) => Row(
-    children: [
-      IconButton(
-        icon: const Icon(Icons.chevron_left),
-        tooltip: 'Mês anterior',
-        onPressed: vm.mesAnterior,
-      ),
-      Expanded(
-        child: Semantics(
-          liveRegion: true,
-          child: Text(
-            formatarMes(vm.competencia),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-      ),
-      IconButton(
-        icon: const Icon(Icons.chevron_right),
-        tooltip: 'Próximo mês',
-        onPressed: vm.proximoMes,
-      ),
-    ],
-  );
-}
-
 class _Total extends StatelessWidget {
   const _Total({required this.rotulo, required this.valor, required this.cor});
 
@@ -186,6 +161,91 @@ class _Total extends StatelessWidget {
       trailing: Text(
         formatarMoeda(valor),
         style: textos.titleMedium?.copyWith(color: cor),
+      ),
+    );
+  }
+}
+
+class _DespesasPorCategoria extends StatelessWidget {
+  const _DespesasPorCategoria(this.vm);
+
+  final PainelViewModel vm;
+
+  @override
+  Widget build(final BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
+    final paleta = [
+      esquema.primary,
+      esquema.tertiary,
+      context.cores.aviso,
+      context.cores.receita,
+      esquema.secondary,
+      context.cores.despesa,
+      esquema.outline,
+      esquema.onSurfaceVariant,
+    ];
+    Color corDe(final int indice) => paleta[indice % paleta.length];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Espacos.medio),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: Espacos.medio),
+          Text(
+            'Despesas por categoria',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: Espacos.medio),
+          // A legenda abaixo diz o mesmo em texto para o leitor de tela.
+          ExcludeSemantics(
+            child: SizedBox(
+              height: 180,
+              child: PieChart(
+                PieChartData(
+                  centerSpaceRadius: 50,
+                  pieTouchData: PieTouchData(enabled: false),
+                  sections: [
+                    for (final (indice, gasto)
+                        in vm.despesasPorCategoria.indexed)
+                      PieChartSectionData(
+                        value: gasto.valor.toDouble(),
+                        color: corDe(indice),
+                        radius: 36,
+                        showTitle: false,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: Espacos.medio),
+          for (final (indice, gasto) in vm.despesasPorCategoria.indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Espacos.minimo),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: 12,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: corDe(indice),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Espacos.pequeno),
+                  Expanded(child: Text(gasto.categoria)),
+                  const SizedBox(width: Espacos.pequeno),
+                  Text(
+                    '${formatarMoeda(gasto.valor)} · '
+                    '${formatarPercentual(gasto.percentual)}',
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

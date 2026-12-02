@@ -27,6 +27,9 @@ void _registrarViewModels() {
     ..registerFactory<PainelViewModel>(
       () => PainelViewModel(servico: getIt<AnaliseService>()),
     )
+    ..registerFactory<AnaliseViewModel>(
+      () => AnaliseViewModel(servico: getIt<AnaliseService>()),
+    )
     ..registerFactoryParam<LimitesViewModel, DateTime?, void>(
       (final competencia, _) => LimitesViewModel(
         servico: getIt<OrcamentoService>(),

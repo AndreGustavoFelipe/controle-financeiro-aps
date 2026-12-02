@@ -80,4 +80,9 @@ void main() {
     expect(formatarMes(DateTime(2026, 12)), 'dezembro de 2026');
     expect(formatarMes(DateTime(2027, 3, 15)), 'março de 2027');
   });
+
+  test('formatarMesCurto com três letras, sem ponto', () {
+    expect(formatarMesCurto(DateTime(2026, 12)), 'dez');
+    expect(formatarMesCurto(DateTime(2027, 3)), 'mar');
+  });
 }

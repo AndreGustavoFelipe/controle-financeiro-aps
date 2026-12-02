@@ -104,5 +104,7 @@ void main() {
     expect(vm.semLancamentos, isFalse);
     expect(vm.despesas, _d('42.50'));
     expect(vm.saldo, _d('-42.50'));
+    expect(vm.despesasPorCategoria.single.categoria, 'Alimentação');
+    expect(vm.despesasPorCategoria.single.percentual, _d('100'));
   });
 }

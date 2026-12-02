@@ -4,6 +4,7 @@ import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/services/categoria_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/main.dart';
+import 'package:controle_financeiro/ui/features/analise/analise_view_model.dart';
 import 'package:controle_financeiro/ui/features/categorias/categorias_view_model.dart';
 import 'package:controle_financeiro/ui/features/categorias/nova_categoria_view_model.dart';
 import 'package:controle_financeiro/ui/features/conta/cadastro_view_model.dart';
@@ -75,6 +76,12 @@ void main() {
       )
       ..registerFactory<PainelViewModel>(
         () => PainelViewModel(
+          servico: criarAnalise(db, conta.sessao),
+          agora: () => agoraFixo,
+        ),
+      )
+      ..registerFactory<AnaliseViewModel>(
+        () => AnaliseViewModel(
           servico: criarAnalise(db, conta.sessao),
           agora: () => agoraFixo,
         ),
@@ -200,16 +207,30 @@ void main() {
     expect(find.text('Despesas'), findsOneWidget);
     expect(find.text('R\$ 42,50'), findsOneWidget);
     expect(find.text('R\$ 0,00'), findsOneWidget);
+    expect(find.text('Despesas por categoria'), findsOneWidget);
+    expect(find.text('Alimentação'), findsOneWidget);
+    expect(find.text('R\$ 42,50 · 100,0%'), findsOneWidget);
+
+    await tester.tap(find.text('Ver análise de gastos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Comparação com o mês anterior'), findsOneWidget);
+    expect(find.text('Sem base de comparação'), findsOneWidget);
+    expect(find.text('Este mês: R\$ 42,50'), findsOneWidget);
+    expect(find.text('Receitas R\$ 0,00'), findsNWidgets(6));
+    expect(find.text('Despesas R\$ 42,50'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Próximo mês'));
+    await tester.pumpAndSettle();
+    expect(find.text('janeiro de 2027'), findsNWidgets(2));
+    expect(find.text('-100,0%'), findsOneWidget);
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Mês anterior'));
     await tester.pumpAndSettle();
     expect(find.text('novembro de 2026'), findsOneWidget);
     expect(find.text('Sem lançamentos neste mês'), findsOneWidget);
     expect(find.text('-R\$ 42,50'), findsOneWidget);
-
-    await tester.tap(find.text('Ver análise de gastos'));
-    await tester.pumpAndSettle();
-    expect(find.text('Será implementada em breve.'), findsOneWidget);
   });
 
   for (final brilho in Brightness.values) {
@@ -375,7 +396,7 @@ void main() {
     expect(find.text('Desativada'), findsOneWidget);
   });
 
-  testWidgets('as abas e os itens do Mais sem tela abrem o "em breve"', (
+  testWidgets('a aba sem tela abre o "em breve"; a análise abre pelo Mais', (
     final tester,
   ) async {
     await cadastrarPelaTela(tester);
@@ -387,7 +408,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Análise de gastos'));
     await tester.pumpAndSettle();
-    expect(find.text('Será implementada em breve.'), findsOneWidget);
+    expect(find.text('Sem despesas neste mês nem no anterior'), findsOneWidget);
+    expect(find.text('Sem lançamentos nestes 6 meses'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 

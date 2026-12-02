@@ -68,6 +68,7 @@ AnaliseService criarAnalise(
   final DateTime Function()? agora,
 }) => AnaliseService(
   lancamentos: db.lancamentoDao,
+  categorias: db.categoriaDao,
   alertas: db.alertaDao,
   sessao: sessao,
   agora: agora ?? () => agoraFixo,

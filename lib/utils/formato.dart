@@ -31,6 +31,9 @@ String formatarData(final DateTime data) =>
 String formatarMes(final DateTime mes) =>
     DateFormat.yMMMM(_localidade).format(mes);
 
+String formatarMesCurto(final DateTime mes) =>
+    DateFormat.MMM(_localidade).format(mes).replaceAll('.', '');
+
 /// Aceita "1.234,56", "1234,56", "10" e "10,5"; o ponto só vale como milhar.
 /// Lê todas as casas: quem recusa mais de 2 é a validação, com a frase certa.
 Decimal? lerDecimal(final String texto) {

@@ -98,8 +98,8 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
   vale como milhar, em grupos de 3; vírgula decimal com quantas casas vierem; "10," vale 10; texto inválido ou
   sinal → nulo). O limite de valor (maior que zero, até 2 casas, até 9.999.999.999,99) é validação da VM; a View
   passa também se o campo está vazio, para a VM separar "Informe o valor" de "Valor inválido" (ADR-022).
-  `formatarValor` ("1.234,56", sem o símbolo; o `lerDecimal` lê de volta, para preencher o `CampoDecimal`) e
-  `formatarPercentual` ("80,0%").
+  `formatarValor` ("1.234,56", sem o símbolo; o `lerDecimal` lê de volta, para preencher o `CampoDecimal`),
+  `formatarPercentual` ("80,0%") e `formatarMesCurto` ("dez", rótulo do gráfico).
 - `DecimalConverter`: `Decimal` gravado como texto. `FaixaAlertaConverter`: `FaixaAlerta` gravada como 80 ou 100.
 
 ### Componentes canônicos (`ui/core`, sempre pelo `componentes.dart`)
@@ -115,6 +115,7 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 | `mostrarConfirmacao(context, titulo:, mensagem:, rotuloConfirmar:)` | diálogo Cancelar/confirmar; devolve `bool` |
 | `ouvirResultado` / `fecharSeAtual` | consumo único do resultado do Command; pop depois de await só se a rota é a da frente |
 | `TelaEmBreve(titulo)` | `TelaBase` com "Será implementada em breve."; sem ViewModel (D11) |
+| `SeletorDeMes(competencia:, aoAnterior:, aoProximo:)` | setas "Mês anterior" e "Próximo mês" com o mês por extenso no meio (Painel, Orçamento, Análise) |
 
 O barrel também exporta `Espacos` e, de `tema.dart`, `CoresDaMarca`, `TipografiaDaMarca` e a extensão
 `TemaDaMarca` (`context.cores`, `context.tipografia`).
@@ -363,3 +364,12 @@ Um teste confere que cada regex barra o caso que deve.
   A confirmação abre um bottom sheet que só devolve a escolha (`Navigator.pop`); valor e data editados ficam na
   `PendenciasViewModel` (que chega ao sheet por `ChangeNotifierProvider.value`) e o comando roda na tela. O Mais conta
   as pendências pelo mesmo `pendentes()` (gera antes de contar) e relê pelo `TickerMode` ao voltar a ficar visível.
+- ADR-026 (02/12) — Análise (extra x4): `AnaliseService.painel` passa a trazer `despesasPorCategoria` (a maior primeiro,
+  com a parte de cada uma no total de despesas); `comparacao` lê as despesas do mês e do anterior (duas consultas
+  `noPeriodo`) e só lista categoria com gasto em algum dos dois; `evolucao` lê os 6 meses numa consulta e agrupa em
+  `totaisPorMes`, com o mês vazio zerado. `ValorDoTipo` ganha `categoriaId`; os nomes vêm do `CategoriaDao.listar`
+  com as desativadas (RN03). Variação (RN10) e participação com 1 casa, metade para longe do zero; variação nula =
+  "Sem base de comparação" (texto da VM). Gráficos com `fl_chart` (rosca no Painel, barras agrupadas na Análise), sem
+  toque; o `Decimal` vira `double` só na View, para desenhar. O valor sempre aparece em texto (legenda, lista) e o
+  gráfico fica fora do leitor de tela (`ExcludeSemantics`). Cores da rosca do `colorScheme` e das `CoresDaMarca`,
+  num ciclo de 8. O seletor de mês, na 3ª repetição, vira o componente `SeletorDeMes`.

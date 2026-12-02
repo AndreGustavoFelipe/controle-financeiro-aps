@@ -2,7 +2,8 @@
 
 Situação em 02/12/2026. Fluxo principal funcionando: conta → lançamento → histórico → limites com alertas → painel.
 Também funcionam editar, excluir e filtrar lançamentos, criar e desativar categorias e as recorrências (cadastrar,
-encerrar e confirmar ou ignorar as pendências). O resto abre a tela "Será implementada em breve.".
+encerrar e confirmar ou ignorar as pendências) e a análise de gastos (gráfico do mês por categoria, comparação com o mês
+anterior e evolução de seis meses). O resto abre a tela "Será implementada em breve.".
 
 ## Rastreabilidade (RF → protótipo)
 
@@ -31,11 +32,11 @@ encerrar e confirmar ou ignorar as pendências). O resto abre a tela "Será impl
 | RF21 Acompanhar meta | em breve | aba Metas `/metas` | — | — |
 | RF22 Saldo atual | funcional | Painel `/painel` | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
 | RF23 Totais do mês | funcional | Painel `/painel` | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
-| RF24 Gráfico por categoria | em breve | `/analise` | — | — |
-| RF25 Comparação com o mês anterior | em breve | `/analise` | — | — |
-| RF26 Evolução de seis meses | em breve | `/analise` | — | — |
+| RF24 Gráfico por categoria | funcional | Painel `/painel` (Despesas por categoria) | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
+| RF25 Comparação com o mês anterior | funcional | Análise de gastos `/analise` | `AnaliseService.comparacao` | analise_service_test, analise_gastos_test, analise_view_model_test, app_test |
+| RF26 Evolução de seis meses | funcional | Análise de gastos `/analise` | `AnaliseService.evolucao` | analise_service_test, analise_gastos_test, analise_view_model_test, app_test |
 
-Funcionais: 20 de 26 (RF01–RF18, RF22, RF23). As categorias padrão (RN03) são criadas no cadastro; a
+Funcionais: 23 de 26 (RF01–RF18, RF22–RF26). As categorias padrão (RN03) são criadas no cadastro; a
 categoria não é excluída, só desativada, e continua nos lançamentos já feitos (RN03).
 
 ## 3.3.6 Operacionalidade
@@ -47,7 +48,7 @@ lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer
 |---|---|---|---|---|---|
 | 1 | Entrar | `/entrar` | RF02 | abrir o app sem sessão | tela vazia |
 | 2 | Criar conta | `/cadastro` | RF01 | Entrar → "Criar conta" | campos preenchidos e o termo marcado; um segundo print com o texto do termo ("Ler o termo") |
-| 3 | Painel | `/painel` | RF22, RF23, RF18 | abre após criar a conta | saldo atual, receitas e despesas do mês e "5 alertas neste mês" |
+| 3 | Painel | `/painel` | RF22, RF23, RF18, RF24 | abre após criar a conta | (a) saldo atual, receitas e despesas do mês e "5 alertas neste mês"; (b) rolando: o gráfico de rosca "Despesas por categoria" com a legenda (categoria, valor e %) |
 | 4 | Lançamentos | `/lancamentos` | RF09, RF10, RF11 | aba Lançamentos | (a) lista em ordem decrescente de data, receitas em verde e despesas em vermelho; (b) filtrada: período do mês anterior no chip "Período" e categoria Alimentação |
 | 5 | Novo lançamento | `/lancamentos/novo` | RF06 | Lançamentos → "Novo lançamento" | (a) "Salvar" vazio com as marcas dos campos; (b) despesa de R$ 180,00 em Lazer e Salvar: a mensagem traz "Lazer atingiu 80% do limite." |
 | 6 | Editar lançamento | `/lancamentos/:id` | RF07, RF08 | Lançamentos → tocar num lançamento | (a) campos preenchidos com o lançamento; (b) lixeira no topo: o diálogo "Excluir este lançamento?" |
@@ -58,12 +59,13 @@ lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer
 | 11 | Recorrências | `/recorrencias` | RF13 | aba Mais → Recorrências | (a) lista com descrição, valor, categoria, periodicidade e início; (b) "Encerrar": o diálogo "Encerrar a recorrência ...?"; (c) depois, a marca "Encerrada" |
 | 12 | Nova recorrência | `/recorrencias/nova` | RF12 | Recorrências → "Nova recorrência" | despesa mensal "Aluguel" em Moradia, R$ 1.200,00, início há 3 meses |
 | 13 | Pendências | `/recorrencias/pendencias` | RF14 | aba Mais → Pendências (com a contagem ao lado) | (a) as 4 ocorrências do Aluguel; (b) tocar numa: a folha com valor e data, "Confirmar" e "Ignorar"; (c) "Ocorrência confirmada." depois de ajustar o valor |
-| 14 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
-| 15 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
+| 14 | Análise de gastos | `/analise` | RF25, RF26 | Painel → "Ver análise de gastos" (ou aba Mais → Análise de gastos) | (a) comparação com o mês anterior: categoria, este mês, mês anterior e a variação com a seta; (b) rolando: as barras de receitas x despesas dos 6 meses e a lista em texto; (c) "Mês anterior" no seletor: "Sem base de comparação" (o demo não tem gastos dois meses atrás) |
+| 15 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
+| 16 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
 
 ## 3.4.1 Testes aplicados
 
-`flutter test`: 214 testes em 34 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
+`flutter test`: 233 testes em 35 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
 Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.memory()`) e relógio fixo.
 
 | Arquivo | Testes | O que verifica |
@@ -79,9 +81,10 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/ui/features/orcamento/limites_view_model_test.dart | 7 | definir, somar e remover limites (RF15), alerta na mensagem |
 | test/ui/features/orcamento/orcamento_view_model_test.dart | 3 | troca de mês e consumo com alertas (RF16–RF18) |
 | test/domain/consumo_test.dart | 7 | percentual consumido e faixas de alerta (RF16, RN06) |
-| test/data/services/analise_service_test.dart | 6 | saldo até hoje e totais do mês pela data (RN04, RF22, RF23), virada de ano, só do usuário |
-| test/domain/analise_gastos_test.dart | 3 | soma de receitas e despesas (RF22, RF23) |
-| test/ui/features/painel/painel_view_model_test.dart | 3 | troca de mês sem mudar o saldo (RN04) |
+| test/data/services/analise_service_test.dart | 11 | saldo até hoje e totais do mês pela data (RN04, RF22, RF23), virada de ano, só do usuário; despesas do mês por categoria com o % (RF24); comparação com atual, anterior e variação, "sem base" e −100% (RF25, RN10), janeiro comparado com dezembro, categoria desativada; evolução de 6 meses com os meses vazios (RF26) |
+| test/domain/analise_gastos_test.dart | 12 | soma de receitas e despesas (RF22, RF23); variação +25%, −50%, anterior zero sem base e atual zero −100% (RN10); participação no total; últimos 6 meses virando o ano; agrupamento por categoria e por mês (RF24–RF26) |
+| test/ui/features/painel/painel_view_model_test.dart | 3 | troca de mês sem mudar o saldo (RN04), despesas por categoria ao reler (RF24) |
+| test/ui/features/analise/analise_view_model_test.dart | 4 | troca de mês relê a comparação e a evolução, textos da variação ("+25,0%", "-50,0%", "Sem base de comparação") (RF25, RF26, RN10) |
 | test/data/services/dados_exemplo_service_test.dart | 4 | dados de exemplo só no ambiente demo |
 | test/domain/senha_test.dart | 6 | hash com sal, e-mail normalizado, categorias padrão (RN03) |
 | test/data/services/categoria_service_test.dart | 8 | criar categoria (RF04), nome repetido no tipo ignorando maiúsculas, mesmo nome em tipos diferentes, desativar sem excluir (RF05, RN03), listar só ativas, isolamento entre usuários |
@@ -92,11 +95,11 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/ui/features/recorrencias/nova_recorrencia_view_model_test.dart | 3 | formulário da recorrência (RF12): valores iniciais, marcas dos vazios só após a tentativa, descrição longa, salvar grava |
 | test/ui/features/recorrencias/recorrencias_view_model_test.dart | 2 | encerrar e reler a lista (RF13), recorrência inexistente vira erro |
 | test/ui/features/recorrencias/pendencias_view_model_test.dart | 5 | lista vazia (UC08 A2), valor e data previstos, confirmar com valor ajustado (RF14), valor apagado bloqueia, ignorar (UC08 A1) |
-| test/app_test.dart | 10 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, filtrar, editar e excluir lançamento, criar e desativar categoria, cadastrar recorrência, confirmar a pendência ajustando o valor e encerrar, telas "em breve" |
+| test/app_test.dart | 10 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico, no painel com o gráfico e na análise de gastos, limites e alerta de 80%, filtrar, editar e excluir lançamento, criar e desativar categoria, cadastrar recorrência, confirmar a pendência ajustando o valor e encerrar, tela "em breve" e análise vazia |
 | test/ui/core/componentes_test.dart | 5 | componentes de tela: botão bloqueado, explicação da pendência, erro com "Tentar de novo", confirmação |
 | test/ui/helper/tema_test.dart | 4 | contraste mínimo de 4,5:1 das cores da marca nos temas claro e escuro (RNF10) e a tipografia da marca |
 | test/arquitetura_test.dart | 11 | travas de arquitetura: camadas, SQL só no banco, nenhum print, cores só do tema, nenhum código morto |
-| test/utils/*.dart (5 arquivos) | 25 | formato de moeda e data, leitura de valor, Command, Result, descarte seguro, pendências |
+| test/utils/*.dart (5 arquivos) | 26 | formato de moeda, data e mês, leitura de valor, Command, Result, descarte seguro, pendências |
 | test/data/local/app_database_test.dart | 1 | banco abre com as chaves estrangeiras ligadas |
 
 ## 3.3.5 Codificação (trechos sugeridos)

@@ -30,6 +30,8 @@ class PainelViewModel extends ChangeNotifier
   Decimal get despesas => _doMes?.despesas ?? Decimal.zero;
   bool get semLancamentos => _doMes?.semLancamentos ?? true;
   int get alertas => _doMes?.alertas ?? 0;
+  List<GastoDaCategoria> get despesasPorCategoria =>
+      _doMes?.despesasPorCategoria ?? const [];
 
   Future<void> ler() => rodarLeitura(() async {
     final pedida = _competencia;

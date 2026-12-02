@@ -17,8 +17,8 @@ Remoto git: origin = github.com/AndreGustavoFelipe/controle-financeiro-aps (repo
 | 07-fechamento | PRONTA | 25% | 979753d | 145/145 | revisor APROVADO; material em docs/para-o-documento.md |
 | x1 lançamentos completo | PRONTA | 26% | 1fd4c45 | 167/167 | 3 decisões sozinhas |
 | x2 categorias | PRONTA | 27% | 7ff7a52 | 184/184 | vigia segurou 2h38 até o reset; 4 decisões sozinhas |
-| x3 recorrências | EM ANDAMENTO | 29% | | | |
-| x4 análise | EXTRA | | | | |
+| x3 recorrências | PRONTA | 29% | 63d299d | 214/214 | 3 decisões sozinhas |
+| x4 análise | EM ANDAMENTO | 31% | | | |
 | x5 metas | EXTRA | | | | |
 | x6 acessibilidade | EXTRA | | | | |
 
@@ -40,3 +40,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 01/12 Spec 07 PRONTA (979753d): analyze 0, testes 145/145, revisor APROVADO. Fluxo principal completo. Próximo: extra x1.
 - 01/12 x1 PRONTA (1fd4c45): analyze 0, testes 167/167. 5 h em 90%: x2 aberta, o vigia segura até o reset (23:50).
 - 02/12 Vigia segurou a abertura da x2 de 21:12 a 23:51 (5 h em 90%) e retomou sozinho. x2 PRONTA (7ff7a52): analyze 0, testes 184/184. x3 iniciada (5 h 11%, semanal 29%).
+- 02/12 x3 PRONTA (63d299d): analyze 0, testes 214/214. x4 iniciada (5 h 25%, semanal 31%).

@@ -74,8 +74,15 @@ Ajustes:
 - [ ] Tema claro e escuro
 Ajustes:
 
-## x3 — recorrências (commit: ver ESTADO)
+## x3 — recorrências (commit 63d299d)
 - [ ] Mais → Recorrências → Nova: despesa mensal com início há 3 meses; o Mais mostra 4 ao lado de Pendências
 - [ ] Pendências: confirmar ajustando o valor ("Ocorrência confirmada.", alerta se passar de 80%) e ignorar outra ("Ocorrência ignorada.")
 - [ ] Recorrências → Encerrar marca "Encerrada"; tema claro e escuro
+Ajustes:
+
+## x4 — análise de gastos (commit: ver ESTADO)
+- [ ] Painel (demo): rolar até a rosca "Despesas por categoria"; conferir legenda e cores
+- [ ] "Ver análise de gastos": setas e cores da variação, barras receitas x despesas, lista
+- [ ] Seta "Mês anterior" até não ter dados — "Sem base de comparação"
+- [ ] Fonte 1,3× nos rótulos dos meses; tema claro e escuro
 Ajustes:

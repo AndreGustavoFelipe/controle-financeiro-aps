@@ -147,6 +147,7 @@ class LancamentoDao extends DatabaseAccessor<AppDatabase>
     return [
       for (final linha in linhas)
         (
+          categoriaId: linha.readTable(lancamentos).categoriaId,
           data: linha.readTable(lancamentos).dataLancamento,
           valor: linha.readTable(lancamentos).valor,
           tipo: linha.readTable(categorias).tipo,

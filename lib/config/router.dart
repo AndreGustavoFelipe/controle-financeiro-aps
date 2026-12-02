@@ -2,6 +2,7 @@ import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/abas/abas_view.dart';
+import 'package:controle_financeiro/ui/features/analise/analise_view.dart';
 import 'package:controle_financeiro/ui/features/categorias/categorias_view.dart';
 import 'package:controle_financeiro/ui/features/categorias/nova_categoria_view.dart';
 import 'package:controle_financeiro/ui/features/conta/cadastro_view.dart';
@@ -142,7 +143,7 @@ GoRouter criarRouter({required final SessaoService sessao}) {
           empilhada('pendencias', (_) => const PendenciasView()),
         ],
       ),
-      empilhada(Rotas.analise, (_) => const TelaEmBreve('Análise de gastos')),
+      empilhada(Rotas.analise, (_) => const AnaliseView()),
     ],
   );
 }

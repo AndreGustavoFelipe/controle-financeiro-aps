@@ -155,3 +155,7 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 02/12 — exclusão do lançamento gerado por recorrência. Opções: sem ação (exclusão falharia), cascata (a ocorrência voltaria como pendente) ou setNull. Seguida: setNull; a ocorrência continua confirmada, sem o vínculo.
 - 02/12 — contagem de pendências no Mais. Opções: só as já geradas ou `pendentes()` (gera as que faltam antes de contar). Seguida: `pendentes()`.
 - 02/12 — confirmar ocorrência com categoria desativada. Opções: recusar (RN02) ou aceitar (a spec pede só RN01 na confirmação). Impacto: a ocorrência nunca fica presa. Seguida: aceitar.
+- 02/12 — seletor de mês na 3ª repetição. Seguida: virou o componente `SeletorDeMes` (Painel, Orçamento, Análise), sem mudança visual.
+- 02/12 — arredondamento da variação e do %. Opções: truncar ou arredondar. Seguida: 1 casa, metade para longe do zero (-12,25% → -12,3%).
+- 02/12 — ordem das listas e lugar da rosca. Seguida: categorias do maior para o menor valor; rosca abaixo do link de alertas (o link continua visível sem rolar).
+- 02/12 — gráfico precisa de double. Seguida: Decimal vira double só na View para desenhar; o gráfico fica fora do leitor de tela (legenda e lista dizem o mesmo em texto).

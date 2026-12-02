@@ -17,6 +17,7 @@ import 'package:controle_financeiro/data/services/orcamento_service.dart';
 import 'package:controle_financeiro/data/services/recorrencia_service.dart';
 import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
+import 'package:controle_financeiro/ui/features/analise/analise_view_model.dart';
 import 'package:controle_financeiro/ui/features/categorias/categorias_view_model.dart';
 import 'package:controle_financeiro/ui/features/categorias/nova_categoria_view_model.dart';
 import 'package:controle_financeiro/ui/features/conta/cadastro_view_model.dart';
