@@ -2858,6 +2858,667 @@ class OcorrenciasRecorrenciaCompanion
   }
 }
 
+class $MetasFinanceirasTable extends MetasFinanceiras
+    with TableInfo<$MetasFinanceirasTable, MetaFinanceira> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MetasFinanceirasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES usuario (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tituloMeta = const VerificationMeta('titulo');
+  @override
+  late final GeneratedColumn<String> titulo = GeneratedColumn<String>(
+    'titulo',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal, String> valorAlvo =
+      GeneratedColumn<String>(
+        'valor_alvo',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Decimal>($MetasFinanceirasTable.$convertervalorAlvo);
+  static const VerificationMeta _prazoMeta = const VerificationMeta('prazo');
+  @override
+  late final GeneratedColumn<DateTime> prazo = GeneratedColumn<DateTime>(
+    'prazo',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    usuarioId,
+    titulo,
+    valorAlvo,
+    prazo,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meta_financeira';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MetaFinanceira> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('titulo')) {
+      context.handle(
+        _tituloMeta,
+        titulo.isAcceptableOrUnknown(data['titulo']!, _tituloMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tituloMeta);
+    }
+    if (data.containsKey('prazo')) {
+      context.handle(
+        _prazoMeta,
+        prazo.isAcceptableOrUnknown(data['prazo']!, _prazoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MetaFinanceira map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MetaFinanceira(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      titulo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titulo'],
+      )!,
+      valorAlvo: $MetasFinanceirasTable.$convertervalorAlvo.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}valor_alvo'],
+        )!,
+      ),
+      prazo: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}prazo'],
+      ),
+    );
+  }
+
+  @override
+  $MetasFinanceirasTable createAlias(String alias) {
+    return $MetasFinanceirasTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Decimal, String> $convertervalorAlvo =
+      const DecimalConverter();
+}
+
+class MetaFinanceira extends DataClass implements Insertable<MetaFinanceira> {
+  final int id;
+  final int usuarioId;
+  final String titulo;
+  final Decimal valorAlvo;
+  final DateTime? prazo;
+  const MetaFinanceira({
+    required this.id,
+    required this.usuarioId,
+    required this.titulo,
+    required this.valorAlvo,
+    this.prazo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['usuario_id'] = Variable<int>(usuarioId);
+    map['titulo'] = Variable<String>(titulo);
+    {
+      map['valor_alvo'] = Variable<String>(
+        $MetasFinanceirasTable.$convertervalorAlvo.toSql(valorAlvo),
+      );
+    }
+    if (!nullToAbsent || prazo != null) {
+      map['prazo'] = Variable<DateTime>(prazo);
+    }
+    return map;
+  }
+
+  MetasFinanceirasCompanion toCompanion(bool nullToAbsent) {
+    return MetasFinanceirasCompanion(
+      id: Value(id),
+      usuarioId: Value(usuarioId),
+      titulo: Value(titulo),
+      valorAlvo: Value(valorAlvo),
+      prazo: prazo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prazo),
+    );
+  }
+
+  factory MetaFinanceira.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MetaFinanceira(
+      id: serializer.fromJson<int>(json['id']),
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      titulo: serializer.fromJson<String>(json['titulo']),
+      valorAlvo: serializer.fromJson<Decimal>(json['valorAlvo']),
+      prazo: serializer.fromJson<DateTime?>(json['prazo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'titulo': serializer.toJson<String>(titulo),
+      'valorAlvo': serializer.toJson<Decimal>(valorAlvo),
+      'prazo': serializer.toJson<DateTime?>(prazo),
+    };
+  }
+
+  MetaFinanceira copyWith({
+    int? id,
+    int? usuarioId,
+    String? titulo,
+    Decimal? valorAlvo,
+    Value<DateTime?> prazo = const Value.absent(),
+  }) => MetaFinanceira(
+    id: id ?? this.id,
+    usuarioId: usuarioId ?? this.usuarioId,
+    titulo: titulo ?? this.titulo,
+    valorAlvo: valorAlvo ?? this.valorAlvo,
+    prazo: prazo.present ? prazo.value : this.prazo,
+  );
+  MetaFinanceira copyWithCompanion(MetasFinanceirasCompanion data) {
+    return MetaFinanceira(
+      id: data.id.present ? data.id.value : this.id,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      titulo: data.titulo.present ? data.titulo.value : this.titulo,
+      valorAlvo: data.valorAlvo.present ? data.valorAlvo.value : this.valorAlvo,
+      prazo: data.prazo.present ? data.prazo.value : this.prazo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetaFinanceira(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('titulo: $titulo, ')
+          ..write('valorAlvo: $valorAlvo, ')
+          ..write('prazo: $prazo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, usuarioId, titulo, valorAlvo, prazo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MetaFinanceira &&
+          other.id == this.id &&
+          other.usuarioId == this.usuarioId &&
+          other.titulo == this.titulo &&
+          other.valorAlvo == this.valorAlvo &&
+          other.prazo == this.prazo);
+}
+
+class MetasFinanceirasCompanion extends UpdateCompanion<MetaFinanceira> {
+  final Value<int> id;
+  final Value<int> usuarioId;
+  final Value<String> titulo;
+  final Value<Decimal> valorAlvo;
+  final Value<DateTime?> prazo;
+  const MetasFinanceirasCompanion({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.titulo = const Value.absent(),
+    this.valorAlvo = const Value.absent(),
+    this.prazo = const Value.absent(),
+  });
+  MetasFinanceirasCompanion.insert({
+    this.id = const Value.absent(),
+    required int usuarioId,
+    required String titulo,
+    required Decimal valorAlvo,
+    this.prazo = const Value.absent(),
+  }) : usuarioId = Value(usuarioId),
+       titulo = Value(titulo),
+       valorAlvo = Value(valorAlvo);
+  static Insertable<MetaFinanceira> custom({
+    Expression<int>? id,
+    Expression<int>? usuarioId,
+    Expression<String>? titulo,
+    Expression<String>? valorAlvo,
+    Expression<DateTime>? prazo,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (titulo != null) 'titulo': titulo,
+      if (valorAlvo != null) 'valor_alvo': valorAlvo,
+      if (prazo != null) 'prazo': prazo,
+    });
+  }
+
+  MetasFinanceirasCompanion copyWith({
+    Value<int>? id,
+    Value<int>? usuarioId,
+    Value<String>? titulo,
+    Value<Decimal>? valorAlvo,
+    Value<DateTime?>? prazo,
+  }) {
+    return MetasFinanceirasCompanion(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      titulo: titulo ?? this.titulo,
+      valorAlvo: valorAlvo ?? this.valorAlvo,
+      prazo: prazo ?? this.prazo,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (titulo.present) {
+      map['titulo'] = Variable<String>(titulo.value);
+    }
+    if (valorAlvo.present) {
+      map['valor_alvo'] = Variable<String>(
+        $MetasFinanceirasTable.$convertervalorAlvo.toSql(valorAlvo.value),
+      );
+    }
+    if (prazo.present) {
+      map['prazo'] = Variable<DateTime>(prazo.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetasFinanceirasCompanion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('titulo: $titulo, ')
+          ..write('valorAlvo: $valorAlvo, ')
+          ..write('prazo: $prazo')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AportesMetaTable extends AportesMeta
+    with TableInfo<$AportesMetaTable, AporteMeta> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AportesMetaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _metaIdMeta = const VerificationMeta('metaId');
+  @override
+  late final GeneratedColumn<int> metaId = GeneratedColumn<int>(
+    'meta_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meta_financeira (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal, String> valor =
+      GeneratedColumn<String>(
+        'valor',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Decimal>($AportesMetaTable.$convertervalor);
+  static const VerificationMeta _dataAporteMeta = const VerificationMeta(
+    'dataAporte',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dataAporte = GeneratedColumn<DateTime>(
+    'data_aporte',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, metaId, valor, dataAporte];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'aporte_meta';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AporteMeta> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('meta_id')) {
+      context.handle(
+        _metaIdMeta,
+        metaId.isAcceptableOrUnknown(data['meta_id']!, _metaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_metaIdMeta);
+    }
+    if (data.containsKey('data_aporte')) {
+      context.handle(
+        _dataAporteMeta,
+        dataAporte.isAcceptableOrUnknown(data['data_aporte']!, _dataAporteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataAporteMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AporteMeta map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AporteMeta(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      metaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}meta_id'],
+      )!,
+      valor: $AportesMetaTable.$convertervalor.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}valor'],
+        )!,
+      ),
+      dataAporte: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}data_aporte'],
+      )!,
+    );
+  }
+
+  @override
+  $AportesMetaTable createAlias(String alias) {
+    return $AportesMetaTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Decimal, String> $convertervalor =
+      const DecimalConverter();
+}
+
+class AporteMeta extends DataClass implements Insertable<AporteMeta> {
+  final int id;
+  final int metaId;
+  final Decimal valor;
+  final DateTime dataAporte;
+  const AporteMeta({
+    required this.id,
+    required this.metaId,
+    required this.valor,
+    required this.dataAporte,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['meta_id'] = Variable<int>(metaId);
+    {
+      map['valor'] = Variable<String>(
+        $AportesMetaTable.$convertervalor.toSql(valor),
+      );
+    }
+    map['data_aporte'] = Variable<DateTime>(dataAporte);
+    return map;
+  }
+
+  AportesMetaCompanion toCompanion(bool nullToAbsent) {
+    return AportesMetaCompanion(
+      id: Value(id),
+      metaId: Value(metaId),
+      valor: Value(valor),
+      dataAporte: Value(dataAporte),
+    );
+  }
+
+  factory AporteMeta.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AporteMeta(
+      id: serializer.fromJson<int>(json['id']),
+      metaId: serializer.fromJson<int>(json['metaId']),
+      valor: serializer.fromJson<Decimal>(json['valor']),
+      dataAporte: serializer.fromJson<DateTime>(json['dataAporte']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'metaId': serializer.toJson<int>(metaId),
+      'valor': serializer.toJson<Decimal>(valor),
+      'dataAporte': serializer.toJson<DateTime>(dataAporte),
+    };
+  }
+
+  AporteMeta copyWith({
+    int? id,
+    int? metaId,
+    Decimal? valor,
+    DateTime? dataAporte,
+  }) => AporteMeta(
+    id: id ?? this.id,
+    metaId: metaId ?? this.metaId,
+    valor: valor ?? this.valor,
+    dataAporte: dataAporte ?? this.dataAporte,
+  );
+  AporteMeta copyWithCompanion(AportesMetaCompanion data) {
+    return AporteMeta(
+      id: data.id.present ? data.id.value : this.id,
+      metaId: data.metaId.present ? data.metaId.value : this.metaId,
+      valor: data.valor.present ? data.valor.value : this.valor,
+      dataAporte: data.dataAporte.present
+          ? data.dataAporte.value
+          : this.dataAporte,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AporteMeta(')
+          ..write('id: $id, ')
+          ..write('metaId: $metaId, ')
+          ..write('valor: $valor, ')
+          ..write('dataAporte: $dataAporte')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, metaId, valor, dataAporte);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AporteMeta &&
+          other.id == this.id &&
+          other.metaId == this.metaId &&
+          other.valor == this.valor &&
+          other.dataAporte == this.dataAporte);
+}
+
+class AportesMetaCompanion extends UpdateCompanion<AporteMeta> {
+  final Value<int> id;
+  final Value<int> metaId;
+  final Value<Decimal> valor;
+  final Value<DateTime> dataAporte;
+  const AportesMetaCompanion({
+    this.id = const Value.absent(),
+    this.metaId = const Value.absent(),
+    this.valor = const Value.absent(),
+    this.dataAporte = const Value.absent(),
+  });
+  AportesMetaCompanion.insert({
+    this.id = const Value.absent(),
+    required int metaId,
+    required Decimal valor,
+    required DateTime dataAporte,
+  }) : metaId = Value(metaId),
+       valor = Value(valor),
+       dataAporte = Value(dataAporte);
+  static Insertable<AporteMeta> custom({
+    Expression<int>? id,
+    Expression<int>? metaId,
+    Expression<String>? valor,
+    Expression<DateTime>? dataAporte,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (metaId != null) 'meta_id': metaId,
+      if (valor != null) 'valor': valor,
+      if (dataAporte != null) 'data_aporte': dataAporte,
+    });
+  }
+
+  AportesMetaCompanion copyWith({
+    Value<int>? id,
+    Value<int>? metaId,
+    Value<Decimal>? valor,
+    Value<DateTime>? dataAporte,
+  }) {
+    return AportesMetaCompanion(
+      id: id ?? this.id,
+      metaId: metaId ?? this.metaId,
+      valor: valor ?? this.valor,
+      dataAporte: dataAporte ?? this.dataAporte,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (metaId.present) {
+      map['meta_id'] = Variable<int>(metaId.value);
+    }
+    if (valor.present) {
+      map['valor'] = Variable<String>(
+        $AportesMetaTable.$convertervalor.toSql(valor.value),
+      );
+    }
+    if (dataAporte.present) {
+      map['data_aporte'] = Variable<DateTime>(dataAporte.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AportesMetaCompanion(')
+          ..write('id: $id, ')
+          ..write('metaId: $metaId, ')
+          ..write('valor: $valor, ')
+          ..write('dataAporte: $dataAporte')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2871,6 +3532,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecorrenciasTable recorrencias = $RecorrenciasTable(this);
   late final $OcorrenciasRecorrenciaTable ocorrenciasRecorrencia =
       $OcorrenciasRecorrenciaTable(this);
+  late final $MetasFinanceirasTable metasFinanceiras = $MetasFinanceirasTable(
+    this,
+  );
+  late final $AportesMetaTable aportesMeta = $AportesMetaTable(this);
   late final UsuarioDao usuarioDao = UsuarioDao(this as AppDatabase);
   late final CategoriaDao categoriaDao = CategoriaDao(this as AppDatabase);
   late final LancamentoDao lancamentoDao = LancamentoDao(this as AppDatabase);
@@ -2880,6 +3545,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final OcorrenciaDao ocorrenciaDao = OcorrenciaDao(this as AppDatabase);
+  late final MetaDao metaDao = MetaDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2892,6 +3558,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     alertas,
     recorrencias,
     ocorrenciasRecorrencia,
+    metasFinanceiras,
+    aportesMeta,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2943,6 +3611,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('ocorrencia_recorrencia', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'usuario',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('meta_financeira', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'meta_financeira',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('aporte_meta', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3056,6 +3738,26 @@ final class $$UsuariosTableReferences
     ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_recorrenciasRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MetasFinanceirasTable, List<MetaFinanceira>>
+  _metasFinanceirasRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.metasFinanceiras,
+    aliasName: 'usuario__id__meta_financeira__usuario_id',
+  );
+
+  $$MetasFinanceirasTableProcessedTableManager get metasFinanceirasRefs {
+    final manager = $$MetasFinanceirasTableTableManager(
+      $_db,
+      $_db.metasFinanceiras,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _metasFinanceirasRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3212,6 +3914,31 @@ class $$UsuariosTableFilterComposer
           }) => $$RecorrenciasTableFilterComposer(
             $db: $db,
             $table: $db.recorrencias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> metasFinanceirasRefs(
+    Expression<bool> Function($$MetasFinanceirasTableFilterComposer f) f,
+  ) {
+    final $$MetasFinanceirasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.metasFinanceiras,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MetasFinanceirasTableFilterComposer(
+            $db: $db,
+            $table: $db.metasFinanceiras,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3407,6 +4134,31 @@ class $$UsuariosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> metasFinanceirasRefs<T extends Object>(
+    Expression<T> Function($$MetasFinanceirasTableAnnotationComposer a) f,
+  ) {
+    final $$MetasFinanceirasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.metasFinanceiras,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MetasFinanceirasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.metasFinanceiras,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsuariosTableTableManager
@@ -3428,6 +4180,7 @@ class $$UsuariosTableTableManager
             bool limitesOrcamentoRefs,
             bool alertasRefs,
             bool recorrenciasRefs,
+            bool metasFinanceirasRefs,
           })
         > {
   $$UsuariosTableTableManager(_$AppDatabase db, $UsuariosTable table)
@@ -3484,6 +4237,7 @@ class $$UsuariosTableTableManager
                 limitesOrcamentoRefs = false,
                 alertasRefs = false,
                 recorrenciasRefs = false,
+                metasFinanceirasRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3493,6 +4247,7 @@ class $$UsuariosTableTableManager
                     if (limitesOrcamentoRefs) db.limitesOrcamento,
                     if (alertasRefs) db.alertas,
                     if (recorrenciasRefs) db.recorrencias,
+                    if (metasFinanceirasRefs) db.metasFinanceiras,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3597,6 +4352,26 @@ class $$UsuariosTableTableManager
                           referencedColumn: 'usuario_id',
                           typedResults: items,
                         ),
+                      if (metasFinanceirasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Usuario,
+                          $UsuariosTable,
+                          MetaFinanceira,
+                          $MetasFinanceirasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._metasFinanceirasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).metasFinanceirasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3623,6 +4398,7 @@ typedef $$UsuariosTableProcessedTableManager =
         bool limitesOrcamentoRefs,
         bool alertasRefs,
         bool recorrenciasRefs,
+        bool metasFinanceirasRefs,
       })
     >;
 typedef $$CategoriasTableCreateCompanionBuilder =
@@ -6692,6 +7468,715 @@ typedef $$OcorrenciasRecorrenciaTableProcessedTableManager =
       OcorrenciaRecorrencia,
       PrefetchHooks Function({bool recorrenciaId, bool lancamentoId})
     >;
+typedef $$MetasFinanceirasTableCreateCompanionBuilder =
+    MetasFinanceirasCompanion Function({
+      Value<int> id,
+      required int usuarioId,
+      required String titulo,
+      required Decimal valorAlvo,
+      Value<DateTime?> prazo,
+    });
+typedef $$MetasFinanceirasTableUpdateCompanionBuilder =
+    MetasFinanceirasCompanion Function({
+      Value<int> id,
+      Value<int> usuarioId,
+      Value<String> titulo,
+      Value<Decimal> valorAlvo,
+      Value<DateTime?> prazo,
+    });
+
+final class $$MetasFinanceirasTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $MetasFinanceirasTable, MetaFinanceira> {
+  $$MetasFinanceirasTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsuariosTable _usuarioIdTable(_$AppDatabase db) =>
+      db.usuarios.createAlias('meta_financeira__usuario_id__usuario__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$AportesMetaTable, List<AporteMeta>>
+  _aportesMetaRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.aportesMeta,
+    aliasName: 'meta_financeira__id__aporte_meta__meta_id',
+  );
+
+  $$AportesMetaTableProcessedTableManager get aportesMetaRefs {
+    final manager = $$AportesMetaTableTableManager(
+      $_db,
+      $_db.aportesMeta,
+    ).filter((f) => f.metaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_aportesMetaRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MetasFinanceirasTableFilterComposer
+    extends Composer<_$AppDatabase, $MetasFinanceirasTable> {
+  $$MetasFinanceirasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titulo => $composableBuilder(
+    column: $table.titulo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal, Decimal, String> get valorAlvo =>
+      $composableBuilder(
+        column: $table.valorAlvo,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get prazo => $composableBuilder(
+    column: $table.prazo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> aportesMetaRefs(
+    Expression<bool> Function($$AportesMetaTableFilterComposer f) f,
+  ) {
+    final $$AportesMetaTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.aportesMeta,
+      getReferencedColumn: (t) => t.metaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AportesMetaTableFilterComposer(
+            $db: $db,
+            $table: $db.aportesMeta,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MetasFinanceirasTableOrderingComposer
+    extends Composer<_$AppDatabase, $MetasFinanceirasTable> {
+  $$MetasFinanceirasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titulo => $composableBuilder(
+    column: $table.titulo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valorAlvo => $composableBuilder(
+    column: $table.valorAlvo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get prazo => $composableBuilder(
+    column: $table.prazo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MetasFinanceirasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MetasFinanceirasTable> {
+  $$MetasFinanceirasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get titulo =>
+      $composableBuilder(column: $table.titulo, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal, String> get valorAlvo =>
+      $composableBuilder(column: $table.valorAlvo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get prazo =>
+      $composableBuilder(column: $table.prazo, builder: (column) => column);
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> aportesMetaRefs<T extends Object>(
+    Expression<T> Function($$AportesMetaTableAnnotationComposer a) f,
+  ) {
+    final $$AportesMetaTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.aportesMeta,
+      getReferencedColumn: (t) => t.metaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AportesMetaTableAnnotationComposer(
+            $db: $db,
+            $table: $db.aportesMeta,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MetasFinanceirasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MetasFinanceirasTable,
+          MetaFinanceira,
+          $$MetasFinanceirasTableFilterComposer,
+          $$MetasFinanceirasTableOrderingComposer,
+          $$MetasFinanceirasTableAnnotationComposer,
+          $$MetasFinanceirasTableCreateCompanionBuilder,
+          $$MetasFinanceirasTableUpdateCompanionBuilder,
+          (MetaFinanceira, $$MetasFinanceirasTableReferences),
+          MetaFinanceira,
+          PrefetchHooks Function({bool usuarioId, bool aportesMetaRefs})
+        > {
+  $$MetasFinanceirasTableTableManager(
+    _$AppDatabase db,
+    $MetasFinanceirasTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MetasFinanceirasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MetasFinanceirasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MetasFinanceirasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> usuarioId = const Value.absent(),
+                Value<String> titulo = const Value.absent(),
+                Value<Decimal> valorAlvo = const Value.absent(),
+                Value<DateTime?> prazo = const Value.absent(),
+              }) => MetasFinanceirasCompanion(
+                id: id,
+                usuarioId: usuarioId,
+                titulo: titulo,
+                valorAlvo: valorAlvo,
+                prazo: prazo,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int usuarioId,
+                required String titulo,
+                required Decimal valorAlvo,
+                Value<DateTime?> prazo = const Value.absent(),
+              }) => MetasFinanceirasCompanion.insert(
+                id: id,
+                usuarioId: usuarioId,
+                titulo: titulo,
+                valorAlvo: valorAlvo,
+                prazo: prazo,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MetasFinanceirasTable, MetaFinanceira>(table),
+                  $$MetasFinanceirasTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({usuarioId = false, aportesMetaRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (aportesMetaRefs) db.aportesMeta,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (usuarioId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.usuarioId,
+                                    referencedTable:
+                                        $$MetasFinanceirasTableReferences
+                                            ._usuarioIdTable(db),
+                                    referencedColumn:
+                                        $$MetasFinanceirasTableReferences
+                                            ._usuarioIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (aportesMetaRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MetaFinanceira,
+                          $MetasFinanceirasTable,
+                          AporteMeta,
+                          $AportesMetaTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MetasFinanceirasTableReferences
+                              ._aportesMetaRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MetasFinanceirasTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).aportesMetaRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'meta_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$MetasFinanceirasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MetasFinanceirasTable,
+      MetaFinanceira,
+      $$MetasFinanceirasTableFilterComposer,
+      $$MetasFinanceirasTableOrderingComposer,
+      $$MetasFinanceirasTableAnnotationComposer,
+      $$MetasFinanceirasTableCreateCompanionBuilder,
+      $$MetasFinanceirasTableUpdateCompanionBuilder,
+      (MetaFinanceira, $$MetasFinanceirasTableReferences),
+      MetaFinanceira,
+      PrefetchHooks Function({bool usuarioId, bool aportesMetaRefs})
+    >;
+typedef $$AportesMetaTableCreateCompanionBuilder =
+    AportesMetaCompanion Function({
+      Value<int> id,
+      required int metaId,
+      required Decimal valor,
+      required DateTime dataAporte,
+    });
+typedef $$AportesMetaTableUpdateCompanionBuilder =
+    AportesMetaCompanion Function({
+      Value<int> id,
+      Value<int> metaId,
+      Value<Decimal> valor,
+      Value<DateTime> dataAporte,
+    });
+
+final class $$AportesMetaTableReferences
+    extends BaseReferences<_$AppDatabase, $AportesMetaTable, AporteMeta> {
+  $$AportesMetaTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MetasFinanceirasTable _metaIdTable(_$AppDatabase db) => db
+      .metasFinanceiras
+      .createAlias('aporte_meta__meta_id__meta_financeira__id');
+
+  $$MetasFinanceirasTableProcessedTableManager get metaId {
+    final $_column = $_itemColumn<int>('meta_id')!;
+
+    final manager = $$MetasFinanceirasTableTableManager(
+      $_db,
+      $_db.metasFinanceiras,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_metaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AportesMetaTableFilterComposer
+    extends Composer<_$AppDatabase, $AportesMetaTable> {
+  $$AportesMetaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal, Decimal, String> get valor =>
+      $composableBuilder(
+        column: $table.valor,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get dataAporte => $composableBuilder(
+    column: $table.dataAporte,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MetasFinanceirasTableFilterComposer get metaId {
+    final $$MetasFinanceirasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.metaId,
+      referencedTable: $db.metasFinanceiras,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MetasFinanceirasTableFilterComposer(
+            $db: $db,
+            $table: $db.metasFinanceiras,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AportesMetaTableOrderingComposer
+    extends Composer<_$AppDatabase, $AportesMetaTable> {
+  $$AportesMetaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valor => $composableBuilder(
+    column: $table.valor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dataAporte => $composableBuilder(
+    column: $table.dataAporte,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MetasFinanceirasTableOrderingComposer get metaId {
+    final $$MetasFinanceirasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.metaId,
+      referencedTable: $db.metasFinanceiras,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MetasFinanceirasTableOrderingComposer(
+            $db: $db,
+            $table: $db.metasFinanceiras,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AportesMetaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AportesMetaTable> {
+  $$AportesMetaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal, String> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dataAporte => $composableBuilder(
+    column: $table.dataAporte,
+    builder: (column) => column,
+  );
+
+  $$MetasFinanceirasTableAnnotationComposer get metaId {
+    final $$MetasFinanceirasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.metaId,
+      referencedTable: $db.metasFinanceiras,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MetasFinanceirasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.metasFinanceiras,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AportesMetaTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AportesMetaTable,
+          AporteMeta,
+          $$AportesMetaTableFilterComposer,
+          $$AportesMetaTableOrderingComposer,
+          $$AportesMetaTableAnnotationComposer,
+          $$AportesMetaTableCreateCompanionBuilder,
+          $$AportesMetaTableUpdateCompanionBuilder,
+          (AporteMeta, $$AportesMetaTableReferences),
+          AporteMeta,
+          PrefetchHooks Function({bool metaId})
+        > {
+  $$AportesMetaTableTableManager(_$AppDatabase db, $AportesMetaTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AportesMetaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AportesMetaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AportesMetaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> metaId = const Value.absent(),
+                Value<Decimal> valor = const Value.absent(),
+                Value<DateTime> dataAporte = const Value.absent(),
+              }) => AportesMetaCompanion(
+                id: id,
+                metaId: metaId,
+                valor: valor,
+                dataAporte: dataAporte,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int metaId,
+                required Decimal valor,
+                required DateTime dataAporte,
+              }) => AportesMetaCompanion.insert(
+                id: id,
+                metaId: metaId,
+                valor: valor,
+                dataAporte: dataAporte,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AportesMetaTable, AporteMeta>(table),
+                  $$AportesMetaTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({metaId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (metaId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.metaId,
+                                referencedTable: $$AportesMetaTableReferences
+                                    ._metaIdTable(db),
+                                referencedColumn: $$AportesMetaTableReferences
+                                    ._metaIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AportesMetaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AportesMetaTable,
+      AporteMeta,
+      $$AportesMetaTableFilterComposer,
+      $$AportesMetaTableOrderingComposer,
+      $$AportesMetaTableAnnotationComposer,
+      $$AportesMetaTableCreateCompanionBuilder,
+      $$AportesMetaTableUpdateCompanionBuilder,
+      (AporteMeta, $$AportesMetaTableReferences),
+      AporteMeta,
+      PrefetchHooks Function({bool metaId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6713,4 +8198,8 @@ class $AppDatabaseManager {
         _db,
         _db.ocorrenciasRecorrencia,
       );
+  $$MetasFinanceirasTableTableManager get metasFinanceiras =>
+      $$MetasFinanceirasTableTableManager(_db, _db.metasFinanceiras);
+  $$AportesMetaTableTableManager get aportesMeta =>
+      $$AportesMetaTableTableManager(_db, _db.aportesMeta);
 }

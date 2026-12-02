@@ -44,7 +44,7 @@ data/
 domain/
   enums/      enums de negócio, com o rótulo de tela no próprio enum (.rotulo)
   model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao, valor, consumo,
-              analise_gastos, nome_da_categoria, datas_previstas)
+              analise_gastos, nome_da_categoria, datas_previstas, progresso_meta)
 ui/
   core/       componentes canônicos, exportados por componentes.dart
   features/   uma pasta por módulo: xxx_view.dart + xxx_view_model.dart
@@ -114,8 +114,8 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 | `mostrarErro` / `mostrarSucesso` | SnackBar padrão (erro em `errorContainer`, com fechar) |
 | `mostrarConfirmacao(context, titulo:, mensagem:, rotuloConfirmar:)` | diálogo Cancelar/confirmar; devolve `bool` |
 | `ouvirResultado` / `fecharSeAtual` | consumo único do resultado do Command; pop depois de await só se a rota é a da frente |
-| `TelaEmBreve(titulo)` | `TelaBase` com "Será implementada em breve."; sem ViewModel (D11) |
 | `SeletorDeMes(competencia:, aoAnterior:, aoProximo:)` | setas "Mês anterior" e "Próximo mês" com o mês por extenso no meio (Painel, Orçamento, Análise) |
+| `BarraDeProgresso(percentual:, cor:, rotulo:)` | barra do percentual (`Decimal?`; nulo = vazia, acima de 100% fica cheia), com o rótulo para o leitor de tela (Orçamento, Metas, Meta) |
 
 O barrel também exporta `Espacos` e, de `tema.dart`, `CoresDaMarca`, `TipografiaDaMarca` e a extensão
 `TemaDaMarca` (`context.cores`, `context.tipografia`).
@@ -152,8 +152,8 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
   `_registrarServices` e `_registrarViewModels`, um part file por camada. O banco: `AppDatabase(driftDatabase(name:
   'app'))`, fechado no dispose. Serviço global com estado é singleton; a VM o ouve e deixa de ouvir à mão.
 - VM que recebe dado da rota: `registerFactoryParam<XxxViewModel, P, void>` e, na View,
-  `getIt<XxxViewModel>(param1: ...)`. Hoje: `LimitesViewModel` (a competência), `LancamentoViewModel` (o id; nulo = novo)
-  e `NovaCategoriaViewModel` (o tipo inicial, `/categorias/nova?tipo=despesa`).
+  `getIt<XxxViewModel>(param1: ...)`. Hoje: `LimitesViewModel` (a competência), `LancamentoViewModel` (o id; nulo = novo),
+  `NovaCategoriaViewModel` (o tipo inicial, `/categorias/nova?tipo=despesa`) e `MetaViewModel` (o id).
 - `go_router`: `criarRouter()` em `config/router.dart`, caminhos em `Rotas` (constantes); proteção pelo `redirect`.
   Parâmetro de rota vai na query, montado por função em `Rotas` (`Rotas.limites(competencia)` →
   `/orcamento/limites?mes=AAAA-MM`); o `builder` da rota empilhada recebe o `GoRouterState`.
@@ -172,8 +172,8 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 ## 9. Banco (drift)
 
 - `schemaVersion` + um passo de migração por versão (`onUpgrade`, "um passo por versão"); nunca editar passo antigo.
-  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 5 (`usuario`, `categoria`,
-  `lancamento`, `limite_orcamento`, `alerta`, `recorrencia`, `ocorrencia_recorrencia`).
+  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 6 (`usuario`, `categoria`,
+  `lancamento`, `limite_orcamento`, `alerta`, `recorrencia`, `ocorrencia_recorrencia`, `meta_financeira`, `aporte_meta`).
 - `beforeOpen`: `PRAGMA foreign_keys = ON`. SQL cru só em `data/local`.
 - `Decimal` como texto pelo `DecimalConverter`; soma em Dart, nunca `SUM()`.
 - Filtro no `where` do DAO, nunca `.where` em memória sobre a tabela inteira.
@@ -228,7 +228,7 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 - Dinheiro: `Decimal`; valor válido maior que zero (RN01), até 2 casas e no máximo 9.999.999.999,99 (RNF09).
 - Datas sem hora: meia-noite local `DateTime(a, m, d)` no service. Competência = dia 1 do mês.
 - Alertas só dentro do app (sem notificação push).
-- Telas fora do fluxo: rota real para `TelaEmBreve(titulo)`. Nada de botão morto.
+- Nada de botão morto: toda rota abre uma tela real. A `TelaEmBreve` saiu quando a última rota ganhou tela (ADR-027).
 - Nada de requisito novo: o que não está em docs/dominio.md nem numa spec não entra.
 - Comentário só o de extrema importância (o porquê que o código não mostra). Sem comentário que repete o código,
   doc comment óbvio, banner, referência a spec ou requisito, emoji, TODO.
@@ -237,7 +237,7 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 
 - Fora das abas: `/entrar`, `/cadastro`.
 - Abas (StatefulShellRoute + NavigationBar), criadas todas na spec 03: Painel `/painel`, Lançamentos
-  `/lancamentos`, Orçamento `/orcamento`, Metas `/metas`, Mais `/mais`. Aba sem spec feita aponta para `TelaEmBreve`.
+  `/lancamentos`, Orçamento `/orcamento`, Metas `/metas`, Mais `/mais`.
 - Empilhadas: `/lancamentos/novo`, `/lancamentos/:id`, `/categorias`, `/categorias/nova`, `/recorrencias`,
   `/recorrencias/nova`, `/recorrencias/pendencias`, `/orcamento/limites`, `/metas/nova`, `/metas/:id`, `/analise`.
 - Mais: Categorias, Recorrências, Pendências, Análise de gastos, Sair.
@@ -373,3 +373,12 @@ Um teste confere que cada regex barra o caso que deve.
   toque; o `Decimal` vira `double` só na View, para desenhar. O valor sempre aparece em texto (legenda, lista) e o
   gráfico fica fora do leitor de tela (`ExcludeSemantics`). Cores da rosca do `colorScheme` e das `CoresDaMarca`,
   num ciclo de 8. O seletor de mês, na 3ª repetição, vira o componente `SeletorDeMes`.
+- ADR-027 (02/12) — Metas (extra x5): `MetaService` (`criar`, `registrarAporte`, `listar`, `detalhe`) com recusa por
+  `FalhaDaMeta`; cada gravação é uma linha só, então sem transação nem `agora` (quem sabe "hoje" é a VM do aporte).
+  Acumulado somado em Dart a partir do `MetaDao.aportes` de cada meta; progresso (`progressoDaMeta`) truncado em 1
+  casa, como o consumo do orçamento, e pode passar de 100% (D10.12); `faltaParaMeta` nunca negativo. O aporte não
+  toca em lançamento (RN09). O formulário reaproveita o `pendenciaDoValor` da nova recorrência. Prazo opcional:
+  o campo mostra "Sem prazo" e, com data, um botão "Sem prazo" que a apaga. O aporte segue o molde das pendências
+  (ADR-025): a folha só devolve a escolha e o comando roda na tela. A barra de progresso, na 3ª repetição, vira o
+  componente `BarraDeProgresso` (Orçamento, Metas, Meta). Sem rota "em breve", a `TelaEmBreve` sai (componente sem
+  uso; substitui a parte de componente do ADR-010).

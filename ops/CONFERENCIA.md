@@ -80,9 +80,16 @@ Ajustes:
 - [ ] Recorrências → Encerrar marca "Encerrada"; tema claro e escuro
 Ajustes:
 
-## x4 — análise de gastos (commit: ver ESTADO)
+## x4 — análise de gastos (commit aedb720)
 - [ ] Painel (demo): rolar até a rosca "Despesas por categoria"; conferir legenda e cores
 - [ ] "Ver análise de gastos": setas e cores da variação, barras receitas x despesas, lista
 - [ ] Seta "Mês anterior" até não ter dados — "Sem base de comparação"
 - [ ] Fonte 1,3× nos rótulos dos meses; tema claro e escuro
+Ajustes:
+
+## x5 — metas (commit: ver ESTADO)
+- [ ] Aba Metas vazia → Nova meta: Salvar vazio, título com mais de 100, com e sem prazo, o X "Sem prazo"
+- [ ] Cartão com %, barra e prazo → tocar → Registrar aporte (valor e data de hoje)
+- [ ] Aportar até passar de 100%: "Meta atingida", barra cheia; voltar e ver a lista atualizada
+- [ ] Orçamento com as barras iguais às de antes; tema claro e escuro
 Ajustes:

@@ -11,6 +11,6 @@ void main() {
   test('abre em memória com as chaves estrangeiras ligadas', () async {
     final linha = await db.customSelect('PRAGMA foreign_keys').getSingle();
     expect(linha.read<int>('foreign_keys'), 1);
-    expect(db.schemaVersion, 5);
+    expect(db.schemaVersion, 6);
   });
 }

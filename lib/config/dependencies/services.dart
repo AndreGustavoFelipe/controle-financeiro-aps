@@ -67,5 +67,8 @@ void _registrarServices() {
         db: getIt<AppDatabase>(),
         sessao: getIt<SessaoService>(),
       ),
+    )
+    ..registerLazySingleton<MetaService>(
+      () => MetaService(dao: getIt<MetaDao>(), sessao: getIt<SessaoService>()),
     );
 }

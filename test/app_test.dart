@@ -2,6 +2,7 @@ import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/config/router.dart';
 import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/services/categoria_service.dart';
+import 'package:controle_financeiro/data/services/meta_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/main.dart';
 import 'package:controle_financeiro/ui/features/analise/analise_view_model.dart';
@@ -13,6 +14,9 @@ import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_mode
 import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view_model.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
+import 'package:controle_financeiro/ui/features/metas/meta_view_model.dart';
+import 'package:controle_financeiro/ui/features/metas/metas_view_model.dart';
+import 'package:controle_financeiro/ui/features/metas/nova_meta_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view_model.dart';
 import 'package:controle_financeiro/ui/features/painel/painel_view_model.dart';
@@ -51,6 +55,7 @@ void main() {
       conta.sessao,
       orcamento: orcamento,
     );
+    final metas = MetaService(dao: db.metaDao, sessao: conta.sessao);
     getIt
       ..registerFactory<CadastroViewModel>(
         () => CadastroViewModel(servico: conta.conta),
@@ -111,6 +116,14 @@ void main() {
       )
       ..registerFactory<PendenciasViewModel>(
         () => PendenciasViewModel(servico: recorrencias),
+      )
+      ..registerFactory<MetasViewModel>(() => MetasViewModel(servico: metas))
+      ..registerFactory<NovaMetaViewModel>(
+        () => NovaMetaViewModel(servico: metas, agora: () => agoraFixo),
+      )
+      ..registerFactoryParam<MetaViewModel, int, void>(
+        (final id, _) =>
+            MetaViewModel(servico: metas, id: id, agora: () => agoraFixo),
       );
   });
   tearDown(() async {
@@ -396,13 +409,55 @@ void main() {
     expect(find.text('Desativada'), findsOneWidget);
   });
 
-  testWidgets('a aba sem tela abre o "em breve"; a análise abre pelo Mais', (
+  testWidgets('cria meta, aporta até passar de 100% e volta à lista', (
     final tester,
   ) async {
     await cadastrarPelaTela(tester);
 
     await abrirAba(tester, 'Metas');
-    expect(find.text('Será implementada em breve.'), findsOneWidget);
+    expect(find.text('Nenhuma meta ainda'), findsOneWidget);
+    await tester.tap(find.text('Nova meta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sem prazo'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Informe o título'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Reformar a cozinha');
+    await tester.enterText(find.byType(TextField).at(1), '100');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Meta criada.'), findsOneWidget);
+    expect(find.text('R\$ 0,00 de R\$ 100,00'), findsOneWidget);
+    expect(find.text('0,0%'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reformar a cozinha'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum aporte ainda'), findsOneWidget);
+    await tester.tap(find.text('Registrar aporte'));
+    await tester.pumpAndSettle();
+    expect(find.text('01/12/2026'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '120');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Registrar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aporte registrado.'), findsOneWidget);
+    expect(find.text('120,0%'), findsOneWidget);
+    expect(find.text('Meta atingida'), findsOneWidget);
+    expect(await db.select(db.lancamentos).get(), isEmpty);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('120,0%'), findsOneWidget);
+    expect(find.text('R\$ 120,00 de R\$ 100,00'), findsOneWidget);
+  });
+
+  testWidgets('a análise abre pelo Mais', (final tester) async {
+    await cadastrarPelaTela(tester);
 
     await tester.tap(find.text('Mais'));
     await tester.pumpAndSettle();

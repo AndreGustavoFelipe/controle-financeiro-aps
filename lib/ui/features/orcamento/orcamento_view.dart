@@ -5,7 +5,6 @@ import 'package:controle_financeiro/domain/model/consumo.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
-import 'package:decimal/decimal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -150,8 +149,7 @@ class _Consumo extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final tema = Theme.of(context);
-    final textos = tema.textTheme;
+    final textos = Theme.of(context).textTheme;
     final cor = _corDa(context, consumo.faixa);
     final percentual = switch (consumo.percentual) {
       final valor? => formatarPercentual(valor),
@@ -177,13 +175,10 @@ class _Consumo extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Espacos.pequeno),
-        LinearProgressIndicator(
-          value: _fracao(consumo.percentual),
-          color: cor,
-          backgroundColor: tema.colorScheme.surfaceContainerHighest,
-          minHeight: Espacos.pequeno,
-          borderRadius: BorderRadius.circular(Espacos.minimo),
-          semanticsLabel: titulo,
+        BarraDeProgresso(
+          percentual: consumo.percentual,
+          cor: cor,
+          rotulo: titulo,
         ),
         const SizedBox(height: Espacos.minimo),
         Row(
@@ -205,9 +200,6 @@ class _Consumo extends StatelessWidget {
       ],
     );
   }
-
-  static double _fracao(final Decimal? percentual) =>
-      percentual == null ? 0 : (percentual.toDouble() / 100).clamp(0.0, 1.0);
 }
 
 Color _corDa(final BuildContext context, final FaixaAlerta? faixa) =>

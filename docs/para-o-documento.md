@@ -3,7 +3,8 @@
 Situação em 02/12/2026. Fluxo principal funcionando: conta → lançamento → histórico → limites com alertas → painel.
 Também funcionam editar, excluir e filtrar lançamentos, criar e desativar categorias e as recorrências (cadastrar,
 encerrar e confirmar ou ignorar as pendências) e a análise de gastos (gráfico do mês por categoria, comparação com o mês
-anterior e evolução de seis meses). O resto abre a tela "Será implementada em breve.".
+anterior e evolução de seis meses) e as metas (criar, registrar aportes e acompanhar o progresso). Todos os RF do
+protótipo funcionam e nenhuma tela ficou "em breve".
 
 ## Rastreabilidade (RF → protótipo)
 
@@ -27,16 +28,16 @@ anterior e evolução de seis meses). O resto abre a tela "Será implementada em
 | RF16 Acompanhar categoria | funcional | Orçamento `/orcamento` | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test, consumo_test |
 | RF17 Acompanhar total | funcional | Orçamento `/orcamento` (Total do mês) | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test |
 | RF18 Alertas 80% e 100% | funcional | Orçamento (Alertas do mês), mensagem ao salvar e ao confirmar ocorrência, Painel | `OrcamentoService.verificarLimites` | orcamento_service_test, consumo_test, lancamento_service_test, lancamento_view_model_test, limites_view_model_test, recorrencia_service_test, app_test |
-| RF19 Cadastrar meta | em breve | `/metas/nova` | — | — |
-| RF20 Aporte em meta | em breve | `/metas/:id` | — | — |
-| RF21 Acompanhar meta | em breve | aba Metas `/metas` | — | — |
+| RF19 Cadastrar meta | funcional | Nova meta `/metas/nova` | `MetaService.criar` | meta_service_test, nova_meta_view_model_test, app_test |
+| RF20 Aporte em meta | funcional | Meta `/metas/:id` → "Registrar aporte" | `MetaService.registrarAporte` | meta_service_test, meta_view_model_test, app_test |
+| RF21 Acompanhar meta | funcional | Metas `/metas` e Meta `/metas/:id` | `MetaService.listar`, `detalhe` | progresso_meta_test, meta_service_test, meta_view_model_test, app_test |
 | RF22 Saldo atual | funcional | Painel `/painel` | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
 | RF23 Totais do mês | funcional | Painel `/painel` | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
 | RF24 Gráfico por categoria | funcional | Painel `/painel` (Despesas por categoria) | `AnaliseService.painel` | analise_service_test, analise_gastos_test, painel_view_model_test, app_test |
 | RF25 Comparação com o mês anterior | funcional | Análise de gastos `/analise` | `AnaliseService.comparacao` | analise_service_test, analise_gastos_test, analise_view_model_test, app_test |
 | RF26 Evolução de seis meses | funcional | Análise de gastos `/analise` | `AnaliseService.evolucao` | analise_service_test, analise_gastos_test, analise_view_model_test, app_test |
 
-Funcionais: 23 de 26 (RF01–RF18, RF22–RF26). As categorias padrão (RN03) são criadas no cadastro; a
+Funcionais: 26 de 26 (RF01–RF26). As categorias padrão (RN03) são criadas no cadastro; a
 categoria não é excluída, só desativada, e continua nos lançamentos já feitos (RN03).
 
 ## 3.3.6 Operacionalidade
@@ -61,11 +62,13 @@ lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer
 | 13 | Pendências | `/recorrencias/pendencias` | RF14 | aba Mais → Pendências (com a contagem ao lado) | (a) as 4 ocorrências do Aluguel; (b) tocar numa: a folha com valor e data, "Confirmar" e "Ignorar"; (c) "Ocorrência confirmada." depois de ajustar o valor |
 | 14 | Análise de gastos | `/analise` | RF25, RF26 | Painel → "Ver análise de gastos" (ou aba Mais → Análise de gastos) | (a) comparação com o mês anterior: categoria, este mês, mês anterior e a variação com a seta; (b) rolando: as barras de receitas x despesas dos 6 meses e a lista em texto; (c) "Mês anterior" no seletor: "Sem base de comparação" (o demo não tem gastos dois meses atrás) |
 | 15 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
-| 16 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
+| 16 | Metas | `/metas` | RF21 | aba Metas | cartões com título, "R$ ... de R$ ...", percentual, barra e prazo (o demo não cria metas: antes, crie duas pela tela 17) |
+| 17 | Nova meta | `/metas/nova` | RF19 | Metas → "Nova meta" | (a) "Reformar a cozinha", R$ 5.000,00, prazo escolhido no calendário; (b) "Salvar" vazio com as marcas |
+| 18 | Meta | `/metas/:id` | RF20, RF21 | Metas → tocar numa meta | (a) percentual, barra, "Faltam R$ ..." e a lista de aportes (data, valor); (b) "Registrar aporte": a folha com valor e data; (c) aporte que passa do valor-alvo: mais de 100% e "Meta atingida" |
 
 ## 3.4.1 Testes aplicados
 
-`flutter test`: 233 testes em 35 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
+`flutter test`: 254 testes em 39 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
 Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.memory()`) e relógio fixo.
 
 | Arquivo | Testes | O que verifica |
@@ -95,7 +98,11 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/ui/features/recorrencias/nova_recorrencia_view_model_test.dart | 3 | formulário da recorrência (RF12): valores iniciais, marcas dos vazios só após a tentativa, descrição longa, salvar grava |
 | test/ui/features/recorrencias/recorrencias_view_model_test.dart | 2 | encerrar e reler a lista (RF13), recorrência inexistente vira erro |
 | test/ui/features/recorrencias/pendencias_view_model_test.dart | 5 | lista vazia (UC08 A2), valor e data previstos, confirmar com valor ajustado (RF14), valor apagado bloqueia, ignorar (UC08 A1) |
-| test/app_test.dart | 10 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico, no painel com o gráfico e na análise de gastos, limites e alerta de 80%, filtrar, editar e excluir lançamento, criar e desativar categoria, cadastrar recorrência, confirmar a pendência ajustando o valor e encerrar, tela "em breve" e análise vazia |
+| test/app_test.dart | 11 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico, no painel com o gráfico e na análise de gastos, limites e alerta de 80%, filtrar, editar e excluir lançamento, criar e desativar categoria, cadastrar recorrência, confirmar a pendência ajustando o valor e encerrar, criar meta e aportar até passar de 100% sem criar lançamento, análise vazia |
+| test/domain/progresso_meta_test.dart | 3 | progresso 0%, 50%, 100% e 120% com 1 casa (RN09, D10.12) e o que falta nunca negativo (RF21) |
+| test/data/services/meta_service_test.dart | 7 | criar com e sem prazo (RF19), valor-alvo e aporte maiores que zero (RN01), título vazio e longo, progresso de 0 a 120% (RF21, RN09), aportes do mais recente ao mais antigo (RF20), meta de outro usuário recusa aporte, aporte não cria lançamento nem muda o saldo (RN09) |
+| test/ui/features/metas/nova_meta_view_model_test.dart | 4 | formulário da meta (RF19): criar com prazo, voltar a "Sem prazo", marcas dos vazios só após a tentativa, título longo e valor inválido bloqueiam na hora |
+| test/ui/features/metas/meta_view_model_test.dart | 6 | lista com acumulado e percentual (RF21), detalhe sem aportes, aporte com a data de hoje relê o progresso até 120% (RF20, RN09), marcas do valor, meta inexistente |
 | test/ui/core/componentes_test.dart | 5 | componentes de tela: botão bloqueado, explicação da pendência, erro com "Tentar de novo", confirmação |
 | test/ui/helper/tema_test.dart | 4 | contraste mínimo de 4,5:1 das cores da marca nos temas claro e escuro (RNF10) e a tipografia da marca |
 | test/arquitetura_test.dart | 11 | travas de arquitetura: camadas, SQL só no banco, nenhum print, cores só do tema, nenhum código morto |

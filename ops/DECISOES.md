@@ -159,3 +159,7 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 02/12 — arredondamento da variação e do %. Opções: truncar ou arredondar. Seguida: 1 casa, metade para longe do zero (-12,25% → -12,3%).
 - 02/12 — ordem das listas e lugar da rosca. Seguida: categorias do maior para o menor valor; rosca abaixo do link de alertas (o link continua visível sem rolar).
 - 02/12 — gráfico precisa de double. Seguida: Decimal vira double só na View para desenhar; o gráfico fica fora do leitor de tela (legenda e lista dizem o mesmo em texto).
+- 02/12 — `agora` no MetaService. A spec pede, mas o service não usa "hoje". Seguida: sem `agora` no service; o relógio fica na VM do aporte (§11 da arquitetura).
+- 02/12 — progresso da meta com 1 casa. Opções: truncar ou arredondar. Impacto: 99,96% aparece 99,9%, nunca 100% antes da hora. Seguida: truncar, como no orçamento.
+- 02/12 — "Sem prazo" na meta. Opções: Cancelar do calendário apaga ou botão próprio. Impacto: fechar o calendário sem querer não apaga o prazo. Seguida: X "Sem prazo" no campo.
+- 02/12 — barra de progresso repetida 3 vezes e TelaEmBreve sem uso. Seguida: componente `BarraDeProgresso` (Orçamento usa, visual igual); TelaEmBreve removida porque nenhuma rota usa mais (fica no histórico do git).

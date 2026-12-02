@@ -2,13 +2,16 @@ import 'package:controle_financeiro/data/local/dao/alerta_dao.dart';
 import 'package:controle_financeiro/data/local/dao/categoria_dao.dart';
 import 'package:controle_financeiro/data/local/dao/lancamento_dao.dart';
 import 'package:controle_financeiro/data/local/dao/limite_dao.dart';
+import 'package:controle_financeiro/data/local/dao/meta_dao.dart';
 import 'package:controle_financeiro/data/local/dao/ocorrencia_dao.dart';
 import 'package:controle_financeiro/data/local/dao/recorrencia_dao.dart';
 import 'package:controle_financeiro/data/local/dao/usuario_dao.dart';
 import 'package:controle_financeiro/data/local/tables/alertas.dart';
+import 'package:controle_financeiro/data/local/tables/aportes_meta.dart';
 import 'package:controle_financeiro/data/local/tables/categorias.dart';
 import 'package:controle_financeiro/data/local/tables/lancamentos.dart';
 import 'package:controle_financeiro/data/local/tables/limites_orcamento.dart';
+import 'package:controle_financeiro/data/local/tables/metas_financeiras.dart';
 import 'package:controle_financeiro/data/local/tables/ocorrencias_recorrencia.dart';
 import 'package:controle_financeiro/data/local/tables/recorrencias.dart';
 import 'package:controle_financeiro/data/local/tables/usuarios.dart';
@@ -31,6 +34,8 @@ part 'app_database.g.dart';
     Alertas,
     Recorrencias,
     OcorrenciasRecorrencia,
+    MetasFinanceiras,
+    AportesMeta,
   ],
   daos: [
     UsuarioDao,
@@ -40,13 +45,14 @@ part 'app_database.g.dart';
     AlertaDao,
     RecorrenciaDao,
     OcorrenciaDao,
+    MetaDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +71,10 @@ class AppDatabase extends _$AppDatabase {
       if (de < 5) {
         await m.createTable(recorrencias);
         await m.createTable(ocorrenciasRecorrencia);
+      }
+      if (de < 6) {
+        await m.createTable(metasFinanceiras);
+        await m.createTable(aportesMeta);
       }
     },
     beforeOpen: (final detalhes) => customStatement('PRAGMA foreign_keys = ON'),

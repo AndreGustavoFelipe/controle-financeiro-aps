@@ -20,5 +20,6 @@ void _registrarLocal() {
     )
     ..registerLazySingleton<OcorrenciaDao>(
       () => getIt<AppDatabase>().ocorrenciaDao,
-    );
+    )
+    ..registerLazySingleton<MetaDao>(() => getIt<AppDatabase>().metaDao);
 }

@@ -1,6 +1,5 @@
 import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
-import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/abas/abas_view.dart';
 import 'package:controle_financeiro/ui/features/analise/analise_view.dart';
 import 'package:controle_financeiro/ui/features/categorias/categorias_view.dart';
@@ -10,6 +9,9 @@ import 'package:controle_financeiro/ui/features/conta/entrar_view.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamentos_view.dart';
 import 'package:controle_financeiro/ui/features/mais/mais_view.dart';
+import 'package:controle_financeiro/ui/features/metas/meta_view.dart';
+import 'package:controle_financeiro/ui/features/metas/metas_view.dart';
+import 'package:controle_financeiro/ui/features/metas/nova_meta_view.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view.dart';
 import 'package:controle_financeiro/ui/features/painel/painel_view.dart';
@@ -31,6 +33,8 @@ abstract final class Rotas {
       '$orcamento/limites?mes=${competencia.year.toString().padLeft(4, '0')}-'
       '${competencia.month.toString().padLeft(2, '0')}';
   static const metas = '/metas';
+  static const novaMeta = '/metas/nova';
+  static String meta(final int id) => '$metas/$id';
   static const mais = '/mais';
   static const categorias = '/categorias';
   static String novaCategoria(final TipoLancamento tipo) =>
@@ -113,10 +117,15 @@ GoRouter criarRouter({required final SessaoService sessao}) {
           ),
           aba(
             Rotas.metas,
-            () => const TelaEmBreve('Metas'),
+            () => const MetasView(),
             rotas: [
-              empilhada('nova', (_) => const TelaEmBreve('Nova meta')),
-              empilhada(':id', (_) => const TelaEmBreve('Meta')),
+              empilhada('nova', (_) => const NovaMetaView()),
+              empilhada(
+                ':id',
+                (final estado) => MetaView(
+                  id: int.tryParse(estado.pathParameters['id'] ?? '') ?? 0,
+                ),
+              ),
             ],
           ),
           aba(Rotas.mais, () => const MaisView()),

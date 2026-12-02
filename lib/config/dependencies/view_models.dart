@@ -53,5 +53,14 @@ void _registrarViewModels() {
     )
     ..registerFactory<PendenciasViewModel>(
       () => PendenciasViewModel(servico: getIt<RecorrenciaService>()),
+    )
+    ..registerFactory<MetasViewModel>(
+      () => MetasViewModel(servico: getIt<MetaService>()),
+    )
+    ..registerFactory<NovaMetaViewModel>(
+      () => NovaMetaViewModel(servico: getIt<MetaService>()),
+    )
+    ..registerFactoryParam<MetaViewModel, int, void>(
+      (final id, _) => MetaViewModel(servico: getIt<MetaService>(), id: id),
     );
 }
