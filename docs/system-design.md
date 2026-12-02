@@ -107,7 +107,7 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 | Componente | Contrato |
 |---|---|
 | `TelaBase(titulo:, child:, rodape:, acoes:)` | Scaffold com AppBar (`acoes` = ações da AppBar, como o excluir); o rodapé (ação principal) fica fixo embaixo, acima do teclado |
-| `BotaoAcao(rotulo:, onPressed:, ocupado:, bloqueio:, aoBloqueado:)` | ocupado: progresso no botão e sem toque; com `bloqueio`: aparece apagado mas tocável; o toque chama `aoBloqueado` e rola até o `CampoRotulado` cuja pendência é a do bloqueio (ADR-011) |
+| `BotaoAcao(rotulo:, onPressed:, ocupado:, bloqueio:, aoBloqueado:)` | ocupado: progresso no botão e sem toque; com `bloqueio`: aparece apagado (`surfaceContainerHighest` com texto `onSurfaceVariant`, contraste de 4,5:1) mas tocável; o toque chama `aoBloqueado` e rola até o `CampoRotulado` cuja pendência é a do bloqueio (ADR-011) |
 | `ConteudoOuErro(pronto:, erro:, aoTentarDeNovo:, child:)` | erro com "Tentar de novo", senão o indicador de espera, senão o conteúdo |
 | `CampoRotulado(rotulo:, pendencia:, child:)` | rótulo fora do campo, fundido ao campo para o leitor de tela; borda e frase em `bloqueio` (vermelho) ou `aviso` (âmbar); (?) "Entenda" abre a explicação e as "Possíveis soluções" |
 | `CampoDecimal(controller:, aoMudar:)` | teclado numérico, só dígitos, ponto e vírgula; devolve `lerDecimal(texto)` |
@@ -269,6 +269,10 @@ Um teste confere que cada regex barra o caso que deve.
 ## 14. Testes e entrega
 
 - `flutter analyze` sem nenhum issue e `flutter test` verde (`--reporter failures-only`).
+- Acessibilidade: test/acessibilidade_test.dart abre cada tela no ambiente demo, em claro e escuro, e confere
+  `textContrastGuideline`, `labeledTapTargetGuideline` e `androidTapTargetGuideline` (RNF10, RNF11). Tela nova entra
+  na lista; o que falhar se corrige no tema ou no componente canônico. A montagem da DI dos testes de tela fica em
+  `test/apoio/telas.dart`.
 - O SQLite nativo funciona no `flutter test` do Windows (sqlite3 com build hooks), sem pacote extra.
 - Nada de `flutter build`/`flutter run` sem motivo (D16); o visual quem confere é o André, no emulador.
 
@@ -382,3 +386,7 @@ Um teste confere que cada regex barra o caso que deve.
   (ADR-025): a folha só devolve a escolha e o comando roda na tela. A barra de progresso, na 3ª repetição, vira o
   componente `BarraDeProgresso` (Orçamento, Metas, Meta). Sem rota "em breve", a `TelaEmBreve` sai (componente sem
   uso; substitui a parte de componente do ADR-010).
+- ADR-028 (02/12) — Acessibilidade (extra x6): teste de diretrizes em todas as telas, claro e escuro, com o banco em
+  memória, sessão e `agora` fixos e os dados de exemplo. O único que falhava era o `BotaoAcao` bloqueado: usava a
+  transparência do botão desabilitado (contraste 2,3:1), mas continua ativo. Passa a `surfaceContainerHighest` com
+  texto `onSurfaceVariant`, ainda cinza e distinto do botão livre.

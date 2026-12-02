@@ -68,7 +68,7 @@ lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer
 
 ## 3.4.1 Testes aplicados
 
-`flutter test`: 254 testes em 39 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
+`flutter test`: 292 testes em 40 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
 Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.memory()`) e relógio fixo.
 
 | Arquivo | Testes | O que verifica |
@@ -105,6 +105,7 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/ui/features/metas/meta_view_model_test.dart | 6 | lista com acumulado e percentual (RF21), detalhe sem aportes, aporte com a data de hoje relê o progresso até 120% (RF20, RN09), marcas do valor, meta inexistente |
 | test/ui/core/componentes_test.dart | 5 | componentes de tela: botão bloqueado, explicação da pendência, erro com "Tentar de novo", confirmação |
 | test/ui/helper/tema_test.dart | 4 | contraste mínimo de 4,5:1 das cores da marca nos temas claro e escuro (RNF10) e a tipografia da marca |
+| test/acessibilidade_test.dart | 38 | as 18 telas (Entrar, Criar conta e as 16 com sessão, no ambiente demo com meta, aporte e recorrência) e o formulário de lançamento com as marcas de validação, nos temas claro e escuro: contraste de 4,5:1 do texto (`textContrastGuideline`, RNF10), rótulo em todo elemento tocável (`labeledTapTargetGuideline`, RNF11) e área de toque de 48x48 (`androidTapTargetGuideline`) |
 | test/arquitetura_test.dart | 11 | travas de arquitetura: camadas, SQL só no banco, nenhum print, cores só do tema, nenhum código morto |
 | test/utils/*.dart (5 arquivos) | 26 | formato de moeda, data e mês, leitura de valor, Command, Result, descarte seguro, pendências |
 | test/data/local/app_database_test.dart | 1 | banco abre com as chaves estrangeiras ligadas |

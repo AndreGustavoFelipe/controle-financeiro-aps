@@ -32,11 +32,13 @@ class BotaoAcao extends StatelessWidget {
           ? () => _tocarApagado(context, bloqueio)
           : onPressed,
       // Apagado mas tocável: o toque mostra o que falta em vez de não fazer nada.
+      // Sem a transparência do desabilitado: o botão continua ativo e o texto
+      // precisa do contraste de 4,5:1.
       style: bloqueio == null
           ? null
           : FilledButton.styleFrom(
-              backgroundColor: esquema.onSurface.withValues(alpha: 0.12),
-              foregroundColor: esquema.onSurface.withValues(alpha: 0.38),
+              backgroundColor: esquema.surfaceContainerHighest,
+              foregroundColor: esquema.onSurfaceVariant,
             ),
       child: ocupado
           ? Row(

@@ -87,9 +87,13 @@ Ajustes:
 - [ ] Fonte 1,3× nos rótulos dos meses; tema claro e escuro
 Ajustes:
 
-## x5 — metas (commit: ver ESTADO)
+## x5 — metas (commit 50d06e5)
 - [ ] Aba Metas vazia → Nova meta: Salvar vazio, título com mais de 100, com e sem prazo, o X "Sem prazo"
 - [ ] Cartão com %, barra e prazo → tocar → Registrar aporte (valor e data de hoje)
 - [ ] Aportar até passar de 100%: "Meta atingida", barra cheia; voltar e ver a lista atualizada
 - [ ] Orçamento com as barras iguais às de antes; tema claro e escuro
+Ajustes:
+
+## x6 — acessibilidade (commit: ver ESTADO)
+- [ ] Formulário vazio (Entrar, Novo lançamento ou Nova meta) no claro e no escuro: botão bloqueado agora cinza sólido; dá para distinguir do liberado?
 Ajustes:
