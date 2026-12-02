@@ -94,6 +94,6 @@ Ajustes:
 - [ ] Orçamento com as barras iguais às de antes; tema claro e escuro
 Ajustes:
 
-## x6 — acessibilidade (commit: ver ESTADO)
+## x6 — acessibilidade (commit f7c9554)
 - [ ] Formulário vazio (Entrar, Novo lançamento ou Nova meta) no claro e no escuro: botão bloqueado agora cinza sólido; dá para distinguir do liberado?
 Ajustes:

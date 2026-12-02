@@ -20,7 +20,7 @@ Remoto git: origin = github.com/AndreGustavoFelipe/controle-financeiro-aps (repo
 | x3 recorrências | PRONTA | 29% | 63d299d | 214/214 | 3 decisões sozinhas |
 | x4 análise | PRONTA | 31% | aedb720 | 233/233 | fl_chart (D2a); 4 decisões sozinhas |
 | x5 metas | PRONTA | 32% | 50d06e5 | 254/254 | 26 de 26 RF; 4 decisões sozinhas |
-| x6 acessibilidade | EM ANDAMENTO | 34% | | | |
+| x6 acessibilidade | PRONTA | 34% | f7c9554 | 292/292 | contraste do botão bloqueado corrigido |
 
 Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em breve), PRONTA, EXTRA.
 
@@ -43,3 +43,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 02/12 x3 PRONTA (63d299d): analyze 0, testes 214/214. x4 iniciada (5 h 25%, semanal 31%).
 - 02/12 x4 PRONTA (aedb720): analyze 0, testes 233/233. x5 iniciada (5 h 37%, semanal 32%).
 - 02/12 x5 PRONTA (50d06e5): analyze 0, testes 254/254, 26 de 26 RF. x6 iniciada (5 h 49%, semanal 34%).
+- 02/12 x6 PRONTA (f7c9554): analyze 0, testes 292/292. Todos os extras prontos (5 h 53%, semanal 35%). Próximo: build Android de verificação e revisão final.
