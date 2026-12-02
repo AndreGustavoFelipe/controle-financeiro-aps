@@ -26,45 +26,143 @@ class _Corpo extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final vm = context.watch<LancamentosViewModel>();
+    final textos = Theme.of(context).textTheme;
     return TelaBase(
       titulo: 'Lançamentos',
       rodape: BotaoAcao(
         rotulo: 'Novo lançamento',
-        onPressed: () => _novo(context, vm),
+        onPressed: () => _abrir(context, vm, Rotas.novoLancamento),
       ),
       child: ConteudoOuErro(
         pronto: vm.pronto,
         erro: vm.erroLeitura,
         aoTentarDeNovo: vm.ler,
-        child: vm.itens.isEmpty
-            ? Center(
-                child: Text(
-                  'Nenhum lançamento',
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              )
-            : ListView.separated(
-                itemCount: vm.itens.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (_, final i) => _Item(vm.itens[i]),
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _Filtros(),
+            Expanded(
+              child: vm.itens.isEmpty
+                  ? Center(
+                      child: Text(
+                        vm.filtrando
+                            ? 'Nenhum lançamento neste filtro'
+                            : 'Nenhum lançamento',
+                        style: textos.bodyLarge,
+                      ),
+                    )
+                  : ListView.separated(
+                      itemCount: vm.itens.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (_, final i) => _Item(
+                        vm.itens[i],
+                        aoTocar: () => _abrir(
+                          context,
+                          vm,
+                          Rotas.lancamento(vm.itens[i].lancamento.id),
+                        ),
+                      ),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Future<void> _novo(
+  Future<void> _abrir(
     final BuildContext context,
     final LancamentosViewModel vm,
+    final String rota,
   ) async {
-    await context.push<void>(Rotas.novoLancamento);
+    await context.push<void>(rota);
     await vm.ler();
   }
 }
 
+class _Filtros extends StatelessWidget {
+  const _Filtros();
+
+  @override
+  Widget build(final BuildContext context) {
+    final vm = context.watch<LancamentosViewModel>();
+    final (de, ate) = (vm.de, vm.ate);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Espacos.medio,
+        Espacos.medio,
+        Espacos.medio,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CampoRotulado(
+            rotulo: 'Período',
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: de == null || ate == null
+                  ? ActionChip(
+                      avatar: const Icon(Icons.date_range),
+                      label: const Text('Todo o período'),
+                      onPressed: () => _escolherPeriodo(context, vm),
+                    )
+                  : InputChip(
+                      avatar: const Icon(Icons.date_range),
+                      label: Text('${formatarData(de)} a ${formatarData(ate)}'),
+                      onPressed: () => _escolherPeriodo(context, vm),
+                      onDeleted: vm.limparPeriodo,
+                      deleteButtonTooltipMessage: 'Limpar período',
+                    ),
+            ),
+          ),
+          CampoRotulado(
+            rotulo: 'Categoria',
+            child: DropdownButtonFormField<int?>(
+              initialValue: vm.categoriaId,
+              isExpanded: true,
+              items: [
+                const DropdownMenuItem(child: Text('Todas as categorias')),
+                for (final categoria in vm.categorias)
+                  DropdownMenuItem(
+                    value: categoria.id,
+                    child: Text(
+                      categoria.ativa
+                          ? categoria.nome
+                          : '${categoria.nome} (desativada)',
+                    ),
+                  ),
+              ],
+              onChanged: vm.alterarCategoria,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _escolherPeriodo(
+    final BuildContext context,
+    final LancamentosViewModel vm,
+  ) async {
+    final (de, ate) = (vm.de, vm.ate);
+    final escolhido = await showDateRangePicker(
+      context: context,
+      initialDateRange: de == null || ate == null
+          ? null
+          : DateTimeRange(start: de, end: ate),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (escolhido != null) vm.alterarPeriodo(escolhido.start, escolhido.end);
+  }
+}
+
 class _Item extends StatelessWidget {
-  const _Item(this.item);
+  const _Item(this.item, {required this.aoTocar});
 
   final LancamentoComCategoria item;
+  final VoidCallback aoTocar;
 
   @override
   Widget build(final BuildContext context) {
@@ -86,7 +184,7 @@ class _Item extends StatelessWidget {
           color: receita ? context.cores.receita : context.cores.despesa,
         ),
       ),
-      onTap: () => context.push<void>(Rotas.lancamento(lancamento.id)),
+      onTap: aoTocar,
     );
   }
 }

@@ -21,20 +21,27 @@ class LancamentoViewModel extends ChangeNotifier
     with DescarteSeguro, LeituraComErro, ComPendencias {
   LancamentoViewModel({
     required final LancamentoService servico,
+    final int? id,
     final DateTime Function()? agora,
-  }) : _servico = servico {
+  }) : _servico = servico,
+       _id = id {
     final hoje = (agora ?? DateTime.now)();
     _data = DateTime(hoje.year, hoje.month, hoje.day);
     salvar = ligar(Command0<bool>(_salvar));
+    excluir = ligar(Command0<void>(_excluir));
   }
 
   static const tamanhoMaximoDaDescricao =
       LancamentoService.tamanhoMaximoDaDescricao;
 
   final LancamentoService _servico;
+  final int? _id;
+
+  bool get editando => _id != null;
 
   /// Devolve se gravou: com bloqueio, Ok(false) e a marca acende.
   late final Command0<bool> salvar;
+  late final Command0<void> excluir;
 
   Map<TipoLancamento, List<Categoria>> _categorias = const {};
   bool _pronto = false;
@@ -43,12 +50,14 @@ class LancamentoViewModel extends ChangeNotifier
   TipoLancamento _tipo = TipoLancamento.despesa;
   TipoLancamento get tipo => _tipo;
   Decimal? _valor;
+  Decimal? get valor => _valor;
   bool _valorVazio = true;
   late DateTime _data;
   DateTime get data => _data;
   int? _categoriaId;
   int? get categoriaId => _categoriaId;
   String _descricao = '';
+  String get descricao => _descricao;
 
   String _mensagemDeSucesso = '';
   String get mensagemDeSucesso => _mensagemDeSucesso;
@@ -87,7 +96,24 @@ class LancamentoViewModel extends ChangeNotifier
 
   Future<void> ler() => rodarLeitura(() async {
     final categorias = await _servico.categoriasAtivas();
+    final id = _id;
+    final atual = id == null ? null : await _servico.lancamento(id);
     if (descartado) return;
+    if (atual != null) {
+      final (:lancamento, :categoria) = atual;
+      _tipo = categoria.tipo;
+      _valor = lancamento.valor;
+      _valorVazio = false;
+      _data = lancamento.dataLancamento;
+      _categoriaId = categoria.id;
+      _descricao = lancamento.descricao ?? '';
+      final doTipo = categorias[categoria.tipo] ?? const [];
+      // A categoria desativada depois do registro continua escolhível aqui.
+      if (doTipo.every((final c) => c.id != categoria.id)) {
+        categorias[categoria.tipo] = [...doTipo, categoria]
+          ..sort((final a, final b) => a.nome.compareTo(b.nome));
+      }
+    }
     _categorias = categorias;
     _pronto = true;
     notifyListeners();
@@ -164,20 +190,47 @@ class LancamentoViewModel extends ChangeNotifier
   Future<Result<bool>> _salvar() async {
     if (tentar(AcaoLancamento.salvar) != null) return const Result.ok(false);
     try {
-      final registrado = await _servico.registrar(
-        tipo: _tipo,
-        categoriaId: _categoriaId!,
-        valor: _valor!,
-        data: _data,
-        descricao: _descricao,
-      );
-      _mensagemDeSucesso = mensagemComAlertas(
-        'Lançamento registrado.',
-        registrado.alertas,
-      );
+      final id = _id;
+      if (id == null) {
+        final registrado = await _servico.registrar(
+          tipo: _tipo,
+          categoriaId: _categoriaId!,
+          valor: _valor!,
+          data: _data,
+          descricao: _descricao,
+        );
+        _mensagemDeSucesso = mensagemComAlertas(
+          'Lançamento registrado.',
+          registrado.alertas,
+        );
+      } else {
+        final alertas = await _servico.editar(
+          id,
+          tipo: _tipo,
+          categoriaId: _categoriaId!,
+          valor: _valor!,
+          data: _data,
+          descricao: _descricao,
+        );
+        _mensagemDeSucesso = mensagemComAlertas(
+          'Lançamento atualizado.',
+          alertas,
+        );
+      }
     } on Exception catch (e) {
       return Result.error(e);
     }
     return const Result.ok(true);
+  }
+
+  Future<Result<void>> _excluir() async {
+    final id = _id;
+    if (id == null) return const Result.ok(null);
+    try {
+      await _servico.excluir(id);
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+    return const Result.ok(null);
   }
 }

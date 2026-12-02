@@ -78,7 +78,13 @@ GoRouter criarRouter({required final SessaoService sessao}) {
             () => const LancamentosView(),
             rotas: [
               empilhada('novo', (_) => const LancamentoView()),
-              empilhada(':id', (_) => const TelaEmBreve('Lançamento')),
+              // O id que não é número não existe: a tela mostra "não encontrado".
+              empilhada(
+                ':id',
+                (final estado) => LancamentoView(
+                  id: int.tryParse(estado.pathParameters['id'] ?? '') ?? 0,
+                ),
+              ),
             ],
           ),
           aba(

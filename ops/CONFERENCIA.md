@@ -58,3 +58,11 @@ Ajustes:
 - [ ] Painel: saldo, totais e "5 alertas neste mês"
 - [ ] Lançamentos: 21 itens; Orçamento: 3 barras e os alertas; Limites preenchidos
 Ajustes:
+
+## x1 — lançamentos completo (commit: ver ESTADO)
+- [ ] Lançamentos: chip "Período" (escolher intervalo, limpar no x) e chip de categoria (inclui desativada)
+- [ ] Filtro sem resultado — "Nenhum lançamento neste filtro"
+- [ ] Tocar num item abre "Editar lançamento" preenchido; Salvar — "Lançamento atualizado."
+- [ ] Lixeira — "Excluir este lançamento?" — "Lançamento excluído."
+- [ ] Editar despesa de outro mês e conferir os alertas no Orçamento
+Ajustes:

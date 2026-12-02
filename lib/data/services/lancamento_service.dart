@@ -45,8 +45,23 @@ class LancamentoService {
     };
   }
 
-  Future<List<LancamentoComCategoria>> historico() =>
-      _lancamentos.listar(_sessao.usuarioId);
+  /// Inclusive as desativadas, para filtrar o histórico antigo.
+  Future<List<Categoria>> todasAsCategorias() =>
+      _categorias.listar(_sessao.usuarioId);
+
+  Future<List<LancamentoComCategoria>> historico({
+    final DateTime? de,
+    final DateTime? ate,
+    final int? categoriaId,
+  }) => _lancamentos.listar(
+    _sessao.usuarioId,
+    de: de,
+    ate: ate,
+    categoriaId: categoriaId,
+  );
+
+  Future<LancamentoComCategoria> lancamento(final int id) =>
+      _existente(id, _sessao.usuarioId);
 
   Future<LancamentoRegistrado> registrar({
     required final TipoLancamento tipo,
@@ -55,33 +70,10 @@ class LancamentoService {
     required final DateTime data,
     final String? descricao,
   }) async {
-    switch (problemaDoValor(valor)) {
-      case ProblemaDoValor.naoPositivo:
-        throw const FalhaDoLancamento('Informe um valor maior que zero');
-      case ProblemaDoValor.casasDemais:
-        throw const FalhaDoLancamento('Use no máximo 2 casas decimais');
-      case ProblemaDoValor.acimaDoMaximo:
-        throw const FalhaDoLancamento('Valor acima do máximo permitido');
-      case null:
-    }
-    final texto = descricao?.trim() ?? '';
-    if (texto.length > tamanhoMaximoDaDescricao) {
-      throw const FalhaDoLancamento('Descrição longa demais');
-    }
+    final texto = _validar(valor, descricao);
     final usuarioId = _sessao.usuarioId;
     return _db.transaction(() async {
-      final categoria = await _categorias.porId(categoriaId, usuarioId);
-      if (categoria == null) {
-        throw const FalhaDoLancamento('Categoria não encontrada');
-      }
-      if (!categoria.ativa) {
-        throw const FalhaDoLancamento('Esta categoria está desativada');
-      }
-      if (categoria.tipo != tipo) {
-        throw FalhaDoLancamento(
-          'Escolha uma categoria de ${tipo.rotulo.toLowerCase()}',
-        );
-      }
+      await _conferirCategoria(categoriaId, usuarioId, tipo);
       final id = await _lancamentos.inserir(
         LancamentosCompanion.insert(
           usuarioId: usuarioId,
@@ -97,4 +89,104 @@ class LancamentoService {
       return (id: id, alertas: alertas);
     });
   }
+
+  /// Devolve os alertas novos dos meses afetados (o de antes e o de agora).
+  Future<List<AlertaDoMes>> editar(
+    final int id, {
+    required final TipoLancamento tipo,
+    required final int categoriaId,
+    required final Decimal valor,
+    required final DateTime data,
+    final String? descricao,
+  }) async {
+    final texto = _validar(valor, descricao);
+    final usuarioId = _sessao.usuarioId;
+    return _db.transaction(() async {
+      final (:lancamento, categoria: anterior) = await _existente(
+        id,
+        usuarioId,
+      );
+      await _conferirCategoria(
+        categoriaId,
+        usuarioId,
+        tipo,
+        aceitaDesativada: categoriaId == lancamento.categoriaId,
+      );
+      await _lancamentos.atualizar(
+        id,
+        usuarioId,
+        LancamentosCompanion(
+          categoriaId: Value(categoriaId),
+          valor: Value(valor),
+          dataLancamento: Value(DateTime(data.year, data.month, data.day)),
+          descricao: Value(texto.isEmpty ? null : texto),
+        ),
+      );
+      final meses = <DateTime>{
+        if (anterior.tipo == TipoLancamento.despesa)
+          _mes(lancamento.dataLancamento),
+        if (tipo == TipoLancamento.despesa) _mes(data),
+      };
+      return [
+        for (final mes in meses) ...await _orcamento.verificarLimites(mes),
+      ];
+    });
+  }
+
+  Future<void> excluir(final int id) async {
+    final usuarioId = _sessao.usuarioId;
+    await _db.transaction(() async {
+      final (:lancamento, :categoria) = await _existente(id, usuarioId);
+      await _lancamentos.excluir(id, usuarioId);
+      if (categoria.tipo == TipoLancamento.despesa) {
+        await _orcamento.verificarLimites(lancamento.dataLancamento);
+      }
+    });
+  }
+
+  String _validar(final Decimal valor, final String? descricao) {
+    switch (problemaDoValor(valor)) {
+      case ProblemaDoValor.naoPositivo:
+        throw const FalhaDoLancamento('Informe um valor maior que zero');
+      case ProblemaDoValor.casasDemais:
+        throw const FalhaDoLancamento('Use no máximo 2 casas decimais');
+      case ProblemaDoValor.acimaDoMaximo:
+        throw const FalhaDoLancamento('Valor acima do máximo permitido');
+      case null:
+    }
+    final texto = descricao?.trim() ?? '';
+    if (texto.length > tamanhoMaximoDaDescricao) {
+      throw const FalhaDoLancamento('Descrição longa demais');
+    }
+    return texto;
+  }
+
+  Future<LancamentoComCategoria> _existente(
+    final int id,
+    final int usuarioId,
+  ) async =>
+      await _lancamentos.porId(id, usuarioId) ??
+      (throw const FalhaDoLancamento('Lançamento não encontrado'));
+
+  Future<void> _conferirCategoria(
+    final int categoriaId,
+    final int usuarioId,
+    final TipoLancamento tipo, {
+    final bool aceitaDesativada = false,
+  }) async {
+    final categoria = await _categorias.porId(categoriaId, usuarioId);
+    if (categoria == null) {
+      throw const FalhaDoLancamento('Categoria não encontrada');
+    }
+    if (!categoria.ativa && !aceitaDesativada) {
+      throw const FalhaDoLancamento('Esta categoria está desativada');
+    }
+    if (categoria.tipo != tipo) {
+      throw FalhaDoLancamento(
+        'Escolha uma categoria de ${tipo.rotulo.toLowerCase()}',
+      );
+    }
+  }
+
+  static DateTime _mes(final DateTime data) => DateTime(data.year, data.month);
 }

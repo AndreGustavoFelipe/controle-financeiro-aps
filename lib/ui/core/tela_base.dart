@@ -6,16 +6,18 @@ class TelaBase extends StatelessWidget {
     required this.titulo,
     required this.child,
     this.rodape,
+    this.acoes = const [],
     super.key,
   });
 
   final String titulo;
   final Widget child;
   final Widget? rodape;
+  final List<Widget> acoes;
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(titulo)),
+    appBar: AppBar(title: Text(titulo), actions: acoes),
     body: SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

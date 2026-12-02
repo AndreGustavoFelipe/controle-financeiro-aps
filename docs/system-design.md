@@ -106,7 +106,7 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 
 | Componente | Contrato |
 |---|---|
-| `TelaBase(titulo:, child:, rodape:)` | Scaffold com AppBar; o rodapé (ação principal) fica fixo embaixo, acima do teclado |
+| `TelaBase(titulo:, child:, rodape:, acoes:)` | Scaffold com AppBar (`acoes` = ações da AppBar, como o excluir); o rodapé (ação principal) fica fixo embaixo, acima do teclado |
 | `BotaoAcao(rotulo:, onPressed:, ocupado:, bloqueio:, aoBloqueado:)` | ocupado: progresso no botão e sem toque; com `bloqueio`: aparece apagado mas tocável; o toque chama `aoBloqueado` e rola até o `CampoRotulado` cuja pendência é a do bloqueio (ADR-011) |
 | `ConteudoOuErro(pronto:, erro:, aoTentarDeNovo:, child:)` | erro com "Tentar de novo", senão o indicador de espera, senão o conteúdo |
 | `CampoRotulado(rotulo:, pendencia:, child:)` | rótulo fora do campo, fundido ao campo para o leitor de tela; borda e frase em `bloqueio` (vermelho) ou `aviso` (âmbar); (?) "Entenda" abre a explicação e as "Possíveis soluções" |
@@ -151,7 +151,7 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
   `_registrarServices` e `_registrarViewModels`, um part file por camada. O banco: `AppDatabase(driftDatabase(name:
   'app'))`, fechado no dispose. Serviço global com estado é singleton; a VM o ouve e deixa de ouvir à mão.
 - VM que recebe dado da rota: `registerFactoryParam<XxxViewModel, P, void>` e, na View,
-  `getIt<XxxViewModel>(param1: ...)`. Hoje: `LimitesViewModel` (a competência).
+  `getIt<XxxViewModel>(param1: ...)`. Hoje: `LimitesViewModel` (a competência) e `LancamentoViewModel` (o id; nulo = novo).
 - `go_router`: `criarRouter()` em `config/router.dart`, caminhos em `Rotas` (constantes); proteção pelo `redirect`.
   Parâmetro de rota vai na query, montado por função em `Rotas` (`Rotas.limites(competencia)` →
   `/orcamento/limites?mes=AAAA-MM`); o `builder` da rota empilhada recebe o `GoRouterState`.
@@ -337,3 +337,10 @@ Um teste confere que cada regex barra o caso que deve.
   lançamento recebe `vazio` como o de limites (ADR-018): campo apagado = "Informe o valor" (oculta até a tentativa);
   texto que não vira número = "Valor inválido", que bloqueia na hora. Material para o documento em
   docs/para-o-documento.md.
+- ADR-023 (01/12) — Lançamentos completos (extra x1): o `LancamentoView` serve ao novo e à edição (`/lancamentos/:id`;
+  id que não é número vira 0 e a tela mostra "Lançamento não encontrado"). Os campos nascem depois da leitura
+  (`_Formulario` cria os controllers no `initState`). `editar` mantém a categoria atual mesmo desativada (D10.6) e roda
+  o `verificarLimites` na mesma transação para o mês de antes (se era despesa) e o de agora (se é despesa); `excluir`
+  faz o mesmo para o mês do lançamento. Filtros do histórico na VM, com espera de 250 ms injetável (`espera`), e no
+  `where` do `LancamentoDao.listar` (pontas do período com o dia inteiro). `TelaBase` ganha `acoes` (AppBar) para o
+  excluir, com `mostrarConfirmacao`.

@@ -20,28 +20,74 @@ class LancamentoDao extends DatabaseAccessor<AppDatabase>
   Future<int> inserir(final LancamentosCompanion registro) =>
       into(lancamentos).insert(registro);
 
-  Future<List<LancamentoComCategoria>> listar(final int usuarioId) async {
-    final consulta =
-        select(lancamentos).join([
-            innerJoin(
-              categorias,
-              categorias.id.equalsExp(lancamentos.categoriaId),
-            ),
-          ])
-          ..where(lancamentos.usuarioId.equals(usuarioId))
-          ..orderBy([
-            OrderingTerm.desc(lancamentos.dataLancamento),
-            OrderingTerm.desc(lancamentos.id),
-          ]);
-    final linhas = await consulta.get();
-    return [
-      for (final linha in linhas)
-        (
-          lancamento: linha.readTable(lancamentos),
-          categoria: linha.readTable(categorias),
-        ),
-    ];
+  Future<int> atualizar(
+    final int id,
+    final int usuarioId,
+    final LancamentosCompanion valores,
+  ) =>
+      (update(lancamentos)..where(
+            (final t) => t.id.equals(id) & t.usuarioId.equals(usuarioId),
+          ))
+          .write(valores);
+
+  Future<int> excluir(final int id, final int usuarioId) => (delete(
+    lancamentos,
+  )..where((final t) => t.id.equals(id) & t.usuarioId.equals(usuarioId))).go();
+
+  Future<LancamentoComCategoria?> porId(
+    final int id,
+    final int usuarioId,
+  ) async {
+    final linha =
+        await (_comCategoria()..where(
+              lancamentos.id.equals(id) &
+                  lancamentos.usuarioId.equals(usuarioId),
+            ))
+            .getSingleOrNull();
+    return linha == null ? null : _lerComCategoria(linha);
   }
+
+  /// As pontas do período incluem o dia inteiro.
+  Future<List<LancamentoComCategoria>> listar(
+    final int usuarioId, {
+    final DateTime? de,
+    final DateTime? ate,
+    final int? categoriaId,
+  }) async {
+    var filtro = lancamentos.usuarioId.equals(usuarioId);
+    if (de != null) {
+      filtro =
+          filtro &
+          lancamentos.dataLancamento.isBiggerOrEqualValue(
+            DateTime(de.year, de.month, de.day),
+          );
+    }
+    if (ate != null) {
+      filtro =
+          filtro &
+          lancamentos.dataLancamento.isSmallerThanValue(_diaSeguinte(ate));
+    }
+    if (categoriaId != null) {
+      filtro = filtro & lancamentos.categoriaId.equals(categoriaId);
+    }
+    final consulta = _comCategoria()
+      ..where(filtro)
+      ..orderBy([
+        OrderingTerm.desc(lancamentos.dataLancamento),
+        OrderingTerm.desc(lancamentos.id),
+      ]);
+    return [for (final linha in await consulta.get()) _lerComCategoria(linha)];
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _comCategoria() =>
+      select(lancamentos).join([
+        innerJoin(categorias, categorias.id.equalsExp(lancamentos.categoriaId)),
+      ]);
+
+  LancamentoComCategoria _lerComCategoria(final TypedResult linha) => (
+    lancamento: linha.readTable(lancamentos),
+    categoria: linha.readTable(categorias),
+  );
 
   Future<List<DespesaDoMes>> despesasDoMes(
     final int usuarioId,

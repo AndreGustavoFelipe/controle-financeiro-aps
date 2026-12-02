@@ -1,7 +1,7 @@
 # Material para o documento A3
 
 Situação em 01/12/2026. Fluxo principal funcionando: conta → lançamento → histórico → limites com alertas → painel.
-O resto abre a tela "Será implementada em breve.".
+Também funcionam editar, excluir e filtrar lançamentos. O resto abre a tela "Será implementada em breve.".
 
 ## Rastreabilidade (RF → protótipo)
 
@@ -13,18 +13,18 @@ O resto abre a tela "Será implementada em breve.".
 | RF04 Cadastrar categoria | em breve | `/categorias/nova` | — | — |
 | RF05 Desativar categoria | em breve | `/categorias` | — | — |
 | RF06 Registrar lançamento | funcional | Novo lançamento `/lancamentos/novo` | `LancamentoService.registrar` | lancamento_service_test, lancamento_view_model_test, app_test |
-| RF07 Editar lançamento | em breve | `/lancamentos/:id` | — | — |
-| RF08 Excluir lançamento | em breve | `/lancamentos/:id` | — | — |
+| RF07 Editar lançamento | funcional | Editar lançamento `/lancamentos/:id` | `LancamentoService.editar` | lancamento_service_test, lancamento_view_model_test, app_test |
+| RF08 Excluir lançamento | funcional | Editar lançamento `/lancamentos/:id` → Excluir | `LancamentoService.excluir` | lancamento_service_test, lancamento_view_model_test, app_test |
 | RF09 Histórico | funcional | Lançamentos `/lancamentos` | `LancamentoService.historico` | lancamento_service_test, lancamento_view_model_test, app_test |
-| RF10 Filtro por período | em breve | — | — | — |
-| RF11 Filtro por categoria | em breve | — | — | — |
+| RF10 Filtro por período | funcional | Lançamentos `/lancamentos` (Período) | `LancamentoService.historico` | lancamento_service_test, lancamentos_view_model_test |
+| RF11 Filtro por categoria | funcional | Lançamentos `/lancamentos` (Categoria) | `LancamentoService.historico` | lancamento_service_test, lancamentos_view_model_test, app_test |
 | RF12 Cadastrar recorrência | em breve | `/recorrencias/nova` | — | — |
 | RF13 Encerrar recorrência | em breve | `/recorrencias` | — | — |
 | RF14 Confirmar ocorrência | em breve | `/recorrencias/pendencias` | — | — |
 | RF15 Definir limite | funcional | Limites do mês `/orcamento/limites` | `OrcamentoService.definirLimites` | orcamento_service_test, limites_view_model_test, app_test |
 | RF16 Acompanhar categoria | funcional | Orçamento `/orcamento` | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test, consumo_test |
 | RF17 Acompanhar total | funcional | Orçamento `/orcamento` (Total do mês) | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test |
-| RF18 Alertas 80% e 100% | funcional | Orçamento (Alertas do mês), mensagem ao salvar, Painel | `OrcamentoService.verificarLimites` | orcamento_service_test, consumo_test, lancamento_view_model_test, limites_view_model_test, app_test |
+| RF18 Alertas 80% e 100% | funcional | Orçamento (Alertas do mês), mensagem ao salvar, Painel | `OrcamentoService.verificarLimites` | orcamento_service_test, consumo_test, lancamento_service_test, lancamento_view_model_test, limites_view_model_test, app_test |
 | RF19 Cadastrar meta | em breve | `/metas/nova` | — | — |
 | RF20 Aporte em meta | em breve | `/metas/:id` | — | — |
 | RF21 Acompanhar meta | em breve | aba Metas `/metas` | — | — |
@@ -34,7 +34,7 @@ O resto abre a tela "Será implementada em breve.".
 | RF25 Comparação com o mês anterior | em breve | `/analise` | — | — |
 | RF26 Evolução de seis meses | em breve | `/analise` | — | — |
 
-Funcionais: 12 de 26 (RF01–RF03, RF06, RF09, RF15–RF18, RF22, RF23). As categorias padrão (RN03) já são criadas no
+Funcionais: 15 de 26 (RF01–RF03, RF06–RF11, RF15–RF18, RF22, RF23). As categorias padrão (RN03) já são criadas no
 cadastro; só a tela de categorias está em breve.
 
 ## 3.3.6 Operacionalidade
@@ -47,16 +47,17 @@ lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer
 | 1 | Entrar | `/entrar` | RF02 | abrir o app sem sessão | tela vazia |
 | 2 | Criar conta | `/cadastro` | RF01 | Entrar → "Criar conta" | campos preenchidos e o termo marcado; um segundo print com o texto do termo ("Ler o termo") |
 | 3 | Painel | `/painel` | RF22, RF23, RF18 | abre após criar a conta | saldo atual, receitas e despesas do mês e "5 alertas neste mês" |
-| 4 | Lançamentos | `/lancamentos` | RF09 | aba Lançamentos | lista em ordem decrescente de data, receitas em verde e despesas em vermelho |
+| 4 | Lançamentos | `/lancamentos` | RF09, RF10, RF11 | aba Lançamentos | (a) lista em ordem decrescente de data, receitas em verde e despesas em vermelho; (b) filtrada: período do mês anterior no chip "Período" e categoria Alimentação |
 | 5 | Novo lançamento | `/lancamentos/novo` | RF06 | Lançamentos → "Novo lançamento" | (a) "Salvar" vazio com as marcas dos campos; (b) despesa de R$ 180,00 em Lazer e Salvar: a mensagem traz "Lazer atingiu 80% do limite." |
-| 6 | Orçamento | `/orcamento` | RF16, RF17, RF18 | aba Orçamento | barras das categorias e do total, seção "Alertas do mês" |
-| 7 | Limites do mês | `/orcamento/limites` | RF15 | Orçamento → "Definir limites" | campos por categoria e o total no rodapé |
-| 8 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
-| 9 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
+| 6 | Editar lançamento | `/lancamentos/:id` | RF07, RF08 | Lançamentos → tocar num lançamento | (a) campos preenchidos com o lançamento; (b) lixeira no topo: o diálogo "Excluir este lançamento?" |
+| 7 | Orçamento | `/orcamento` | RF16, RF17, RF18 | aba Orçamento | barras das categorias e do total, seção "Alertas do mês" |
+| 8 | Limites do mês | `/orcamento/limites` | RF15 | Orçamento → "Definir limites" | campos por categoria e o total no rodapé |
+| 9 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
+| 10 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
 
 ## 3.4.1 Testes aplicados
 
-`flutter test`: 145 testes em 25 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
+`flutter test`: 167 testes em 26 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
 Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.memory()`) e relógio fixo.
 
 | Arquivo | Testes | O que verifica |
@@ -65,8 +66,9 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/ui/features/conta/cadastro_view_model_test.dart | 5 | validação dos campos e do aceite, sucesso inicia a sessão (RF01) |
 | test/ui/features/conta/entrar_view_model_test.dart | 3 | campos vazios, entrar e senha errada (RF02) |
 | test/ui/features/mais/mais_view_model_test.dart | 1 | sair encerra a sessão (RF03) |
-| test/data/services/lancamento_service_test.dart | 10 | valor maior que zero e até 2 casas (RN01, RNF09), categoria do usuário, ativa e do tipo (RN02), histórico decrescente (RF09), registros só do usuário |
-| test/ui/features/lancamentos/lancamento_view_model_test.dart | 10 | formulário do lançamento (RF06): marcas, casas demais, valor inválido, troca de tipo, alerta na mensagem (RF18), falha mantém os dados |
+| test/data/services/lancamento_service_test.dart | 23 | valor maior que zero e até 2 casas (RN01, RNF09), categoria do usuário, ativa e do tipo (RN02), histórico decrescente (RF09), registros só do usuário; editar mantendo a categoria desativada e recusando a troca para uma desativada (RF07, D10.6), excluir (RF08), alertas recalculados ao excluir e ao mudar de mês (UC09, RN06), filtros por período com as pontas inclusivas, por categoria e os dois juntos (RF10, RF11) |
+| test/ui/features/lancamentos/lancamento_view_model_test.dart | 14 | formulário do lançamento (RF06): marcas, casas demais, valor inválido, troca de tipo, alerta na mensagem (RF18), falha mantém os dados; edição carrega e grava, categoria desativada continua na lista, excluir, lançamento inexistente (RF07, RF08) |
+| test/ui/features/lancamentos/lancamentos_view_model_test.dart | 4 | filtros do histórico aplicados só depois da espera de 250 ms, combinados, limpar o período e filtro sem resultado (RF10, RF11) |
 | test/data/services/orcamento_service_test.dart | 17 | alertas de 80% e 100% uma vez por faixa e removidos quando deixam de valer (RN06, RF18), total = soma dos limites (RN05, RF17), um limite por categoria e mês (RF15), acompanhamento (RF16) |
 | test/ui/features/orcamento/limites_view_model_test.dart | 7 | definir, somar e remover limites (RF15), alerta na mensagem |
 | test/ui/features/orcamento/orcamento_view_model_test.dart | 3 | troca de mês e consumo com alertas (RF16–RF18) |
@@ -76,7 +78,7 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/ui/features/painel/painel_view_model_test.dart | 3 | troca de mês sem mudar o saldo (RN04) |
 | test/data/services/dados_exemplo_service_test.dart | 4 | dados de exemplo só no ambiente demo |
 | test/domain/senha_test.dart | 6 | hash com sal, e-mail normalizado, categorias padrão (RN03) |
-| test/app_test.dart | 7 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, telas "em breve" |
+| test/app_test.dart | 8 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, filtrar, editar e excluir lançamento, telas "em breve" |
 | test/ui/core/componentes_test.dart | 5 | componentes de tela: botão bloqueado, explicação da pendência, erro com "Tentar de novo", confirmação |
 | test/ui/helper/tema_test.dart | 4 | contraste mínimo de 4,5:1 das cores da marca nos temas claro e escuro (RNF10) e a tipografia da marca |
 | test/arquitetura_test.dart | 11 | travas de arquitetura: camadas, SQL só no banco, nenhum print, cores só do tema, nenhum código morto |
@@ -85,11 +87,12 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 
 ## 3.3.5 Codificação (trechos sugeridos)
 
-1. lib/data/services/lancamento_service.dart, linhas 51–99 (`registrar`): valida o valor (RN01) e a categoria (RN02)
-   e, numa transação só, grava o lançamento e verifica os limites quando é despesa (UC04 inclui UC09).
+1. lib/data/services/lancamento_service.dart, linhas 66–91 (`registrar`, com `_validar` e `_conferirCategoria` nas
+   linhas 147–189): valida o valor (RN01) e a categoria (RN02) e, numa transação só, grava o lançamento e verifica os
+   limites quando é despesa (UC04 inclui UC09).
 2. lib/data/services/orcamento_service.dart, linhas 124–174 (`verificarLimites`): recalcula as faixas de 80% e 100%
    de cada categoria e do total, remove o alerta que deixou de valer e grava só os novos (RN06).
-3. lib/ui/features/lancamentos/lancamento_view_model.dart, linhas 164–182 (`_salvar`): o padrão MVVM + Command +
+3. lib/ui/features/lancamentos/lancamento_view_model.dart, linhas 190–224 (`_salvar`): o padrão MVVM + Command +
    Result, em que a tela só dispara o comando e recebe o resultado, sem regra de negócio.
 
 ## Ajustes do documento (D1 = A)

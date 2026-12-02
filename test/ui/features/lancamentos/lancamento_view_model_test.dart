@@ -192,6 +192,88 @@ void main() {
     expect(vm.bloqueioDe(AcaoLancamento.salvar), isNull);
   });
 
+  group('edição', () {
+    Future<int> registrar() async =>
+        (await criarLancamentos(db, conta.sessao).registrar(
+          tipo: TipoLancamento.despesa,
+          categoriaId: alimentacao.id,
+          valor: Decimal.parse('42.5'),
+          data: DateTime(2026, 11, 20),
+          descricao: 'Feira',
+        )).id;
+
+    Future<LancamentoViewModel> editar(final int id) async {
+      final vm = LancamentoViewModel(
+        servico: criarLancamentos(db, conta.sessao),
+        id: id,
+        agora: () => agoraFixo,
+      );
+      await vm.ler();
+      return vm;
+    }
+
+    test('carrega o lançamento e grava a alteração', () async {
+      final id = await registrar();
+      final vm = await editar(id);
+
+      expect(vm.editando, isTrue);
+      expect(vm.tipo, TipoLancamento.despesa);
+      expect(vm.valor, Decimal.parse('42.5'));
+      expect(vm.data, DateTime(2026, 11, 20));
+      expect(vm.categoriaId, alimentacao.id);
+      expect(vm.descricao, 'Feira');
+      expect(vm.bloqueioDe(AcaoLancamento.salvar), isNull);
+
+      vm
+        ..alterarValor(Decimal.parse('50'), vazio: false)
+        ..alterarDescricao('');
+      await vm.salvar.execute();
+
+      expect((vm.salvar.result! as Ok<bool>).value, isTrue);
+      expect(vm.mensagemDeSucesso, 'Lançamento atualizado.');
+      final gravado = (await db.select(db.lancamentos).get()).single;
+      expect(gravado.valor, Decimal.parse('50'));
+      expect(gravado.descricao, isNull);
+    });
+
+    test('a categoria atual aparece mesmo desativada', () async {
+      final id = await registrar();
+      await desativar(db, alimentacao.id);
+
+      final vm = await editar(id);
+
+      expect(
+        vm.categoriasDoTipo.map((final c) => c.id),
+        contains(alimentacao.id),
+      );
+      await vm.salvar.execute();
+      expect((vm.salvar.result! as Ok<bool>).value, isTrue);
+
+      vm.alterarTipo(TipoLancamento.receita);
+      expect(
+        vm.categoriasDoTipo.map((final c) => c.id),
+        isNot(contains(alimentacao.id)),
+      );
+    });
+
+    test('excluir apaga o lançamento', () async {
+      final id = await registrar();
+      final vm = await editar(id);
+
+      await vm.excluir.execute();
+
+      expect(vm.excluir.completed, isTrue);
+      expect(await db.select(db.lancamentos).get(), isEmpty);
+    });
+
+    test('o lançamento que não existe vira erro de leitura', () async {
+      final vm = await editar(999);
+
+      expect(vm.pronto, isFalse);
+      expect(vm.erroLeitura, 'Lançamento não encontrado');
+    });
+  });
+
   test('o histórico relê depois do registro', () async {
     final historico = LancamentosViewModel(
       servico: criarLancamentos(db, conta.sessao),

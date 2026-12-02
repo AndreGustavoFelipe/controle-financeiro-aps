@@ -1,6 +1,7 @@
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/config/router.dart';
 import 'package:controle_financeiro/data/local/app_database.dart';
+import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/main.dart';
 import 'package:controle_financeiro/ui/features/conta/cadastro_view_model.dart';
 import 'package:controle_financeiro/ui/features/conta/entrar_view_model.dart';
@@ -11,6 +12,7 @@ import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view_model.dart';
 import 'package:controle_financeiro/ui/features/painel/painel_view_model.dart';
+import 'package:decimal/decimal.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,8 +48,12 @@ void main() {
       ..registerFactory<LancamentosViewModel>(
         () => LancamentosViewModel(servico: lancamentos),
       )
-      ..registerFactory<LancamentoViewModel>(
-        () => LancamentoViewModel(servico: lancamentos, agora: () => agoraFixo),
+      ..registerFactoryParam<LancamentoViewModel, int?, void>(
+        (final id, _) => LancamentoViewModel(
+          servico: lancamentos,
+          id: id,
+          agora: () => agoraFixo,
+        ),
       )
       ..registerFactory<OrcamentoViewModel>(
         () => OrcamentoViewModel(servico: orcamento, agora: () => agoraFixo),
@@ -237,6 +243,66 @@ void main() {
       expect(find.text('Nenhum limite definido para este mês'), findsOneWidget);
     });
   }
+
+  testWidgets('filtra o histórico, edita e exclui um lançamento', (
+    final tester,
+  ) async {
+    await cadastrarPelaTela(tester);
+    await tester.runAsync(() async {
+      final servico = criarLancamentos(db, conta.sessao);
+      final ana = conta.sessao.usuarioId;
+      for (final (nome, valor) in [
+        ('Alimentação', '10'),
+        ('Transporte', '20'),
+      ]) {
+        await servico.registrar(
+          tipo: TipoLancamento.despesa,
+          categoriaId: (await categoria(
+            db,
+            ana,
+            nome,
+            TipoLancamento.despesa,
+          )).id,
+          valor: Decimal.parse(valor),
+          data: DateTime(2026, 11, 5),
+        );
+      }
+    });
+
+    await abrirAba(tester, 'Lançamentos');
+    expect(find.text(r'-R$ 10,00'), findsOneWidget);
+    expect(find.text(r'-R$ 20,00'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButtonFormField<int?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alimentação').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text(r'-R$ 20,00'), findsNothing);
+    expect(find.text(r'-R$ 10,00'), findsOneWidget);
+
+    await tester.tap(find.text(r'-R$ 10,00'));
+    await tester.pumpAndSettle();
+    expect(find.text('Editar lançamento'), findsOneWidget);
+    expect(find.text('05/11/2026'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '25');
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lançamento atualizado.'), findsOneWidget);
+    expect(find.text(r'-R$ 25,00'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(r'-R$ 25,00'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Excluir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Excluir este lançamento?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Excluir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lançamento excluído.'), findsOneWidget);
+    expect(find.text('Nenhum lançamento neste filtro'), findsOneWidget);
+  });
 
   testWidgets('as abas e os itens do Mais sem tela abrem o "em breve"', (
     final tester,

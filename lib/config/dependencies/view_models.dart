@@ -14,8 +14,9 @@ void _registrarViewModels() {
     ..registerFactory<LancamentosViewModel>(
       () => LancamentosViewModel(servico: getIt<LancamentoService>()),
     )
-    ..registerFactory<LancamentoViewModel>(
-      () => LancamentoViewModel(servico: getIt<LancamentoService>()),
+    ..registerFactoryParam<LancamentoViewModel, int?, void>(
+      (final id, _) =>
+          LancamentoViewModel(servico: getIt<LancamentoService>(), id: id),
     )
     ..registerFactory<OrcamentoViewModel>(
       () => OrcamentoViewModel(servico: getIt<OrcamentoService>()),
