@@ -12,6 +12,9 @@ import 'package:controle_financeiro/ui/features/mais/mais_view.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view.dart';
 import 'package:controle_financeiro/ui/features/painel/painel_view.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/nova_recorrencia_view.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/pendencias_view.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/recorrencias_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,6 +35,7 @@ abstract final class Rotas {
   static String novaCategoria(final TipoLancamento tipo) =>
       '$categorias/nova?tipo=${tipo.name}';
   static const recorrencias = '/recorrencias';
+  static const novaRecorrencia = '/recorrencias/nova';
   static const pendencias = '/recorrencias/pendencias';
   static const analise = '/analise';
   static const inicial = painel;
@@ -132,10 +136,10 @@ GoRouter criarRouter({required final SessaoService sessao}) {
       ),
       empilhada(
         Rotas.recorrencias,
-        (_) => const TelaEmBreve('Recorrências'),
+        (_) => const RecorrenciasView(),
         rotas: [
-          empilhada('nova', (_) => const TelaEmBreve('Nova recorrência')),
-          empilhada('pendencias', (_) => const TelaEmBreve('Pendências')),
+          empilhada('nova', (_) => const NovaRecorrenciaView()),
+          empilhada('pendencias', (_) => const PendenciasView()),
         ],
       ),
       empilhada(Rotas.analise, (_) => const TelaEmBreve('Análise de gastos')),

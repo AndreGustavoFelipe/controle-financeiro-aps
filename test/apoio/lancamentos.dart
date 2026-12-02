@@ -2,6 +2,7 @@ import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/data/services/analise_service.dart';
 import 'package:controle_financeiro/data/services/lancamento_service.dart';
 import 'package:controle_financeiro/data/services/orcamento_service.dart';
+import 'package:controle_financeiro/data/services/recorrencia_service.dart';
 import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:drift/drift.dart';
@@ -68,6 +69,22 @@ AnaliseService criarAnalise(
 }) => AnaliseService(
   lancamentos: db.lancamentoDao,
   alertas: db.alertaDao,
+  sessao: sessao,
+  agora: agora ?? () => agoraFixo,
+);
+
+RecorrenciaService criarRecorrencias(
+  final AppDatabase db,
+  final SessaoService sessao, {
+  final OrcamentoService? orcamento,
+  final DateTime Function()? agora,
+}) => RecorrenciaService(
+  recorrencias: db.recorrenciaDao,
+  ocorrencias: db.ocorrenciaDao,
+  lancamentos: db.lancamentoDao,
+  categorias: db.categoriaDao,
+  orcamento: orcamento ?? criarOrcamento(db, sessao),
+  db: db,
   sessao: sessao,
   agora: agora ?? () => agoraFixo,
 );

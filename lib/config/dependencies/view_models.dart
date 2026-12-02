@@ -9,7 +9,10 @@ void _registrarViewModels() {
       () => EntrarViewModel(servico: getIt<ContaService>()),
     )
     ..registerFactory<MaisViewModel>(
-      () => MaisViewModel(servico: getIt<ContaService>()),
+      () => MaisViewModel(
+        servico: getIt<ContaService>(),
+        recorrencias: getIt<RecorrenciaService>(),
+      ),
     )
     ..registerFactory<LancamentosViewModel>(
       () => LancamentosViewModel(servico: getIt<LancamentoService>()),
@@ -38,5 +41,14 @@ void _registrarViewModels() {
         servico: getIt<CategoriaService>(),
         tipo: tipo,
       ),
+    )
+    ..registerFactory<RecorrenciasViewModel>(
+      () => RecorrenciasViewModel(servico: getIt<RecorrenciaService>()),
+    )
+    ..registerFactory<NovaRecorrenciaViewModel>(
+      () => NovaRecorrenciaViewModel(servico: getIt<RecorrenciaService>()),
+    )
+    ..registerFactory<PendenciasViewModel>(
+      () => PendenciasViewModel(servico: getIt<RecorrenciaService>()),
     );
 }

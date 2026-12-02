@@ -2,13 +2,19 @@ import 'package:controle_financeiro/data/local/dao/alerta_dao.dart';
 import 'package:controle_financeiro/data/local/dao/categoria_dao.dart';
 import 'package:controle_financeiro/data/local/dao/lancamento_dao.dart';
 import 'package:controle_financeiro/data/local/dao/limite_dao.dart';
+import 'package:controle_financeiro/data/local/dao/ocorrencia_dao.dart';
+import 'package:controle_financeiro/data/local/dao/recorrencia_dao.dart';
 import 'package:controle_financeiro/data/local/dao/usuario_dao.dart';
 import 'package:controle_financeiro/data/local/tables/alertas.dart';
 import 'package:controle_financeiro/data/local/tables/categorias.dart';
 import 'package:controle_financeiro/data/local/tables/lancamentos.dart';
 import 'package:controle_financeiro/data/local/tables/limites_orcamento.dart';
+import 'package:controle_financeiro/data/local/tables/ocorrencias_recorrencia.dart';
+import 'package:controle_financeiro/data/local/tables/recorrencias.dart';
 import 'package:controle_financeiro/data/local/tables/usuarios.dart';
 import 'package:controle_financeiro/domain/enums/faixa_alerta.dart';
+import 'package:controle_financeiro/domain/enums/periodicidade.dart';
+import 'package:controle_financeiro/domain/enums/status_ocorrencia.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/utils/conversores.dart';
 import 'package:decimal/decimal.dart';
@@ -17,14 +23,30 @@ import 'package:drift/drift.dart';
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [Usuarios, Categorias, Lancamentos, LimitesOrcamento, Alertas],
-  daos: [UsuarioDao, CategoriaDao, LancamentoDao, LimiteDao, AlertaDao],
+  tables: [
+    Usuarios,
+    Categorias,
+    Lancamentos,
+    LimitesOrcamento,
+    Alertas,
+    Recorrencias,
+    OcorrenciasRecorrencia,
+  ],
+  daos: [
+    UsuarioDao,
+    CategoriaDao,
+    LancamentoDao,
+    LimiteDao,
+    AlertaDao,
+    RecorrenciaDao,
+    OcorrenciaDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,6 +61,10 @@ class AppDatabase extends _$AppDatabase {
       if (de < 4) {
         await m.createTable(limitesOrcamento);
         await m.createTable(alertas);
+      }
+      if (de < 5) {
+        await m.createTable(recorrencias);
+        await m.createTable(ocorrenciasRecorrencia);
       }
     },
     beforeOpen: (final detalhes) => customStatement('PRAGMA foreign_keys = ON'),

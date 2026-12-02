@@ -15,6 +15,9 @@ import 'package:controle_financeiro/ui/features/mais/mais_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/limites_view_model.dart';
 import 'package:controle_financeiro/ui/features/orcamento/orcamento_view_model.dart';
 import 'package:controle_financeiro/ui/features/painel/painel_view_model.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/nova_recorrencia_view_model.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/pendencias_view_model.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/recorrencias_view_model.dart';
 import 'package:decimal/decimal.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -42,6 +45,11 @@ void main() {
       dao: db.categoriaDao,
       sessao: conta.sessao,
     );
+    final recorrencias = criarRecorrencias(
+      db,
+      conta.sessao,
+      orcamento: orcamento,
+    );
     getIt
       ..registerFactory<CadastroViewModel>(
         () => CadastroViewModel(servico: conta.conta),
@@ -50,7 +58,7 @@ void main() {
         () => EntrarViewModel(servico: conta.conta),
       )
       ..registerFactory<MaisViewModel>(
-        () => MaisViewModel(servico: conta.conta),
+        () => MaisViewModel(servico: conta.conta, recorrencias: recorrencias),
       )
       ..registerFactory<LancamentosViewModel>(
         () => LancamentosViewModel(servico: lancamentos),
@@ -84,6 +92,18 @@ void main() {
       ..registerFactoryParam<NovaCategoriaViewModel, TipoLancamento?, void>(
         (final tipo, _) =>
             NovaCategoriaViewModel(servico: categorias, tipo: tipo),
+      )
+      ..registerFactory<RecorrenciasViewModel>(
+        () => RecorrenciasViewModel(servico: recorrencias),
+      )
+      ..registerFactory<NovaRecorrenciaViewModel>(
+        () => NovaRecorrenciaViewModel(
+          servico: recorrencias,
+          agora: () => agoraFixo,
+        ),
+      )
+      ..registerFactory<PendenciasViewModel>(
+        () => PendenciasViewModel(servico: recorrencias),
       );
   });
   tearDown(() async {
@@ -365,13 +385,71 @@ void main() {
 
     await tester.tap(find.text('Mais'));
     await tester.pumpAndSettle();
-    for (final item in ['Recorrências', 'Pendências', 'Análise de gastos']) {
-      await tester.tap(find.text(item));
-      await tester.pumpAndSettle();
-      expect(find.text('Será implementada em breve.'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.text('Análise de gastos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Será implementada em breve.'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('cadastra recorrência, confirma a pendência ajustando o valor '
+      'e encerra', (final tester) async {
+    await cadastrarPelaTela(tester);
+    await tester.tap(find.text('Mais'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Recorrências'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhuma recorrência cadastrada'), findsOneWidget);
+
+    await tester.tap(find.text('Nova recorrência'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Informe a descrição'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Moradia').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Aluguel');
+    await tester.enterText(find.byType(TextField).at(1), '1.200');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recorrência cadastrada.'), findsOneWidget);
+    expect(find.text('Aluguel'), findsOneWidget);
+    expect(find.text('Encerrar'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.tap(find.text('Pendências'));
+    await tester.pumpAndSettle();
+    expect(find.text('01/12/2026 · Moradia'), findsOneWidget);
+    await tester.tap(find.text('Aluguel'));
+    await tester.pumpAndSettle();
+    expect(find.text('1.200,00'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '1.250,90');
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirmar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ocorrência confirmada.'), findsOneWidget);
+    expect(find.text('Não há ocorrências a confirmar'), findsOneWidget);
+    final lancamento = (await db.select(db.lancamentos).get()).single;
+    expect(lancamento.valor, Decimal.parse('1250.90'));
+    expect(lancamento.descricao, 'Aluguel');
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsNothing);
+    await tester.tap(find.text('Recorrências'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Encerrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Encerrar a recorrência Aluguel?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Encerrar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Encerrada'), findsOneWidget);
   });
 }

@@ -55,5 +55,16 @@ void _registrarServices() {
         alertas: getIt<AlertaDao>(),
         sessao: getIt<SessaoService>(),
       ),
+    )
+    ..registerLazySingleton<RecorrenciaService>(
+      () => RecorrenciaService(
+        recorrencias: getIt<RecorrenciaDao>(),
+        ocorrencias: getIt<OcorrenciaDao>(),
+        lancamentos: getIt<LancamentoDao>(),
+        categorias: getIt<CategoriaDao>(),
+        orcamento: getIt<OrcamentoService>(),
+        db: getIt<AppDatabase>(),
+        sessao: getIt<SessaoService>(),
+      ),
     );
 }

@@ -1,7 +1,8 @@
 # Material para o documento A3
 
-Situação em 01/12/2026. Fluxo principal funcionando: conta → lançamento → histórico → limites com alertas → painel.
-Também funcionam editar, excluir e filtrar lançamentos e criar e desativar categorias. O resto abre a tela "Será implementada em breve.".
+Situação em 02/12/2026. Fluxo principal funcionando: conta → lançamento → histórico → limites com alertas → painel.
+Também funcionam editar, excluir e filtrar lançamentos, criar e desativar categorias e as recorrências (cadastrar,
+encerrar e confirmar ou ignorar as pendências). O resto abre a tela "Será implementada em breve.".
 
 ## Rastreabilidade (RF → protótipo)
 
@@ -18,13 +19,13 @@ Também funcionam editar, excluir e filtrar lançamentos e criar e desativar cat
 | RF09 Histórico | funcional | Lançamentos `/lancamentos` | `LancamentoService.historico` | lancamento_service_test, lancamento_view_model_test, app_test |
 | RF10 Filtro por período | funcional | Lançamentos `/lancamentos` (Período) | `LancamentoService.historico` | lancamento_service_test, lancamentos_view_model_test |
 | RF11 Filtro por categoria | funcional | Lançamentos `/lancamentos` (Categoria) | `LancamentoService.historico` | lancamento_service_test, lancamentos_view_model_test, app_test |
-| RF12 Cadastrar recorrência | em breve | `/recorrencias/nova` | — | — |
-| RF13 Encerrar recorrência | em breve | `/recorrencias` | — | — |
-| RF14 Confirmar ocorrência | em breve | `/recorrencias/pendencias` | — | — |
+| RF12 Cadastrar recorrência | funcional | Nova recorrência `/recorrencias/nova` | `RecorrenciaService.cadastrar` | recorrencia_service_test, nova_recorrencia_view_model_test, app_test |
+| RF13 Encerrar recorrência | funcional | Recorrências `/recorrencias` → Encerrar | `RecorrenciaService.encerrar` | recorrencia_service_test, recorrencias_view_model_test, app_test |
+| RF14 Confirmar ocorrência | funcional | Pendências `/recorrencias/pendencias` → tocar na ocorrência | `RecorrenciaService.pendentes`, `confirmar`, `ignorar` | datas_previstas_test, recorrencia_service_test, pendencias_view_model_test, mais_view_model_test, app_test |
 | RF15 Definir limite | funcional | Limites do mês `/orcamento/limites` | `OrcamentoService.definirLimites` | orcamento_service_test, limites_view_model_test, app_test |
 | RF16 Acompanhar categoria | funcional | Orçamento `/orcamento` | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test, consumo_test |
 | RF17 Acompanhar total | funcional | Orçamento `/orcamento` (Total do mês) | `OrcamentoService.acompanhamento` | orcamento_service_test, orcamento_view_model_test |
-| RF18 Alertas 80% e 100% | funcional | Orçamento (Alertas do mês), mensagem ao salvar, Painel | `OrcamentoService.verificarLimites` | orcamento_service_test, consumo_test, lancamento_service_test, lancamento_view_model_test, limites_view_model_test, app_test |
+| RF18 Alertas 80% e 100% | funcional | Orçamento (Alertas do mês), mensagem ao salvar e ao confirmar ocorrência, Painel | `OrcamentoService.verificarLimites` | orcamento_service_test, consumo_test, lancamento_service_test, lancamento_view_model_test, limites_view_model_test, recorrencia_service_test, app_test |
 | RF19 Cadastrar meta | em breve | `/metas/nova` | — | — |
 | RF20 Aporte em meta | em breve | `/metas/:id` | — | — |
 | RF21 Acompanhar meta | em breve | aba Metas `/metas` | — | — |
@@ -34,7 +35,7 @@ Também funcionam editar, excluir e filtrar lançamentos e criar e desativar cat
 | RF25 Comparação com o mês anterior | em breve | `/analise` | — | — |
 | RF26 Evolução de seis meses | em breve | `/analise` | — | — |
 
-Funcionais: 17 de 26 (RF01–RF11, RF15–RF18, RF22, RF23). As categorias padrão (RN03) são criadas no cadastro; a
+Funcionais: 20 de 26 (RF01–RF18, RF22, RF23). As categorias padrão (RN03) são criadas no cadastro; a
 categoria não é excluída, só desativada, e continua nos lançamentos já feitos (RN03).
 
 ## 3.3.6 Operacionalidade
@@ -54,12 +55,15 @@ lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer
 | 8 | Limites do mês | `/orcamento/limites` | RF15 | Orçamento → "Definir limites" | campos por categoria e o total no rodapé |
 | 9 | Categorias | `/categorias` | RF05 | aba Mais → Categorias | (a) lista de despesas por nome, com "Desativar"; (b) "Desativar" numa categoria: o diálogo "Desativar a categoria ...?"; (c) depois, a marca "Desativada" |
 | 10 | Nova categoria | `/categorias/nova` | RF04 | Categorias → "Nova categoria" | (a) tipo e nome preenchidos; (b) nome repetido ("alimentação" em Despesa) com a marca "Já existe com esse nome" |
-| 11 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
-| 12 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
+| 11 | Recorrências | `/recorrencias` | RF13 | aba Mais → Recorrências | (a) lista com descrição, valor, categoria, periodicidade e início; (b) "Encerrar": o diálogo "Encerrar a recorrência ...?"; (c) depois, a marca "Encerrada" |
+| 12 | Nova recorrência | `/recorrencias/nova` | RF12 | Recorrências → "Nova recorrência" | despesa mensal "Aluguel" em Moradia, R$ 1.200,00, início há 3 meses |
+| 13 | Pendências | `/recorrencias/pendencias` | RF14 | aba Mais → Pendências (com a contagem ao lado) | (a) as 4 ocorrências do Aluguel; (b) tocar numa: a folha com valor e data, "Confirmar" e "Ignorar"; (c) "Ocorrência confirmada." depois de ajustar o valor |
+| 14 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
+| 15 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
 
 ## 3.4.1 Testes aplicados
 
-`flutter test`: 184 testes em 29 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
+`flutter test`: 214 testes em 34 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
 Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.memory()`) e relógio fixo.
 
 | Arquivo | Testes | O que verifica |
@@ -67,7 +71,7 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/data/services/conta_service_test.dart | 7 | cadastro com 13 categorias padrão (RF01, RN03), e-mail repetido, cadastro sem aceite (RNF08), entrar e sair (RF02, RF03) |
 | test/ui/features/conta/cadastro_view_model_test.dart | 5 | validação dos campos e do aceite, sucesso inicia a sessão (RF01) |
 | test/ui/features/conta/entrar_view_model_test.dart | 3 | campos vazios, entrar e senha errada (RF02) |
-| test/ui/features/mais/mais_view_model_test.dart | 1 | sair encerra a sessão (RF03) |
+| test/ui/features/mais/mais_view_model_test.dart | 2 | sair encerra a sessão (RF03), contagem das pendências (RF14) |
 | test/data/services/lancamento_service_test.dart | 23 | valor maior que zero e até 2 casas (RN01, RNF09), categoria do usuário, ativa e do tipo (RN02), histórico decrescente (RF09), registros só do usuário; editar mantendo a categoria desativada e recusando a troca para uma desativada (RF07, D10.6), excluir (RF08), alertas recalculados ao excluir e ao mudar de mês (UC09, RN06), filtros por período com as pontas inclusivas, por categoria e os dois juntos (RF10, RF11) |
 | test/ui/features/lancamentos/lancamento_view_model_test.dart | 14 | formulário do lançamento (RF06): marcas, casas demais, valor inválido, troca de tipo, alerta na mensagem (RF18), falha mantém os dados; edição carrega e grava, categoria desativada continua na lista, excluir, lançamento inexistente (RF07, RF08) |
 | test/ui/features/lancamentos/lancamentos_view_model_test.dart | 4 | filtros do histórico aplicados só depois da espera de 250 ms, combinados, limpar o período e filtro sem resultado (RF10, RF11) |
@@ -83,7 +87,12 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/data/services/categoria_service_test.dart | 8 | criar categoria (RF04), nome repetido no tipo ignorando maiúsculas, mesmo nome em tipos diferentes, desativar sem excluir (RF05, RN03), listar só ativas, isolamento entre usuários |
 | test/ui/features/categorias/categorias_view_model_test.dart | 3 | lista por tipo, desativar e recarregar (RF05), categoria de outro usuário vira erro |
 | test/ui/features/categorias/nova_categoria_view_model_test.dart | 5 | tipo de origem, nome vazio só após a tentativa, repetido e longo demais bloqueiam na hora, salvar grava (RF04) |
-| test/app_test.dart | 9 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, filtrar, editar e excluir lançamento, criar e desativar categoria, telas "em breve" |
+| test/domain/datas_previstas_test.dart | 5 | datas das ocorrências mensal, semestral e anual, dia 31 no último dia do mês, início no futuro e até igual ao início (RN07, D10.9) |
+| test/data/services/recorrencia_service_test.dart | 13 | cadastrar com valor, descrição e categoria válidos (RF12, RN01, RN02), pendências geradas uma vez só, encerrada não gera e mantém as antigas (RF13, RN08, D10.10), confirmar com valor e data ajustados e a descrição da recorrência (RF14, D10.11), confirmar duas vezes falha, ignorar sem lançamento (RN08), alerta de 80% ao confirmar despesa (UC08 inclui UC09), excluir o lançamento gerado, isolamento entre usuários |
+| test/ui/features/recorrencias/nova_recorrencia_view_model_test.dart | 3 | formulário da recorrência (RF12): valores iniciais, marcas dos vazios só após a tentativa, descrição longa, salvar grava |
+| test/ui/features/recorrencias/recorrencias_view_model_test.dart | 2 | encerrar e reler a lista (RF13), recorrência inexistente vira erro |
+| test/ui/features/recorrencias/pendencias_view_model_test.dart | 5 | lista vazia (UC08 A2), valor e data previstos, confirmar com valor ajustado (RF14), valor apagado bloqueia, ignorar (UC08 A1) |
+| test/app_test.dart | 10 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, filtrar, editar e excluir lançamento, criar e desativar categoria, cadastrar recorrência, confirmar a pendência ajustando o valor e encerrar, telas "em breve" |
 | test/ui/core/componentes_test.dart | 5 | componentes de tela: botão bloqueado, explicação da pendência, erro com "Tentar de novo", confirmação |
 | test/ui/helper/tema_test.dart | 4 | contraste mínimo de 4,5:1 das cores da marca nos temas claro e escuro (RNF10) e a tipografia da marca |
 | test/arquitetura_test.dart | 11 | travas de arquitetura: camadas, SQL só no banco, nenhum print, cores só do tema, nenhum código morto |

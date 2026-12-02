@@ -14,5 +14,11 @@ void _registrarLocal() {
       () => getIt<AppDatabase>().lancamentoDao,
     )
     ..registerLazySingleton<LimiteDao>(() => getIt<AppDatabase>().limiteDao)
-    ..registerLazySingleton<AlertaDao>(() => getIt<AppDatabase>().alertaDao);
+    ..registerLazySingleton<AlertaDao>(() => getIt<AppDatabase>().alertaDao)
+    ..registerLazySingleton<RecorrenciaDao>(
+      () => getIt<AppDatabase>().recorrenciaDao,
+    )
+    ..registerLazySingleton<OcorrenciaDao>(
+      () => getIt<AppDatabase>().ocorrenciaDao,
+    );
 }

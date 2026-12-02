@@ -152,3 +152,6 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 02/12 — comparação de nome sem diferenciar maiúsculas. Opções: `lower()` do SQLite ou em Dart. Seguida: em Dart (o `lower()` do SQLite só trata ASCII).
 - 02/12 — defesa extra no CategoriaService. Opções: só nome repetido ou também vazio e acima de 60. Impacto: sem isso a recusa do banco chegaria como mensagem genérica. Seguida: com vazio e acima de 60.
 - 02/12 — avisos de sucesso em categorias. Seguida: "Categoria desativada." e "Categoria criada.".
+- 02/12 — exclusão do lançamento gerado por recorrência. Opções: sem ação (exclusão falharia), cascata (a ocorrência voltaria como pendente) ou setNull. Seguida: setNull; a ocorrência continua confirmada, sem o vínculo.
+- 02/12 — contagem de pendências no Mais. Opções: só as já geradas ou `pendentes()` (gera as que faltam antes de contar). Seguida: `pendentes()`.
+- 02/12 — confirmar ocorrência com categoria desativada. Opções: recusar (RN02) ou aceitar (a spec pede só RN01 na confirmação). Impacto: a ocorrência nunca fica presa. Seguida: aceitar.

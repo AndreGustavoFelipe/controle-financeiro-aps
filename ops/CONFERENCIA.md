@@ -67,9 +67,15 @@ Ajustes:
 - [ ] Editar despesa de outro mês e conferir os alertas no Orçamento
 Ajustes:
 
-## x2 — categorias (commit: ver ESTADO)
+## x2 — categorias (commit 7ff7a52)
 - [ ] Mais → Categorias: Despesas por nome; alternar para Receitas
 - [ ] "Nova categoria" a partir de Receitas abre em Receita; "salário" mostra "Já existe com esse nome" e bloqueia
 - [ ] Criar outro nome volta à lista com ele; "Desativar" → confirmação → marca "Desativada"
 - [ ] Tema claro e escuro
+Ajustes:
+
+## x3 — recorrências (commit: ver ESTADO)
+- [ ] Mais → Recorrências → Nova: despesa mensal com início há 3 meses; o Mais mostra 4 ao lado de Pendências
+- [ ] Pendências: confirmar ajustando o valor ("Ocorrência confirmada.", alerta se passar de 80%) e ignorar outra ("Ocorrência ignorada.")
+- [ ] Recorrências → Encerrar marca "Encerrada"; tema claro e escuro
 Ajustes:

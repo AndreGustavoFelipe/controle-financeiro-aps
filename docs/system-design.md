@@ -44,7 +44,7 @@ data/
 domain/
   enums/      enums de negócio, com o rótulo de tela no próprio enum (.rotulo)
   model/      modelos e cálculos puros, sem Flutter (pendencia, senha, email, categorias_padrao, valor, consumo,
-              analise_gastos)
+              analise_gastos, nome_da_categoria, datas_previstas)
 ui/
   core/       componentes canônicos, exportados por componentes.dart
   features/   uma pasta por módulo: xxx_view.dart + xxx_view_model.dart
@@ -171,8 +171,8 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 ## 9. Banco (drift)
 
 - `schemaVersion` + um passo de migração por versão (`onUpgrade`, "um passo por versão"); nunca editar passo antigo.
-  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 4 (`usuario`, `categoria`,
-  `lancamento`, `limite_orcamento`, `alerta`).
+  Cada spec que cria tabela sobe a versão em 1 e acrescenta o seu `createTable`. Hoje: versão 5 (`usuario`, `categoria`,
+  `lancamento`, `limite_orcamento`, `alerta`, `recorrencia`, `ocorrencia_recorrencia`).
 - `beforeOpen`: `PRAGMA foreign_keys = ON`. SQL cru só em `data/local`.
 - `Decimal` como texto pelo `DecimalConverter`; soma em Dart, nunca `SUM()`.
 - Filtro no `where` do DAO, nunca `.where` em memória sobre a tabela inteira.
@@ -187,6 +187,7 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 | id BIGINT gerado | `integer().autoIncrement()()` |
 | FK → usuario (cascata) | `integer().references(Usuarios, #id, onDelete: KeyAction.cascade)()` |
 | outras FK | `integer().references(...)()` sem cascata, salvo indicação na spec |
+| `ocorrencia_recorrencia.lancamento_id` | `integer().nullable().unique().references(Lancamentos, #id, onDelete: KeyAction.setNull)()` (ADR-025) |
 | NUMERIC(12,2) | `text().map(const DecimalConverter())()` |
 | DATE / TIMESTAMP | `dateTime()()` |
 | VARCHAR(n) NN | `text().withLength(min: 1, max: n)()`; opcional: `text().withLength(max: n).nullable()()` |
@@ -212,7 +213,7 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 - RNF11: todo campo pelo `CampoRotulado`; todo ícone clicável com `tooltip`.
 - Aba que mostra o que muda em outra tela relê quando volta a ficar visível: no `didChangeDependencies`,
   `TickerMode.valuesOf(context).enabled` passa de falso a verdadeiro (outra aba ou rota por cima) e a View chama
-  `ler()` num post-frame. Hoje: Orçamento e Painel (ADR-019).
+  `ler()` num post-frame. Hoje: Orçamento, Painel e Mais (ADR-019, ADR-025).
 - Lista de campos que o `BotaoAcao` precisa achar (um por registro): `SingleChildScrollView` + `Column`, não
   `ListView` preguiçoso (ADR-011).
 - Padrão repetido 3 vezes vira componente; componente sem uso sai.
@@ -352,3 +353,13 @@ Um teste confere que cada regex barra o caso que deve.
   tipo (o `lower()` do SQLite só trata ASCII); a desativada também conta, porque a chave única da tabela a inclui.
   `CategoriaDao.desativar` devolve as linhas alteradas: zero = não é do usuário. A tela nova recebe o tipo da lista
   pela query (`Rotas.novaCategoria(tipo)`).
+- ADR-025 (02/12) — Recorrências (extra x3): `RecorrenciaService` grava pelos DAOs (`RecorrenciaDao`, `OcorrenciaDao`,
+  `LancamentoDao`) sem chamar o `LancamentoService`, para não abrir transação aninhada; cada operação tem uma transação
+  só, e a confirmação roda o `verificarLimites` dentro dela (como o `registrar`). `pendentes()` gera as datas que faltam
+  até hoje (`datasPrevistas`, no domínio) com `insertOrIgnore` sobre a chave única {recorrência, data prevista}, então
+  repetir não duplica. `cadastrar` recebe o tipo para conferir a categoria (como o `registrar`); `confirmar` só confere
+  RN01 e usa a categoria e a descrição da recorrência (D10.11). `lancamento_id` com `onDelete: setNull`: excluir o
+  lançamento gerado não é barrado pela chave e a ocorrência continua confirmada. Recusas por `FalhaDaRecorrencia`.
+  A confirmação abre um bottom sheet que só devolve a escolha (`Navigator.pop`); valor e data editados ficam na
+  `PendenciasViewModel` (que chega ao sheet por `ChangeNotifierProvider.value`) e o comando roda na tela. O Mais conta
+  as pendências pelo mesmo `pendentes()` (gera antes de contar) e relê pelo `TickerMode` ao voltar a ficar visível.
