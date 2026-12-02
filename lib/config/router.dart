@@ -1,6 +1,9 @@
 import 'package:controle_financeiro/data/services/sessao_service.dart';
+import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/abas/abas_view.dart';
+import 'package:controle_financeiro/ui/features/categorias/categorias_view.dart';
+import 'package:controle_financeiro/ui/features/categorias/nova_categoria_view.dart';
 import 'package:controle_financeiro/ui/features/conta/cadastro_view.dart';
 import 'package:controle_financeiro/ui/features/conta/entrar_view.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view.dart';
@@ -26,6 +29,8 @@ abstract final class Rotas {
   static const metas = '/metas';
   static const mais = '/mais';
   static const categorias = '/categorias';
+  static String novaCategoria(final TipoLancamento tipo) =>
+      '$categorias/nova?tipo=${tipo.name}';
   static const recorrencias = '/recorrencias';
   static const pendencias = '/recorrencias/pendencias';
   static const analise = '/analise';
@@ -114,8 +119,16 @@ GoRouter criarRouter({required final SessaoService sessao}) {
       ),
       empilhada(
         Rotas.categorias,
-        (_) => const TelaEmBreve('Categorias'),
-        rotas: [empilhada('nova', (_) => const TelaEmBreve('Nova categoria'))],
+        (_) => const CategoriasView(),
+        rotas: [
+          empilhada(
+            'nova',
+            (final estado) => NovaCategoriaView(
+              tipo: TipoLancamento.values
+                  .asNameMap()[estado.uri.queryParameters['tipo']],
+            ),
+          ),
+        ],
       ),
       empilhada(
         Rotas.recorrencias,

@@ -43,6 +43,12 @@ void _registrarServices() {
         orcamento: getIt<OrcamentoService>(),
       ),
     )
+    ..registerLazySingleton<CategoriaService>(
+      () => CategoriaService(
+        dao: getIt<CategoriaDao>(),
+        sessao: getIt<SessaoService>(),
+      ),
+    )
     ..registerLazySingleton<AnaliseService>(
       () => AnaliseService(
         lancamentos: getIt<LancamentoDao>(),

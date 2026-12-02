@@ -1,8 +1,11 @@
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/config/router.dart';
 import 'package:controle_financeiro/data/local/app_database.dart';
+import 'package:controle_financeiro/data/services/categoria_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/main.dart';
+import 'package:controle_financeiro/ui/features/categorias/categorias_view_model.dart';
+import 'package:controle_financeiro/ui/features/categorias/nova_categoria_view_model.dart';
 import 'package:controle_financeiro/ui/features/conta/cadastro_view_model.dart';
 import 'package:controle_financeiro/ui/features/conta/entrar_view_model.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_model.dart';
@@ -34,6 +37,10 @@ void main() {
       db,
       conta.sessao,
       orcamento: orcamento,
+    );
+    final categorias = CategoriaService(
+      dao: db.categoriaDao,
+      sessao: conta.sessao,
     );
     getIt
       ..registerFactory<CadastroViewModel>(
@@ -70,6 +77,13 @@ void main() {
           competencia: competencia,
           agora: () => agoraFixo,
         ),
+      )
+      ..registerFactory<CategoriasViewModel>(
+        () => CategoriasViewModel(servico: categorias),
+      )
+      ..registerFactoryParam<NovaCategoriaViewModel, TipoLancamento?, void>(
+        (final tipo, _) =>
+            NovaCategoriaViewModel(servico: categorias, tipo: tipo),
       );
   });
   tearDown(() async {
@@ -304,6 +318,43 @@ void main() {
     expect(find.text('Nenhum lançamento neste filtro'), findsOneWidget);
   });
 
+  testWidgets('cria e desativa categoria pelo Mais', (final tester) async {
+    await cadastrarPelaTela(tester);
+    await tester.tap(find.text('Mais'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Categorias'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alimentação'), findsOneWidget);
+    await tester.tap(find.text('Receitas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Salário'), findsOneWidget);
+
+    await tester.tap(find.text('Nova categoria'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'salário');
+    await tester.pump();
+    expect(find.text('Já existe com esse nome'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Aluguel recebido');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Categoria criada.'), findsOneWidget);
+    expect(find.text('Aluguel recebido'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Desativar').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Desativar a categoria Aluguel recebido?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(TextButton, 'Desativar').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desativada'), findsOneWidget);
+  });
+
   testWidgets('as abas e os itens do Mais sem tela abrem o "em breve"', (
     final tester,
   ) async {
@@ -314,12 +365,7 @@ void main() {
 
     await tester.tap(find.text('Mais'));
     await tester.pumpAndSettle();
-    for (final item in [
-      'Categorias',
-      'Recorrências',
-      'Pendências',
-      'Análise de gastos',
-    ]) {
+    for (final item in ['Recorrências', 'Pendências', 'Análise de gastos']) {
       await tester.tap(find.text(item));
       await tester.pumpAndSettle();
       expect(find.text('Será implementada em breve.'), findsOneWidget);

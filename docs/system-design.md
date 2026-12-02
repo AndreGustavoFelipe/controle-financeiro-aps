@@ -151,7 +151,8 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
   `_registrarServices` e `_registrarViewModels`, um part file por camada. O banco: `AppDatabase(driftDatabase(name:
   'app'))`, fechado no dispose. Serviço global com estado é singleton; a VM o ouve e deixa de ouvir à mão.
 - VM que recebe dado da rota: `registerFactoryParam<XxxViewModel, P, void>` e, na View,
-  `getIt<XxxViewModel>(param1: ...)`. Hoje: `LimitesViewModel` (a competência) e `LancamentoViewModel` (o id; nulo = novo).
+  `getIt<XxxViewModel>(param1: ...)`. Hoje: `LimitesViewModel` (a competência), `LancamentoViewModel` (o id; nulo = novo)
+  e `NovaCategoriaViewModel` (o tipo inicial, `/categorias/nova?tipo=despesa`).
 - `go_router`: `criarRouter()` em `config/router.dart`, caminhos em `Rotas` (constantes); proteção pelo `redirect`.
   Parâmetro de rota vai na query, montado por função em `Rotas` (`Rotas.limites(competencia)` →
   `/orcamento/limites?mes=AAAA-MM`); o `builder` da rota empilhada recebe o `GoRouterState`.
@@ -195,7 +196,8 @@ Uma feature por vez, no molde da §6 da arquitetura: tabela → DAO → service 
 | UQ composta | `uniqueKeys` na tabela |
 
 Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 1, semestral 6, anual 12 meses),
-`StatusOcorrencia` (pendente, confirmada, ignorada), `FaixaAlerta` (oitenta = 80, cem = 100). Cada um com `.rotulo`.
+`StatusOcorrencia` (pendente, confirmada, ignorada), `FaixaAlerta` (oitenta = 80, cem = 100). Cada um com `.rotulo`;
+`TipoLancamento` também com `.rotuloPlural` ("Despesas", "Receitas").
 
 ## 10. UI
 
@@ -344,3 +346,9 @@ Um teste confere que cada regex barra o caso que deve.
   faz o mesmo para o mês do lançamento. Filtros do histórico na VM, com espera de 250 ms injetável (`espera`), e no
   `where` do `LancamentoDao.listar` (pontas do período com o dia inteiro). `TelaBase` ganha `acoes` (AppBar) para o
   excluir, com `mostrarConfirmacao`.
+- ADR-024 (01/12) — Categorias (extra x2): `CategoriaService` (`listar`, `criar`, `desativar`) com recusa por
+  `FalhaDaCategoria` (`FalhaComMensagem`). Nome repetido = mesmo tipo e mesma `chaveDoNomeDaCategoria` (sem espaços nas
+  pontas, minúsculas; `domain/model/nome_da_categoria.dart`), comparado em Dart sobre as categorias do usuário e do
+  tipo (o `lower()` do SQLite só trata ASCII); a desativada também conta, porque a chave única da tabela a inclui.
+  `CategoriaDao.desativar` devolve as linhas alteradas: zero = não é do usuário. A tela nova recebe o tipo da lista
+  pela query (`Rotas.novaCategoria(tipo)`).

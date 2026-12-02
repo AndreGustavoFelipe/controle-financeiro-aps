@@ -29,5 +29,14 @@ void _registrarViewModels() {
         servico: getIt<OrcamentoService>(),
         competencia: competencia,
       ),
+    )
+    ..registerFactory<CategoriasViewModel>(
+      () => CategoriasViewModel(servico: getIt<CategoriaService>()),
+    )
+    ..registerFactoryParam<NovaCategoriaViewModel, TipoLancamento?, void>(
+      (final tipo, _) => NovaCategoriaViewModel(
+        servico: getIt<CategoriaService>(),
+        tipo: tipo,
+      ),
     );
 }

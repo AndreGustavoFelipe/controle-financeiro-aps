@@ -59,10 +59,17 @@ Ajustes:
 - [ ] Lançamentos: 21 itens; Orçamento: 3 barras e os alertas; Limites preenchidos
 Ajustes:
 
-## x1 — lançamentos completo (commit: ver ESTADO)
+## x1 — lançamentos completo (commit 1fd4c45)
 - [ ] Lançamentos: chip "Período" (escolher intervalo, limpar no x) e chip de categoria (inclui desativada)
 - [ ] Filtro sem resultado — "Nenhum lançamento neste filtro"
 - [ ] Tocar num item abre "Editar lançamento" preenchido; Salvar — "Lançamento atualizado."
 - [ ] Lixeira — "Excluir este lançamento?" — "Lançamento excluído."
 - [ ] Editar despesa de outro mês e conferir os alertas no Orçamento
+Ajustes:
+
+## x2 — categorias (commit: ver ESTADO)
+- [ ] Mais → Categorias: Despesas por nome; alternar para Receitas
+- [ ] "Nova categoria" a partir de Receitas abre em Receita; "salário" mostra "Já existe com esse nome" e bloqueia
+- [ ] Criar outro nome volta à lista com ele; "Desativar" → confirmação → marca "Desativada"
+- [ ] Tema claro e escuro
 Ajustes:

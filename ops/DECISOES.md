@@ -148,3 +148,7 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 01/12 — botão excluir lançamento. Opções: AppBar ou rodapé. Impacto: `TelaBase` ganha o parâmetro opcional `acoes`, nada quebra. Seguida: lixeira na AppBar.
 - 01/12 — id de rota que não é número. Opções: TelaEmBreve ou erro de leitura. Impacto: só com URL digitada. Seguida: "Lançamento não encontrado" com "Tentar de novo".
 - 01/12 — teste da espera de 250 ms do filtro. Opções: fake_async (pacote novo) ou espera real injetável. Seguida: espera real, sem pacote novo.
+- 02/12 — nome repetido com categoria desativada. Opções: contar ou ignorar. Seguida: conta como repetido (a chave única inclui as desativadas); a explicação avisa ", desativada".
+- 02/12 — comparação de nome sem diferenciar maiúsculas. Opções: `lower()` do SQLite ou em Dart. Seguida: em Dart (o `lower()` do SQLite só trata ASCII).
+- 02/12 — defesa extra no CategoriaService. Opções: só nome repetido ou também vazio e acima de 60. Impacto: sem isso a recusa do banco chegaria como mensagem genérica. Seguida: com vazio e acima de 60.
+- 02/12 — avisos de sucesso em categorias. Seguida: "Categoria desativada." e "Categoria criada.".

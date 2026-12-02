@@ -1,7 +1,7 @@
 # Material para o documento A3
 
 Situação em 01/12/2026. Fluxo principal funcionando: conta → lançamento → histórico → limites com alertas → painel.
-Também funcionam editar, excluir e filtrar lançamentos. O resto abre a tela "Será implementada em breve.".
+Também funcionam editar, excluir e filtrar lançamentos e criar e desativar categorias. O resto abre a tela "Será implementada em breve.".
 
 ## Rastreabilidade (RF → protótipo)
 
@@ -10,8 +10,8 @@ Também funcionam editar, excluir e filtrar lançamentos. O resto abre a tela "S
 | RF01 Cadastrar conta | funcional | Criar conta `/cadastro` | `ContaService.cadastrar` | conta_service_test, cadastro_view_model_test, app_test |
 | RF02 Autenticar | funcional | Entrar `/entrar` | `ContaService.entrar`, `SessaoService` | conta_service_test, entrar_view_model_test, app_test |
 | RF03 Encerrar sessão | funcional | Mais `/mais` → Sair | `ContaService.sair` | conta_service_test, mais_view_model_test, app_test |
-| RF04 Cadastrar categoria | em breve | `/categorias/nova` | — | — |
-| RF05 Desativar categoria | em breve | `/categorias` | — | — |
+| RF04 Cadastrar categoria | funcional | Nova categoria `/categorias/nova` | `CategoriaService.criar` | categoria_service_test, nova_categoria_view_model_test, app_test |
+| RF05 Desativar categoria | funcional | Categorias `/categorias` → Desativar | `CategoriaService.desativar` | categoria_service_test, categorias_view_model_test, app_test |
 | RF06 Registrar lançamento | funcional | Novo lançamento `/lancamentos/novo` | `LancamentoService.registrar` | lancamento_service_test, lancamento_view_model_test, app_test |
 | RF07 Editar lançamento | funcional | Editar lançamento `/lancamentos/:id` | `LancamentoService.editar` | lancamento_service_test, lancamento_view_model_test, app_test |
 | RF08 Excluir lançamento | funcional | Editar lançamento `/lancamentos/:id` → Excluir | `LancamentoService.excluir` | lancamento_service_test, lancamento_view_model_test, app_test |
@@ -34,8 +34,8 @@ Também funcionam editar, excluir e filtrar lançamentos. O resto abre a tela "S
 | RF25 Comparação com o mês anterior | em breve | `/analise` | — | — |
 | RF26 Evolução de seis meses | em breve | `/analise` | — | — |
 
-Funcionais: 15 de 26 (RF01–RF03, RF06–RF11, RF15–RF18, RF22, RF23). As categorias padrão (RN03) já são criadas no
-cadastro; só a tela de categorias está em breve.
+Funcionais: 17 de 26 (RF01–RF11, RF15–RF18, RF22, RF23). As categorias padrão (RN03) são criadas no cadastro; a
+categoria não é excluída, só desativada, e continua nos lançamentos já feitos (RN03).
 
 ## 3.3.6 Operacionalidade
 
@@ -52,12 +52,14 @@ lançamentos dos 2 últimos meses e limites em Alimentação, Transporte e Lazer
 | 6 | Editar lançamento | `/lancamentos/:id` | RF07, RF08 | Lançamentos → tocar num lançamento | (a) campos preenchidos com o lançamento; (b) lixeira no topo: o diálogo "Excluir este lançamento?" |
 | 7 | Orçamento | `/orcamento` | RF16, RF17, RF18 | aba Orçamento | barras das categorias e do total, seção "Alertas do mês" |
 | 8 | Limites do mês | `/orcamento/limites` | RF15 | Orçamento → "Definir limites" | campos por categoria e o total no rodapé |
-| 9 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
-| 10 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
+| 9 | Categorias | `/categorias` | RF05 | aba Mais → Categorias | (a) lista de despesas por nome, com "Desativar"; (b) "Desativar" numa categoria: o diálogo "Desativar a categoria ...?"; (c) depois, a marca "Desativada" |
+| 10 | Nova categoria | `/categorias/nova` | RF04 | Categorias → "Nova categoria" | (a) tipo e nome preenchidos; (b) nome repetido ("alimentação" em Despesa) com a marca "Já existe com esse nome" |
+| 11 | Mais / Sair | `/mais` | RF03 | aba Mais → Sair | o diálogo "Sair da conta?" |
+| 12 | Em breve | ex.: `/metas` | — | aba Metas | "Será implementada em breve." |
 
 ## 3.4.1 Testes aplicados
 
-`flutter test`: 167 testes em 26 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
+`flutter test`: 184 testes em 29 arquivos, todos aprovados. `flutter analyze`: nenhum problema ("No issues found!").
 Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.memory()`) e relógio fixo.
 
 | Arquivo | Testes | O que verifica |
@@ -78,7 +80,10 @@ Os testes de service e de view model usam o SQLite em memória (`NativeDatabase.
 | test/ui/features/painel/painel_view_model_test.dart | 3 | troca de mês sem mudar o saldo (RN04) |
 | test/data/services/dados_exemplo_service_test.dart | 4 | dados de exemplo só no ambiente demo |
 | test/domain/senha_test.dart | 6 | hash com sal, e-mail normalizado, categorias padrão (RN03) |
-| test/app_test.dart | 8 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, filtrar, editar e excluir lançamento, telas "em breve" |
+| test/data/services/categoria_service_test.dart | 8 | criar categoria (RF04), nome repetido no tipo ignorando maiúsculas, mesmo nome em tipos diferentes, desativar sem excluir (RF05, RN03), listar só ativas, isolamento entre usuários |
+| test/ui/features/categorias/categorias_view_model_test.dart | 3 | lista por tipo, desativar e recarregar (RF05), categoria de outro usuário vira erro |
+| test/ui/features/categorias/nova_categoria_view_model_test.dart | 5 | tipo de origem, nome vazio só após a tentativa, repetido e longo demais bloqueiam na hora, salvar grava (RF04) |
+| test/app_test.dart | 9 | ponta a ponta na interface: entrar nos temas claro e escuro, criar conta e sair, registrar despesa e vê-la no histórico e no painel, limites e alerta de 80%, filtrar, editar e excluir lançamento, criar e desativar categoria, telas "em breve" |
 | test/ui/core/componentes_test.dart | 5 | componentes de tela: botão bloqueado, explicação da pendência, erro com "Tentar de novo", confirmação |
 | test/ui/helper/tema_test.dart | 4 | contraste mínimo de 4,5:1 das cores da marca nos temas claro e escuro (RNF10) e a tipografia da marca |
 | test/arquitetura_test.dart | 11 | travas de arquitetura: camadas, SQL só no banco, nenhum print, cores só do tema, nenhum código morto |

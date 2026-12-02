@@ -33,4 +33,14 @@ class CategoriaDao extends DatabaseAccessor<AppDatabase>
             (final t) => t.id.equals(id) & t.usuarioId.equals(usuarioId),
           ))
           .getSingleOrNull();
+
+  Future<int> inserir(final CategoriasCompanion registro) =>
+      into(categorias).insert(registro);
+
+  /// Devolve quantas linhas mudaram: zero quando a categoria não é do usuário.
+  Future<int> desativar(final int id, final int usuarioId) =>
+      (update(categorias)..where(
+            (final t) => t.id.equals(id) & t.usuarioId.equals(usuarioId),
+          ))
+          .write(const CategoriasCompanion(ativa: Value(false)));
 }
