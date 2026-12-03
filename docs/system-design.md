@@ -107,29 +107,46 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 
 | Componente | Contrato |
 |---|---|
-| `TelaBase(titulo:, child:, rodape:, acoes:)` | Scaffold com AppBar (`acoes` = ações da AppBar, como o excluir); o rodapé (ação principal) fica fixo embaixo, acima do teclado |
-| `BotaoAcao(rotulo:, onPressed:, ocupado:, bloqueio:, aoBloqueado:)` | ocupado: progresso no botão e sem toque; com `bloqueio`: aparece apagado (`surfaceContainerHighest` com texto `onSurfaceVariant`, contraste de 4,5:1) mas tocável; o toque chama `aoBloqueado` e rola até o `CampoRotulado` cuja pendência é a do bloqueio (ADR-011) |
-| `ConteudoOuErro(pronto:, erro:, aoTentarDeNovo:, child:)` | erro com "Tentar de novo", senão o indicador de espera, senão o conteúdo |
-| `CampoRotulado(rotulo:, pendencia:, child:)` | rótulo fora do campo, fundido ao campo para o leitor de tela; borda e frase em `bloqueio` (vermelho) ou `aviso` (âmbar); (?) "Entenda" abre a explicação e as "Possíveis soluções" |
-| `CampoDecimal(controller:, aoMudar:)` | teclado numérico, só dígitos, ponto e vírgula; devolve `lerDecimal(texto)` |
-| `mostrarErro` / `mostrarSucesso` | SnackBar padrão (erro em `errorContainer`, com fechar) |
+| `TelaBase(titulo:, child:, rodape:, acoes:)` | Scaffold com AppBar (`acoes` = ações da AppBar, como o excluir); o rodapé (ação principal) fica fixo embaixo, sobre uma linha fina, acima do teclado |
+| `BotaoAcao(rotulo:, onPressed:, ocupado:, bloqueio:, aoBloqueado:, icone:)` | pílula de 52, largura toda no rodapé; `icone` opcional à esquerda; ocupado: progresso no botão e sem toque; com `bloqueio`: aparece apagado (`surfaceContainerHighest` com texto `onSurfaceVariant`, contraste de 4,5:1) mas tocável; o toque chama `aoBloqueado` e rola até o `CampoRotulado` cuja pendência é a do bloqueio (ADR-011) |
+| `ConteudoOuErro(pronto:, erro:, aoTentarDeNovo:, child:)` | erro como `EstadoVazio` de bloqueio com "Tentar de novo", senão o indicador de espera, senão o conteúdo |
+| `CampoRotulado(rotulo:, pendencia:, child:)` | rótulo fora do campo, fundido ao campo para o leitor de tela; borda, ícone e frase em `bloqueio` (vermelho) ou `aviso` (âmbar); (?) "Entenda" abre a explicação e as "Possíveis soluções" |
+| `CampoDecimal(controller:, aoMudar:)` | dinheiro: "R$ " no início e dica "0,00"; teclado numérico, só dígitos, ponto e vírgula; devolve `lerDecimal(texto)` |
+| `CampoDeData(data:, aoEscolher:, abrirEm:, textoVazio:, aoLimpar:, rotuloLimpar:)` | data por calendário (2000 a 2100) aberto em `data ?? abrirEm`; sem os dois, sem toque; com `aoLimpar` e data, o X com `rotuloLimpar` |
+| `SeletorDeTipo(tipo:, aoMudar:, plural:)` | Despesa/Receita em `SegmentedButton` de largura toda, com ícone; a extensão `AparenciaDoTipo` dá `tipo.icone` e `tipo.tom` |
+| `mostrarErro` / `mostrarSucesso` | SnackBar flutuante com ícone (erro em `errorContainer`, com fechar) |
 | `mostrarConfirmacao(context, titulo:, mensagem:, rotuloConfirmar:)` | diálogo Cancelar/confirmar; devolve `bool` |
 | `ouvirResultado` / `fecharSeAtual` | consumo único do resultado do Command; pop depois de await só se a rota é a da frente |
-| `SeletorDeMes(competencia:, aoAnterior:, aoProximo:)` | setas "Mês anterior" e "Próximo mês" com o mês por extenso no meio (Painel, Orçamento, Análise) |
-| `BarraDeProgresso(percentual:, cor:, rotulo:)` | barra do percentual (`Decimal?`; nulo = vazia, acima de 100% fica cheia), com o rótulo para o leitor de tela (Orçamento, Metas, Meta) |
+| `SeletorDeMes(competencia:, aoAnterior:, aoProximo:)` | pílula com as setas "Mês anterior" e "Próximo mês" e o mês por extenso no meio (Painel, Orçamento, Análise) |
+| `BarraDeProgresso(percentual:, cor:, rotulo:)` | barra de 10 do percentual (`Decimal?`; nulo = vazia, acima de 100% fica cheia), com o rótulo para o leitor de tela (Orçamento, Metas, Meta) |
+| `CartaoSecao(child:, titulo:, acao:, aoTocar:, preenchimento:)` | cartão de um bloco da tela, com `CabecalhoDeSecao` opcional; tocável com `aoTocar` |
+| `CabecalhoDeSecao(titulo:, acao:)` | título de grupo (cabeçalho para o leitor de tela) com ação opcional à direita |
+| `ValorEmDestaque(rotulo:, valor:, tamanho:, tom:, icone:)` | rótulo + `formatarMoeda(valor)` em `valorGrande` ou `valorMedio`, lidos juntos |
+| `IconeDestacado(icone:, tom:, tamanho:)` | ícone decorativo num quadrado arredondado com as cores do `Tom` |
+| `ItemDeLista(titulo:, subtitulo:, icone:, tom:, fim:, aoTocar:)` | `ListTile` com `IconeDestacado`, título, subtítulo e o `fim` (valor, etiqueta, botão) |
+| `Etiqueta(texto:, tom:, icone:)` | estado curto em pílula com as cores do `Tom` |
+| `EstadoVazio(icone:, titulo:, mensagem:, rotuloDaAcao:, aoAgir:, tom:)` | vazio e erro de leitura: ícone grande, título, explicação e o botão que resolve |
 
-O barrel também exporta `Espacos` e, de `tema.dart`, `CoresDaMarca`, `TipografiaDaMarca` e a extensão
-`TemaDaMarca` (`context.cores`, `context.tipografia`).
+O barrel também exporta `Espacos`, `Raios` e, de `tema.dart`, `CoresDaMarca`, `TipografiaDaMarca`, `Tom` e a extensão
+`TemaDaMarca` (`context.cores`, `context.tipografia`, `context.tom(Tom.x)`, `context.paletaDoGrafico`). Quando usar
+cada um e os padrões de tela: docs/design.md.
 
 ### Tema (`ui/helper`)
 
-- `temaClaro()` / `temaEscuro()`: `ColorScheme.fromSeed` (semente 0xFF2B5C8F), campos com `OutlineInputBorder`,
-  `ThemeMode.system`.
-- `CoresDaMarca`: `receita`, `despesa`, `aviso` (âmbar), `bloqueio` (vermelho), `progressoOk`. Todas com contraste
-  de 4,5:1 ou mais sobre `surface` e `surfaceContainerHighest` nos dois temas (RNF10; teste em
-  test/ui/helper/tema_test.dart).
-- `TipografiaDaMarca`: `valorGrande` (headlineMedium, semibold, algarismos tabulares) e `rotuloCampo` (labelLarge).
-- `Espacos`: `minimo` 4, `pequeno` 8, `medio` 16, `grande` 24.
+- `temaClaro()` / `temaEscuro()`: `ColorScheme.fromSeed` (semente índigo 0xFF4338CA) com primary, superfícies,
+  texto e contornos trocados pelos tons do docs/design.md; textTheme com pesos 600/700 e temas de AppBar, cartão,
+  campo (preenchido, raio 12, borda `outline`), botões (pílula), chips, SegmentedButton, NavigationBar, diálogo,
+  bottom sheet, SnackBar, ListTile, Divider, progresso e calendário. Fonte do sistema. `ThemeMode.system`.
+- `CoresDaMarca`: `receita`, `despesa`, `aviso` (âmbar), `bloqueio` (vermelho), `progressoOk`, os fundos
+  `receitaFundo`, `despesaFundo`, `avisoFundo`, `bloqueioFundo` e `grafico` (8 cores sem verde nem vermelho). Texto
+  com 4,5:1 ou mais sobre as superfícies e sobre o próprio fundo nos dois temas; gráfico com 3:1 sobre o cartão
+  (RNF10; teste em test/ui/helper/tema_test.dart).
+- `Tom` (`neutro`, `marca`, `receita`, `despesa`, `aviso`, `bloqueio`): par frente/fundo por `context.tom(tom)`.
+- `TipografiaDaMarca`: `valorGrande` (displaySmall 700), `valorMedio` (titleLarge 700), `valor` (titleMedium 600),
+  todos com algarismos tabulares, `rotuloCampo` (labelLarge 600) e `tituloDeSecao` (titleMedium 600). O rótulo da
+  barra de abas escala só até 1,1× (em 1,3× "Lançamentos" quebraria).
+- `Espacos`: `minimo` 4, `pequeno` 8, `intermediario` 12, `medio` 16, `grande` 24, `extra` 32. `Raios`: `pequeno` 8,
+  `medio` 12, `grande` 16, `extra` 24.
 
 ## 7. Molde de feature
 
@@ -204,8 +221,10 @@ Enums do domínio: `TipoLancamento` (receita, despesa), `Periodicidade` (mensal 
 
 ## 10. UI
 
-- Cor só do tema (`colorScheme` + `CoresDaMarca`); texto só do `textTheme` (+ `TipografiaDaMarca`). Em
+- Guia visual: docs/design.md (princípios, tokens, componentes e padrões de tela). Tela nova ou mudada segue o guia.
+- Cor só do tema (`colorScheme` + `CoresDaMarca` + `Tom`); texto só do `textTheme` (+ `TipografiaDaMarca`). Em
   `ui/features`, nada de `Color(...)`, `Colors.x`, `fontSize` ou `fontWeight`. Toda tela em claro e escuro.
+- Receita e despesa nunca só pela cor: ícone do tipo (`tipo.icone`) e sinal no valor.
 - Componente com texto não tem altura fixa: a fonte do sistema escala até 1,3×.
 - Aviso só por `mostrarErro`/`mostrarSucesso`; pergunta por `mostrarConfirmacao`; pop depois de await só pelo
   `fecharSeAtual`.
@@ -277,6 +296,8 @@ Um teste confere que cada regex barra o caso que deve.
   `test/apoio/telas.dart`.
 - O SQLite nativo funciona no `flutter test` do Windows (sqlite3 com build hooks), sem pacote extra.
 - Nada de `flutter build`/`flutter run` sem motivo (D16); o visual quem confere é o André, no emulador.
+- Prints sem emulador: test/visual/prints_test.dart (tag `visual`, pulada pelo dart_test.yaml no `flutter test` normal);
+  `flutter test test/visual --tags visual --run-skipped` grava em build/prints/ cada tela em claro e escuro, 1× e 1,3×.
 
 ## Log de decisões (ADR)
 
@@ -396,3 +417,11 @@ Um teste confere que cada regex barra o caso que deve.
   "reaproveita o `pendenciaDoValor` da nova recorrência" do ADR-027); lançamento, recorrência, pendências, meta e
   aporte usam o mesmo, sem mudar mensagem. Nova trava 11: uma feature não importa outra; o que duas usam mora no
   domínio ou em `utils/`.
+- ADR-030 (03/12) — Redesign, fundação (D18): direção visual em docs/design.md (índigo, fundo neutro frio, cartões sem
+  sombra, botões em pílula, fonte do sistema sem arquivo nem download). `ColorScheme.fromSeed` com os papéis principais
+  trocados por tons fixos (substitui a semente 0xFF2B5C8F do ADR-001) e temas de todos os widgets do Material no
+  `tema.dart`, para a tela não estilizar. `CoresDaMarca` ganha os fundos e a paleta do gráfico (sem verde e vermelho,
+  que significam receita e despesa); `Tom` junta frente e fundo. Componentes novos em `ui/core`: `CartaoSecao`,
+  `CabecalhoDeSecao`, `ValorEmDestaque`, `IconeDestacado`, `ItemDeLista`, `Etiqueta`, `EstadoVazio`, `SeletorDeTipo`
+  (repetido em 4 telas) e `CampoDeData` (repetido em 5); cada um nasce com pelo menos um uso e as telas restantes
+  migram na onda 2. Contratos antigos mantidos; `BotaoAcao` ganha `icone`, `CampoDecimal` mostra "R$ ".

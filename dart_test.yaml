@@ -1,0 +1,3 @@
+tags:
+  visual:
+    skip: 'Prints das telas, só sob pedido: flutter test --tags visual --run-skipped'

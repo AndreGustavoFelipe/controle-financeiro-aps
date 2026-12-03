@@ -25,7 +25,7 @@ class CampoRotulado extends StatelessWidget {
         : context.cores.aviso;
     final decoracao = InputDecorationTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Espacos.medio),
+      padding: const EdgeInsets.only(bottom: Espacos.medio + Espacos.minimo),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -81,6 +81,14 @@ class _Marca extends StatelessWidget {
       padding: const EdgeInsets.only(top: Espacos.minimo),
       child: Row(
         children: [
+          Icon(
+            pendencia.bloqueia
+                ? Icons.error_outline
+                : Icons.warning_amber_outlined,
+            size: 16,
+            color: cor,
+          ),
+          const SizedBox(width: Espacos.pequeno),
           Expanded(
             child: Text(
               pendencia.mensagem,

@@ -111,8 +111,10 @@ class _CorpoState extends State<_Corpo> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go(Rotas.orcamento),
               ),
-            if (vm.mesPronto && vm.despesasPorCategoria.isNotEmpty)
+            if (vm.mesPronto && vm.despesasPorCategoria.isNotEmpty) ...[
+              const SizedBox(height: Espacos.medio),
               _DespesasPorCategoria(vm),
+            ],
           ],
         ),
       ),
@@ -126,22 +128,11 @@ class _Saldo extends StatelessWidget {
   final Decimal saldo;
 
   @override
-  Widget build(final BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(Espacos.medio),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Saldo atual', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: Espacos.pequeno),
-          Text(
-            formatarMoeda(saldo),
-            style: context.tipografia.valorGrande.copyWith(
-              color: saldo < Decimal.zero ? context.cores.despesa : null,
-            ),
-          ),
-        ],
-      ),
+  Widget build(final BuildContext context) => CartaoSecao(
+    child: ValorEmDestaque(
+      rotulo: 'Saldo atual',
+      valor: saldo,
+      tom: saldo < Decimal.zero ? Tom.despesa : null,
     ),
   );
 }
@@ -173,29 +164,13 @@ class _DespesasPorCategoria extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
-    final paleta = [
-      esquema.primary,
-      esquema.tertiary,
-      context.cores.aviso,
-      context.cores.receita,
-      esquema.secondary,
-      context.cores.despesa,
-      esquema.outline,
-      esquema.onSurfaceVariant,
-    ];
+    final paleta = context.paletaDoGrafico;
     Color corDe(final int indice) => paleta[indice % paleta.length];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Espacos.medio),
+    return CartaoSecao(
+      titulo: 'Despesas por categoria',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: Espacos.medio),
-          Text(
-            'Despesas por categoria',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: Espacos.medio),
           // A legenda abaixo diz o mesmo em texto para o leitor de tela.
           ExcludeSemantics(
             child: SizedBox(

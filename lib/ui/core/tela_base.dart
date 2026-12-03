@@ -24,9 +24,23 @@ class TelaBase extends StatelessWidget {
         children: [
           Expanded(child: child),
           if (rodape case final rodape?)
-            Padding(
-              padding: const EdgeInsets.all(Espacos.medio),
-              child: rodape,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Espacos.medio,
+                  Espacos.intermediario,
+                  Espacos.medio,
+                  Espacos.medio,
+                ),
+                child: rodape,
+              ),
             ),
         ],
       ),

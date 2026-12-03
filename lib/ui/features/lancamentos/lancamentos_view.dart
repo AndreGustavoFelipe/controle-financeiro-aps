@@ -26,11 +26,11 @@ class _Corpo extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final vm = context.watch<LancamentosViewModel>();
-    final textos = Theme.of(context).textTheme;
     return TelaBase(
       titulo: 'Lançamentos',
       rodape: BotaoAcao(
         rotulo: 'Novo lançamento',
+        icone: Icons.add,
         onPressed: () => _abrir(context, vm, Rotas.novoLancamento),
       ),
       child: ConteudoOuErro(
@@ -43,17 +43,20 @@ class _Corpo extends StatelessWidget {
             const _Filtros(),
             Expanded(
               child: vm.itens.isEmpty
-                  ? Center(
-                      child: Text(
-                        vm.filtrando
-                            ? 'Nenhum lançamento neste filtro'
-                            : 'Nenhum lançamento',
-                        style: textos.bodyLarge,
-                      ),
+                  ? EstadoVazio(
+                      icone: Icons.receipt_long_outlined,
+                      titulo: vm.filtrando
+                          ? 'Nenhum lançamento neste filtro'
+                          : 'Nenhum lançamento',
+                      mensagem: vm.filtrando
+                          ? 'Mude o período ou a categoria.'
+                          : 'Registre sua primeira receita ou despesa.',
                     )
-                  : ListView.separated(
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: Espacos.pequeno,
+                      ),
                       itemCount: vm.itens.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (_, final i) => _Item(
                         vm.itens[i],
                         aoTocar: () => _abrir(
@@ -172,19 +175,21 @@ class _Item extends StatelessWidget {
         ? '+${formatarMoeda(lancamento.valor)}'
         : formatarMoeda(-lancamento.valor);
     final data = formatarData(lancamento.dataLancamento);
-    return ListTile(
-      title: Text(categoria.nome),
-      subtitle: Text(switch (lancamento.descricao) {
+    return ItemDeLista(
+      titulo: categoria.nome,
+      subtitulo: switch (lancamento.descricao) {
         final descricao? => '$data · $descricao',
         null => data,
-      }),
-      trailing: Text(
+      },
+      icone: categoria.tipo.icone,
+      tom: categoria.tipo.tom,
+      fim: Text(
         valor,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        style: context.tipografia.valor.copyWith(
           color: receita ? context.cores.receita : context.cores.despesa,
         ),
       ),
-      onTap: aoTocar,
+      aoTocar: aoTocar,
     );
   }
 }

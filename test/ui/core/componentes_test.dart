@@ -1,7 +1,10 @@
+import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/domain/model/pendencia.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/helper/tema.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Campo { valor }
@@ -13,6 +16,8 @@ Widget _tela({required final Widget child, final Widget? rodape}) =>
     );
 
 void main() {
+  setUpAll(() => initializeDateFormatting('pt_BR'));
+
   testWidgets('o toque no botão apagado avisa a VM e rola até o campo', (
     final tester,
   ) async {
@@ -148,5 +153,176 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await resposta, isTrue);
+  });
+
+  testWidgets('o botão com ícone mostra o ícone antes do rótulo', (
+    final tester,
+  ) async {
+    await tester.pumpWidget(
+      _tela(
+        rodape: BotaoAcao(
+          rotulo: 'Novo lançamento',
+          icone: Icons.add,
+          onPressed: () {},
+        ),
+        child: const SizedBox.shrink(),
+      ),
+    );
+
+    expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(
+      tester.getCenter(find.byIcon(Icons.add)).dx,
+      lessThan(tester.getCenter(find.text('Novo lançamento')).dx),
+    );
+  });
+
+  testWidgets('CampoDeData abre o calendário e devolve a data', (
+    final tester,
+  ) async {
+    DateTime? escolhida;
+    await tester.pumpWidget(
+      _tela(
+        child: CampoDeData(
+          data: null,
+          abrirEm: DateTime(2026, 12, 3),
+          textoVazio: 'Sem prazo',
+          aoEscolher: (final data) => escolhida = data,
+        ),
+      ),
+    );
+    expect(find.text('Sem prazo'), findsOneWidget);
+
+    await tester.tap(find.byType(CampoDeData));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(escolhida, DateTime(2026, 12, 15));
+  });
+
+  testWidgets('CampoDeData sem data nem abrirEm não abre o calendário', (
+    final tester,
+  ) async {
+    await tester.pumpWidget(
+      _tela(child: CampoDeData(data: null, aoEscolher: (_) {})),
+    );
+
+    await tester.tap(find.byType(CampoDeData));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DatePickerDialog), findsNothing);
+  });
+
+  testWidgets('CampoDeData com aoLimpar mostra o X que limpa', (
+    final tester,
+  ) async {
+    var limpou = false;
+    await tester.pumpWidget(
+      _tela(
+        child: CampoDeData(
+          data: DateTime(2026, 12, 3),
+          aoEscolher: (_) {},
+          aoLimpar: () => limpou = true,
+          rotuloLimpar: 'Sem prazo',
+        ),
+      ),
+    );
+    expect(find.text('03/12/2026'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sem prazo'));
+
+    expect(limpou, isTrue);
+  });
+
+  testWidgets('SeletorDeTipo devolve o tipo tocado', (final tester) async {
+    TipoLancamento? escolhido;
+    await tester.pumpWidget(
+      _tela(
+        child: SeletorDeTipo(
+          tipo: TipoLancamento.despesa,
+          aoMudar: (final tipo) => escolhido = tipo,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Receita'));
+
+    expect(escolhido, TipoLancamento.receita);
+  });
+
+  testWidgets('SeletorDeTipo no plural mostra os rótulos no plural', (
+    final tester,
+  ) async {
+    await tester.pumpWidget(
+      _tela(
+        child: SeletorDeTipo(
+          tipo: TipoLancamento.receita,
+          plural: true,
+          aoMudar: (_) {},
+        ),
+      ),
+    );
+
+    expect(find.text('Despesas'), findsOneWidget);
+    expect(find.text('Receitas'), findsOneWidget);
+  });
+
+  testWidgets('EstadoVazio chama a ação do botão', (final tester) async {
+    var agiu = false;
+    await tester.pumpWidget(
+      _tela(
+        child: EstadoVazio(
+          icone: Icons.receipt_long_outlined,
+          titulo: 'Nenhum lançamento',
+          mensagem: 'Registre o primeiro gasto do mês.',
+          rotuloDaAcao: 'Novo lançamento',
+          aoAgir: () => agiu = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Novo lançamento'));
+
+    expect(agiu, isTrue);
+  });
+
+  testWidgets('ValorEmDestaque mostra o rótulo e o valor formatado', (
+    final tester,
+  ) async {
+    await tester.pumpWidget(
+      _tela(
+        child: ValorEmDestaque(
+          rotulo: 'Saldo do mês',
+          valor: Decimal.parse('1234.5'),
+          tom: Tom.receita,
+          icone: Icons.south_west,
+        ),
+      ),
+    );
+
+    expect(find.text('Saldo do mês'), findsOneWidget);
+    expect(find.text(r'R$ 1.234,50'), findsOneWidget);
+  });
+
+  testWidgets('ItemDeLista chama aoTocar', (final tester) async {
+    var tocou = false;
+    await tester.pumpWidget(
+      _tela(
+        child: ItemDeLista(
+          titulo: 'Mercado',
+          subtitulo: '03/12/2026',
+          icone: Icons.north_east,
+          tom: Tom.despesa,
+          fim: const Etiqueta(texto: 'Desativada'),
+          aoTocar: () => tocou = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Mercado'));
+
+    expect(tocou, isTrue);
+    expect(find.text('Desativada'), findsOneWidget);
   });
 }

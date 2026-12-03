@@ -1,4 +1,5 @@
-import 'package:controle_financeiro/ui/helper/espacos.dart';
+import 'package:controle_financeiro/ui/core/estado_vazio.dart';
+import 'package:controle_financeiro/ui/helper/tema.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ConteudoOuErro extends StatelessWidget {
@@ -18,25 +19,12 @@ class ConteudoOuErro extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     if (erro case final erro?) {
-      return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Espacos.grande),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                erro,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const SizedBox(height: Espacos.medio),
-              OutlinedButton(
-                onPressed: aoTentarDeNovo,
-                child: const Text('Tentar de novo'),
-              ),
-            ],
-          ),
-        ),
+      return EstadoVazio(
+        icone: Icons.error_outline,
+        tom: Tom.bloqueio,
+        titulo: erro,
+        rotuloDaAcao: 'Tentar de novo',
+        aoAgir: aoTentarDeNovo,
       );
     }
     if (!pronto) {

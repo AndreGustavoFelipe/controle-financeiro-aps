@@ -1,4 +1,3 @@
-import 'package:controle_financeiro/ui/helper/espacos.dart';
 import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,13 +13,15 @@ class BarraDeProgresso extends StatelessWidget {
   final Color cor;
   final String rotulo;
 
+  static const double _altura = 10;
+
   @override
   Widget build(final BuildContext context) => LinearProgressIndicator(
     value: _fracao(percentual),
     color: cor,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-    minHeight: Espacos.pequeno,
-    borderRadius: BorderRadius.circular(Espacos.minimo),
+    minHeight: _altura,
+    borderRadius: BorderRadius.circular(_altura / 2),
     semanticsLabel: rotulo,
   );
 

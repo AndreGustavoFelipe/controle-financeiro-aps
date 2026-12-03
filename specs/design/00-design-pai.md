@@ -19,7 +19,8 @@ só muda quando a tela precisa de um estado de apresentação que ainda não exi
 - `flutter analyze` limpo e `flutter test` verde, incluindo test/acessibilidade_test.dart (contraste de
   4,5:1, área de toque, rótulos) e a fonte do sistema em 1,3×. Toda tela em claro e escuro.
 - Comentários: a regra do CLAUDE.md, à risca.
-- Não fazer commit, não trocar de branch. `flutter build`/`flutter run` e o emulador: só a fundação
+- Não fazer commit, não trocar de branch. Emulador: proibido; só sobe quando o André pedir (03/12). Conferência
+  visual por prints gerados em teste de widget (PNG em build/prints/). `flutter build`: só a fundação
   (onda 1) e a pai (onda 3).
 
 ## Ondas
@@ -42,8 +43,8 @@ só muda quando a tela precisa de um estado de apresentação que ainda não exi
    deve quebrar por texto ou estrutura que mudou: lista no relatório (nome do teste e o que mudou); a pai
    corrige na onda 3. Verificação: `flutter analyze` no projeto (erro só em pasta de outra sessão não é
    seu: reporte) e `flutter test test/ui/features/<suas pastas>`.
-3. Integração (pai): testes compartilhados, consolidação dos componentes privados, revisão geral, build com
-   dados de exemplo e conferência visual no emulador, correções, commit.
+3. Integração (pai): testes compartilhados, consolidação dos componentes privados, revisão geral, prints por teste com
+   dados de exemplo e conferência visual (sem emulador), correções, commit.
 
 ## Como cada sessão trabalha
 

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:controle_financeiro/domain/model/pendencia.dart';
 import 'package:controle_financeiro/ui/core/campo_rotulado.dart';
-import 'package:controle_financeiro/ui/helper/espacos.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BotaoAcao extends StatelessWidget {
@@ -12,6 +11,7 @@ class BotaoAcao extends StatelessWidget {
     this.ocupado = false,
     this.bloqueio,
     this.aoBloqueado,
+    this.icone,
     super.key,
   });
 
@@ -20,12 +20,14 @@ class BotaoAcao extends StatelessWidget {
   final bool ocupado;
   final Pendencia? bloqueio;
   final VoidCallback? aoBloqueado;
+  final IconData? icone;
 
   @override
   Widget build(final BuildContext context) {
     final bloqueio = this.bloqueio;
     final esquema = Theme.of(context).colorScheme;
-    return FilledButton(
+    final icone = this.icone;
+    return FilledButton.icon(
       onPressed: ocupado
           ? null
           : bloqueio != null
@@ -40,19 +42,15 @@ class BotaoAcao extends StatelessWidget {
               backgroundColor: esquema.surfaceContainerHighest,
               foregroundColor: esquema.onSurfaceVariant,
             ),
-      child: ocupado
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: Espacos.pequeno),
-                Flexible(child: Text(rotulo)),
-              ],
+      icon: ocupado
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Text(rotulo),
+          : icone == null
+          ? null
+          : Icon(icone),
+      label: Text(rotulo),
     );
   }
 

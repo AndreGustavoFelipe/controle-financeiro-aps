@@ -34,6 +34,7 @@ Fale com o André só o essencial, curto, sem enrolação.
 - Só compila quando necessário: nada de `flutter build` nem `flutter run` sem motivo; `flutter analyze` e
   `flutter test` continuam obrigatórios; build_runner só quando mexer em código gerado.
 - Git: só commit local. Push só quando o André pedir.
+- Emulador: desligado. Só liga quando o André pedir (03/12).
 
 ## Vigia
 

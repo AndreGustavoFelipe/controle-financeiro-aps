@@ -181,3 +181,10 @@ Resposta: A (André, 03/12): "o projeto subiu corretamente, mas agora preciso qu
   depois implementa; o guia fica em docs/design.md.
 - 03/12 — D16 no redesign. Conferir design exige ver a tela. Seguida: build de depuração com dados de
   exemplo na fundação e na integração, com prints pelo adb.
+- 03/12 — emulador (André): "desliga o emulador. Só ligue quando eu pedir." Desligado; a fundação tinha ligado às 07:01 e foi avisada. Conferência visual do redesign passa a ser por prints gerados em teste de widget (PNG em build/prints/), sem emulador.
+- 03/12 — fundação do redesign (design-base, revisor APROVADO). Quadro de design privado: https://claude.ai/artifact/8rR2EsU6QYUUANzPKiXmJN. Decididas lá:
+  fonte do sistema (Inter exigiria download ou pacote); paleta índigo #4338CA com fundo frio e cartões sem
+  sombra (contraste 4,5:1 testado); gráfico com 8 cores fixas fora do verde/vermelho (categoria de despesa
+  não parece receita); padrões repetidos (tipo 4×, data 5×) viraram componente já, com um uso cada, e a onda 2
+  migra o resto; barra de abas limita a escala de fonte a 1,1× (o resto escala até 1,3×) para "Lançamentos"
+  não quebrar; conferência visual por prints de teste (test/visual, tag `visual`, 76 PNG em build/prints).

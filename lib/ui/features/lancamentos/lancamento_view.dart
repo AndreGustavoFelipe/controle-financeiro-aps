@@ -1,5 +1,4 @@
 import 'package:controle_financeiro/config/dependencies.dart';
-import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
@@ -123,18 +122,7 @@ class _FormularioState extends State<_Formulario> {
       children: [
         CampoRotulado(
           rotulo: 'Tipo',
-          child: SegmentedButton<TipoLancamento>(
-            segments: [
-              for (final tipo in const [
-                TipoLancamento.despesa,
-                TipoLancamento.receita,
-              ])
-                ButtonSegment(value: tipo, label: Text(tipo.rotulo)),
-            ],
-            selected: {vm.tipo},
-            onSelectionChanged: (final escolhidos) =>
-                vm.alterarTipo(escolhidos.first),
-          ),
+          child: SeletorDeTipo(tipo: vm.tipo, aoMudar: vm.alterarTipo),
         ),
         CampoRotulado(
           rotulo: 'Valor',
@@ -147,18 +135,7 @@ class _FormularioState extends State<_Formulario> {
         ),
         CampoRotulado(
           rotulo: 'Data',
-          child: Semantics(
-            button: true,
-            child: InkWell(
-              onTap: () => _escolherData(context, vm),
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  suffixIcon: Icon(Icons.calendar_today_outlined),
-                ),
-                child: Text(formatarData(vm.data)),
-              ),
-            ),
-          ),
+          child: CampoDeData(data: vm.data, aoEscolher: vm.alterarData),
         ),
         CampoRotulado(
           rotulo: 'Categoria',
@@ -196,18 +173,5 @@ class _FormularioState extends State<_Formulario> {
         ),
       ],
     );
-  }
-
-  Future<void> _escolherData(
-    final BuildContext context,
-    final LancamentoViewModel vm,
-  ) async {
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: vm.data,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (escolhida != null) vm.alterarData(escolhida);
   }
 }

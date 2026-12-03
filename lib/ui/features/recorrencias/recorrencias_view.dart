@@ -96,7 +96,6 @@ class _Item extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final (:recorrencia, :categoria) = item;
-    final tema = Theme.of(context);
     final receita = categoria.tipo == TipoLancamento.receita;
     return ListTile(
       isThreeLine: true,
@@ -124,12 +123,7 @@ class _Item extends StatelessWidget {
               onPressed: ocupado ? null : aoEncerrar,
               child: const Text('Encerrar'),
             )
-          : Text(
-              'Encerrada',
-              style: tema.textTheme.labelLarge?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-            ),
+          : const Etiqueta(texto: 'Encerrada'),
     );
   }
 }

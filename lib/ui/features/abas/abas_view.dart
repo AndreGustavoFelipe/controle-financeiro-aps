@@ -9,35 +9,51 @@ class AbasView extends StatelessWidget {
   @override
   Widget build(final BuildContext context) => Scaffold(
     body: navegacao,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: navegacao.currentIndex,
-      onDestinationSelected: (final aba) => navegacao.goBranch(
-        aba,
-        initialLocation: aba == navegacao.currentIndex,
+    bottomNavigationBar: DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
       ),
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.dashboard_outlined),
-          selectedIcon: Icon(Icons.dashboard),
-          label: 'Painel',
+      // Em 1,3x "Lançamentos" quebraria no meio da palavra; o ícone continua
+      // dizendo qual é a aba.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.1,
+        child: NavigationBar(
+          selectedIndex: navegacao.currentIndex,
+          onDestinationSelected: (final aba) => navegacao.goBranch(
+            aba,
+            initialLocation: aba == navegacao.currentIndex,
+          ),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Painel',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Lançamentos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.pie_chart_outline),
+              selectedIcon: Icon(Icons.pie_chart),
+              label: 'Orçamento',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.savings_outlined),
+              selectedIcon: Icon(Icons.savings),
+              label: 'Metas',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.more_horiz),
+              selectedIcon: Icon(Icons.more_horiz),
+              label: 'Mais',
+            ),
+          ],
         ),
-        NavigationDestination(
-          icon: Icon(Icons.receipt_long_outlined),
-          selectedIcon: Icon(Icons.receipt_long),
-          label: 'Lançamentos',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.pie_chart_outline),
-          selectedIcon: Icon(Icons.pie_chart),
-          label: 'Orçamento',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.flag_outlined),
-          selectedIcon: Icon(Icons.flag),
-          label: 'Metas',
-        ),
-        NavigationDestination(icon: Icon(Icons.more_horiz), label: 'Mais'),
-      ],
+      ),
     ),
   );
 }

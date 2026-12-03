@@ -131,21 +131,13 @@ class _Item extends StatelessWidget {
   final VoidCallback aoDesativar;
 
   @override
-  Widget build(final BuildContext context) {
-    final tema = Theme.of(context);
-    return ListTile(
-      title: Text(categoria.nome),
-      trailing: categoria.ativa
-          ? TextButton(
-              onPressed: ocupado ? null : aoDesativar,
-              child: const Text('Desativar'),
-            )
-          : Text(
-              'Desativada',
-              style: tema.textTheme.labelLarge?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-            ),
-    );
-  }
+  Widget build(final BuildContext context) => ListTile(
+    title: Text(categoria.nome),
+    trailing: categoria.ativa
+        ? TextButton(
+            onPressed: ocupado ? null : aoDesativar,
+            child: const Text('Desativar'),
+          )
+        : const Etiqueta(texto: 'Desativada'),
+  );
 }
