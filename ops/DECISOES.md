@@ -210,3 +210,9 @@ sessão pequena só para ler o uso a cada 3 min e gravar com `vigia.py atualizar
   ordena, com teste); alertas no fim da tela (as etiquetas das categorias já avisam de cara); aportes
   vazios como `ItemDeLista`; Limites sem categoria de despesa mostra vazio com Salvar desligado; folha do
   aporte com Cancelar.
+- 03/12 — integração do redesign: consolidados em ui/core `ChipsDeCategoria`, `ValorComSinal` (era
+  `ValorDoTipo`, nome já usado no domínio), `TextoSecundario`, `ItemDaLegenda`, `LinhaDeProgresso`;
+  `CampoDecimal` ganhou `destaque` (campo de valor grande), `autofocus` e `textInputAction`. Ficaram
+  privados os de uso único (`CartaoComAcoes`, faixa de alerta, `CampoDeSenha`). Detalhe da meta fora da
+  `LinhaDeProgresso` (alinhamento pela base do valor). `ChipsDeCategoria` importa a classe `Categoria` do
+  drift: primeiro import de `data/` em `ui/core`, aceito pela §3 como modelo de UI.

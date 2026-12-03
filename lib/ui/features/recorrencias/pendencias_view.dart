@@ -36,7 +36,6 @@ class _Corpo extends StatelessWidget {
       vm.ignorar,
       aoOk: (_) => mostrarSucesso(context, 'Ocorrência ignorada.'),
     );
-    final tema = Theme.of(context);
     final ocupado = vm.confirmar.running || vm.ignorar.running;
     return TelaBase(
       titulo: 'Pendências',
@@ -53,12 +52,9 @@ class _Corpo extends StatelessWidget {
             : ListView(
                 padding: const EdgeInsets.all(Espacos.medio),
                 children: [
-                  Text(
+                  const TextoSecundario(
                     'Confirme para registrar o lançamento ou ignore se não '
                     'aconteceu.',
-                    style: tema.textTheme.bodyMedium?.copyWith(
-                      color: tema.colorScheme.onSurfaceVariant,
-                    ),
                   ),
                   for (final pendente in vm.pendentes) ...[
                     const SizedBox(height: Espacos.intermediario),
@@ -134,7 +130,7 @@ class _Cartao extends StatelessWidget {
             '${categoria.nome}',
         icone: categoria.tipo.icone,
         tom: categoria.tipo.tom,
-        fim: ValorDoTipo(valor: recorrencia.valor, tipo: categoria.tipo),
+        fim: ValorComSinal(valor: recorrencia.valor, tipo: categoria.tipo),
       ),
       acoes: [
         TextButton(
@@ -195,18 +191,14 @@ class _FolhaState extends State<_Folha> {
           children: [
             Text('Confirmar ocorrência', style: tema.textTheme.titleLarge),
             const SizedBox(height: Espacos.minimo),
-            Text(
-              widget.pendente.recorrencia.descricao,
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-            ),
+            TextoSecundario(widget.pendente.recorrencia.descricao),
             const SizedBox(height: Espacos.grande),
             CampoRotulado(
               rotulo: 'Valor',
               pendencia: vm.pendenciaDe(CampoOcorrencia.valor),
-              child: CampoDeValorEmDestaque(
+              child: CampoDecimal(
                 controller: _valor,
+                destaque: true,
                 aoMudar: (final valor) =>
                     vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
               ),

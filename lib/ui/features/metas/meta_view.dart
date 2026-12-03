@@ -74,7 +74,6 @@ class _Detalhe extends StatelessWidget {
   Widget build(final BuildContext context) {
     final vm = context.watch<MetaViewModel>();
     final meta = vm.meta!;
-    final tema = Theme.of(context);
     final prazo = meta.prazo;
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: Espacos.medio),
@@ -108,12 +107,7 @@ class _Detalhe extends StatelessWidget {
                   rotulo: meta.titulo,
                 ),
                 const SizedBox(height: Espacos.pequeno),
-                Text(
-                  'Meta de ${formatarMoeda(meta.valorAlvo)}',
-                  style: tema.textTheme.bodyMedium?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                TextoSecundario('Meta de ${formatarMoeda(meta.valorAlvo)}'),
                 const SizedBox(height: Espacos.intermediario),
                 Wrap(
                   spacing: Espacos.medio,
@@ -121,9 +115,9 @@ class _Detalhe extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (vm.falta > Decimal.zero)
-                      _ComIcone(
+                      TextoSecundario(
+                        'Faltam ${formatarMoeda(vm.falta)}',
                         icone: Icons.flag_outlined,
-                        texto: 'Faltam ${formatarMoeda(vm.falta)}',
                       )
                     else
                       const Etiqueta(
@@ -131,11 +125,11 @@ class _Detalhe extends StatelessWidget {
                         tom: Tom.receita,
                         icone: Icons.check_circle_outline,
                       ),
-                    _ComIcone(
-                      icone: Icons.event_outlined,
-                      texto: prazo == null
+                    TextoSecundario(
+                      prazo == null
                           ? 'Sem prazo'
                           : 'Prazo: ${formatarData(prazo)}',
+                      icone: Icons.event_outlined,
                     ),
                   ],
                 ),
@@ -169,32 +163,6 @@ class _Detalhe extends StatelessWidget {
                 style: context.tipografia.valor,
               ),
             ),
-      ],
-    );
-  }
-}
-
-class _ComIcone extends StatelessWidget {
-  const _ComIcone({required this.icone, required this.texto});
-
-  final IconData icone;
-  final String texto;
-
-  @override
-  Widget build(final BuildContext context) {
-    final tema = Theme.of(context);
-    final cor = tema.colorScheme.onSurfaceVariant;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icone, size: 16, color: cor),
-        const SizedBox(width: Espacos.minimo),
-        Flexible(
-          child: Text(
-            texto,
-            style: tema.textTheme.bodyMedium?.copyWith(color: cor),
-          ),
-        ),
       ],
     );
   }
@@ -235,11 +203,8 @@ class _FolhaState extends State<_Folha> {
             Text('Registrar aporte', style: tema.textTheme.titleLarge),
             if (meta != null && vm.falta > Decimal.zero) ...[
               const SizedBox(height: Espacos.minimo),
-              Text(
+              TextoSecundario(
                 'Faltam ${formatarMoeda(vm.falta)} para ${meta.titulo}',
-                style: tema.textTheme.bodyMedium?.copyWith(
-                  color: tema.colorScheme.onSurfaceVariant,
-                ),
               ),
             ],
             const SizedBox(height: Espacos.grande),
@@ -248,6 +213,7 @@ class _FolhaState extends State<_Folha> {
               pendencia: vm.pendenciaDe(CampoAporte.valor),
               child: CampoDecimal(
                 controller: _valor,
+                autofocus: true,
                 aoMudar: (final valor) =>
                     vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
               ),

@@ -143,7 +143,7 @@ class _Cartao extends StatelessWidget {
             'desde ${formatarData(recorrencia.dataInicio)}',
         icone: categoria.tipo.icone,
         tom: ativa ? categoria.tipo.tom : Tom.neutro,
-        fim: ValorDoTipo(
+        fim: ValorComSinal(
           valor: recorrencia.valor,
           tipo: categoria.tipo,
           apagado: !ativa,

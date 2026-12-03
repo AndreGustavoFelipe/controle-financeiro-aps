@@ -38,10 +38,24 @@ void main() {
     await tester.enterText(campos.at(0), 'Ana');
     await tester.enterText(campos.at(1), 'ana@exemplo.com');
     await tester.enterText(campos.at(2), 'segredo');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
     await tester.pumpAndSettle();
+  }
+
+  Future<void> escolherCategoria(
+    final WidgetTester tester,
+    final String nome,
+  ) async {
+    final chip = find.widgetWithText(ChoiceChip, nome);
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
   }
 
   Future<void> abrirAba(final WidgetTester tester, final String aba) async {
@@ -100,10 +114,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('01/12/2026'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, '42,50');
-    await tester.tap(find.byType(DropdownButtonFormField<int>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Alimentação').last);
-    await tester.pumpAndSettle();
+    await escolherCategoria(tester, 'Alimentação');
     await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
     await tester.pumpAndSettle();
 
@@ -122,7 +133,8 @@ void main() {
     expect(find.text('Alimentação'), findsOneWidget);
     expect(find.text('R\$ 42,50 · 100,0%'), findsOneWidget);
 
-    await tester.tap(find.text('Ver análise de gastos'));
+    await tester.ensureVisible(find.text('Ver análise'));
+    await tester.tap(find.text('Ver análise'));
     await tester.pumpAndSettle();
     expect(find.text('Comparação com o mês anterior'), findsOneWidget);
     expect(find.text('Sem base de comparação'), findsOneWidget);
@@ -137,6 +149,8 @@ void main() {
     await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byTooltip('Mês anterior'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Mês anterior'));
     await tester.pumpAndSettle();
     expect(find.text('novembro de 2026'), findsOneWidget);
@@ -178,10 +192,7 @@ void main() {
       await tester.tap(find.text('Novo lançamento'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '80');
-      await tester.tap(find.byType(DropdownButtonFormField<int>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Alimentação').last);
-      await tester.pumpAndSettle();
+      await escolherCategoria(tester, 'Alimentação');
       await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
       await tester.pumpAndSettle();
       expect(
@@ -195,6 +206,12 @@ void main() {
       await abrirAba(tester, 'Orçamento');
       expect(find.text(r'R$ 80,00 de R$ 100,00'), findsNWidgets(2));
       expect(find.text('Alertas do mês'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('O total do mês atingiu 80% do limite'),
+        find.byType(ListView),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Alimentação atingiu 80% do limite'), findsOneWidget);
       expect(find.text('O total do mês atingiu 80% do limite'), findsOneWidget);
 
@@ -239,13 +256,15 @@ void main() {
     expect(find.text(r'-R$ 10,00'), findsOneWidget);
     expect(find.text(r'-R$ 20,00'), findsOneWidget);
 
-    await tester.tap(find.byType(DropdownButtonFormField<int?>));
+    await tester.tap(find.text('Todas as categorias'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Alimentação').last);
+    expect(find.text('Filtrar por categoria'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Alimentação'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     expect(find.text(r'-R$ 20,00'), findsNothing);
     expect(find.text(r'-R$ 10,00'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Alimentação'), findsOneWidget);
 
     await tester.tap(find.text(r'-R$ 10,00'));
     await tester.pumpAndSettle();
@@ -380,14 +399,9 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
     await tester.pumpAndSettle();
     expect(find.text('Informe a descrição'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, 500));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<int>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Moradia').last);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), 'Aluguel');
-    await tester.enterText(find.byType(TextField).at(1), '1.200');
+    await escolherCategoria(tester, 'Moradia');
+    await tester.enterText(find.byType(TextField).at(0), '1.200');
+    await tester.enterText(find.byType(TextField).at(1), 'Aluguel');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
     await tester.pumpAndSettle();
@@ -401,12 +415,13 @@ void main() {
 
     await tester.tap(find.text('Pendências'));
     await tester.pumpAndSettle();
-    expect(find.text('01/12/2026 · Moradia'), findsOneWidget);
-    await tester.tap(find.text('Aluguel'));
+    expect(find.text('Prevista para 01/12/2026 · Moradia'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirmar'));
     await tester.pumpAndSettle();
+    expect(find.text('Confirmar ocorrência'), findsOneWidget);
     expect(find.text('1.200,00'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '1.250,90');
-    await tester.tap(find.widgetWithText(FilledButton, 'Confirmar'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirmar').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Ocorrência confirmada.'), findsOneWidget);

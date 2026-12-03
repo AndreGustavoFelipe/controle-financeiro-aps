@@ -2,7 +2,6 @@ import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/domain/enums/periodicidade.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/recorrencias/nova_recorrencia_view_model.dart';
-import 'package:controle_financeiro/ui/features/recorrencias/partes_da_recorrencia.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -95,8 +94,9 @@ class _CorpoState extends State<_Corpo> {
         CampoRotulado(
           rotulo: 'Valor',
           pendencia: vm.pendenciaDe(CampoRecorrencia.valor),
-          child: CampoDeValorEmDestaque(
+          child: CampoDecimal(
             controller: _valor,
+            destaque: true,
             aoMudar: (final valor) =>
                 vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
           ),

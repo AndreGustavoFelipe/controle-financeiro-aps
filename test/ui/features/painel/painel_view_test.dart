@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/config/router.dart';
 import 'package:controle_financeiro/data/local/app_database.dart';
+import 'package:controle_financeiro/data/services/analise_service.dart';
+import 'package:controle_financeiro/data/services/sessao_service.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/main.dart';
+import 'package:controle_financeiro/ui/features/painel/painel_view_model.dart';
 import 'package:decimal/decimal.dart';
 import 'package:drift/native.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +18,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../../apoio/conta.dart';
 import '../../../apoio/lancamentos.dart';
 import '../../../apoio/telas.dart';
+
+class _AnaliseQueEspera extends AnaliseService {
+  _AnaliseQueEspera(final AppDatabase db, final SessaoService sessao)
+    : super(
+        lancamentos: db.lancamentoDao,
+        categorias: db.categoriaDao,
+        alertas: db.alertaDao,
+        sessao: sessao,
+        agora: () => agoraFixo,
+      );
+
+  Completer<void>? espera;
+
+  @override
+  Future<Painel> painel(final DateTime competencia) async {
+    await espera?.future;
+    return super.painel(competencia);
+  }
+}
 
 void main() {
   late AppDatabase db;
@@ -50,11 +75,7 @@ void main() {
       await orcamento.definirLimites(DateTime(2026, 12), {
         alimentacao.id: Decimal.parse('50'),
       });
-      await criarLancamentos(
-        db,
-        conta.sessao,
-        orcamento: orcamento,
-      ).registrar(
+      await criarLancamentos(db, conta.sessao, orcamento: orcamento).registrar(
         tipo: TipoLancamento.despesa,
         categoriaId: alimentacao.id,
         valor: Decimal.parse('42.5'),
@@ -155,5 +176,62 @@ void main() {
     );
     expect(find.text('-R\$ 42,50'), findsOneWidget);
     expect(find.text('R\$ 42,50 · 100,0%'), findsOneWidget);
+  });
+
+  testWidgets('mês só com receitas mostra o cartão sem despesas', (
+    final tester,
+  ) async {
+    await entrar(tester);
+    await tester.runAsync(() async {
+      final salario = await categoria(
+        db,
+        conta.sessao.usuarioId,
+        'Salário',
+        TipoLancamento.receita,
+      );
+      await criarLancamentos(db, conta.sessao).registrar(
+        tipo: TipoLancamento.receita,
+        categoriaId: salario.id,
+        valor: Decimal.parse('3000'),
+        data: DateTime(2026, 12, 1),
+      );
+    });
+    await abrirPainel(tester);
+
+    expect(find.text('R\$ 3.000,00'), findsNWidgets(2));
+    expect(find.text('R\$ 0,00'), findsOneWidget);
+    expect(find.text('Sem lançamentos neste mês'), findsNothing);
+    expect(find.text('Despesas por categoria'), findsOneWidget);
+    expect(find.text('Nenhuma despesa neste mês.'), findsOneWidget);
+    expect(find.byType(PieChart), findsNothing);
+  });
+
+  testWidgets('o saldo fica na tela enquanto o mês troca', (
+    final tester,
+  ) async {
+    final analise = _AnaliseQueEspera(db, conta.sessao);
+    await getIt.unregister<PainelViewModel>();
+    getIt.registerFactory<PainelViewModel>(
+      () => PainelViewModel(servico: analise, agora: () => agoraFixo),
+    );
+    await entrar(tester);
+    await lancarComAlerta(tester);
+    await abrirPainel(tester);
+    expect(find.text('-R\$ 42,50'), findsOneWidget);
+
+    final espera = analise.espera = Completer<void>();
+    await tester.tap(find.byTooltip('Mês anterior'));
+    await tester.pump();
+
+    expect(find.text('novembro de 2026'), findsOneWidget);
+    expect(find.text('Saldo atual'), findsOneWidget);
+    expect(find.text('-R\$ 42,50'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('2 alertas neste mês'), findsNothing);
+
+    espera.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('-R\$ 42,50'), findsOneWidget);
+    expect(find.text('Sem lançamentos neste mês'), findsOneWidget);
   });
 }

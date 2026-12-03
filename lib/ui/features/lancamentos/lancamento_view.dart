@@ -1,5 +1,4 @@
 import 'package:controle_financeiro/config/dependencies.dart';
-import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
@@ -163,12 +162,11 @@ class _Campos extends StatelessWidget {
           CampoRotulado(
             rotulo: 'Valor',
             pendencia: vm.pendenciaDe(CampoLancamento.valor),
-            child: _ValorGrande(
-              child: CampoDecimal(
-                controller: valor,
-                aoMudar: (final lido) =>
-                    vm.alterarValor(lido, vazio: valor.text.trim().isEmpty),
-              ),
+            child: CampoDecimal(
+              controller: valor,
+              destaque: true,
+              aoMudar: (final lido) =>
+                  vm.alterarValor(lido, vazio: valor.text.trim().isEmpty),
             ),
           ),
           CampoRotulado(
@@ -178,7 +176,7 @@ class _Campos extends StatelessWidget {
           CampoRotulado(
             rotulo: 'Categoria',
             pendencia: vm.pendenciaDe(CampoLancamento.categoria),
-            child: _ChipsDeCategoria(
+            child: ChipsDeCategoria(
               categorias: vm.categoriasDoTipo,
               escolhida: vm.categoriaId,
               aoEscolher: vm.alterarCategoria,
@@ -198,53 +196,4 @@ class _Campos extends StatelessWidget {
       ),
     );
   }
-}
-
-// O CampoDecimal desenha o texto, a dica e o "R$" em bodyLarge; trocar esse
-// estilo aqui deixa os três grandes sem mexer no componente.
-class _ValorGrande extends StatelessWidget {
-  const _ValorGrande({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(final BuildContext context) {
-    final tema = Theme.of(context);
-    return Theme(
-      data: tema.copyWith(
-        textTheme: tema.textTheme.copyWith(
-          bodyLarge: context.tipografia.valorMedio,
-        ),
-      ),
-      child: child,
-    );
-  }
-}
-
-class _ChipsDeCategoria extends StatelessWidget {
-  const _ChipsDeCategoria({
-    required this.categorias,
-    required this.escolhida,
-    required this.aoEscolher,
-  });
-
-  final List<Categoria> categorias;
-  final int? escolhida;
-  final ValueChanged<int> aoEscolher;
-
-  @override
-  Widget build(final BuildContext context) => Wrap(
-    spacing: Espacos.pequeno,
-    runSpacing: Espacos.pequeno,
-    children: [
-      for (final categoria in categorias)
-        ChoiceChip(
-          label: Text(
-            categoria.ativa ? categoria.nome : '${categoria.nome} (desativada)',
-          ),
-          selected: categoria.id == escolhida,
-          onSelected: (_) => aoEscolher(categoria.id),
-        ),
-    ],
-  );
 }

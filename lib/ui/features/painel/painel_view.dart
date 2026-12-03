@@ -195,7 +195,6 @@ class _DespesasPorCategoria extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final tema = Theme.of(context);
     final paleta = context.paletaDoGrafico;
     Color corDe(final int indice) => paleta[indice % paleta.length];
     return CartaoSecao(
@@ -205,12 +204,7 @@ class _DespesasPorCategoria extends StatelessWidget {
         child: const Text('Ver análise'),
       ),
       child: gastos.isEmpty
-          ? Text(
-              'Nenhuma despesa neste mês.',
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-            )
+          ? const TextoSecundario('Nenhuma despesa neste mês.')
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -240,58 +234,39 @@ class _DespesasPorCategoria extends StatelessWidget {
                 ),
                 const SizedBox(height: Espacos.medio),
                 for (final (indice, gasto) in gastos.indexed)
-                  _ItemDaLegenda(cor: corDe(indice), gasto: gasto),
+                  ItemDaLegenda(
+                    cor: corDe(indice),
+                    rotulo: gasto.categoria,
+                    fim: _ValorDaCategoria(gasto),
+                  ),
               ],
             ),
     );
   }
 }
 
-class _ItemDaLegenda extends StatelessWidget {
-  const _ItemDaLegenda({required this.cor, required this.gasto});
+class _ValorDaCategoria extends StatelessWidget {
+  const _ValorDaCategoria(this.gasto);
 
-  final Color cor;
   final GastoDaCategoria gasto;
 
   @override
   Widget build(final BuildContext context) {
     final tema = Theme.of(context);
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Espacos.minimo),
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: SizedBox.square(
-                dimension: 12,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
-                ),
-              ),
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: formatarMoeda(gasto.valor),
+            style: context.tipografia.valor,
+          ),
+          TextSpan(
+            text: ' · ${formatarPercentual(gasto.percentual)}',
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: tema.colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: Espacos.pequeno),
-            Expanded(
-              child: Text(gasto.categoria, style: tema.textTheme.bodyMedium),
-            ),
-            const SizedBox(width: Espacos.pequeno),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: formatarMoeda(gasto.valor),
-                    style: context.tipografia.valor,
-                  ),
-                  TextSpan(
-                    text: ' · ${formatarPercentual(gasto.percentual)}',
-                    style: tema.textTheme.bodySmall?.copyWith(
-                      color: tema.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

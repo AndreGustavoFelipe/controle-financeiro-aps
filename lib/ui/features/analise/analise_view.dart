@@ -77,7 +77,7 @@ class _Comparacao extends StatelessWidget {
   Widget build(final BuildContext context) => CartaoSecao(
     titulo: 'Comparação com o mês anterior',
     child: vm.comparacao.isEmpty
-        ? const _TextoSecundario('Sem despesas neste mês nem no anterior')
+        ? const TextoSecundario('Sem despesas neste mês nem no anterior')
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -157,7 +157,7 @@ class _Evolucao extends StatelessWidget {
     return CartaoSecao(
       titulo: 'Evolução dos últimos 6 meses',
       child: vm.evolucaoVazia
-          ? const _TextoSecundario('Sem lançamentos nestes 6 meses')
+          ? const TextoSecundario('Sem lançamentos nestes 6 meses')
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -170,13 +170,13 @@ class _Evolucao extends StatelessWidget {
                         spacing: Espacos.medio,
                         runSpacing: Espacos.minimo,
                         children: [
-                          _ItemDaLegenda(
-                            rotulo: 'Receitas',
+                          ItemDaLegenda(
                             cor: context.cores.receita,
+                            rotulo: 'Receitas',
                           ),
-                          _ItemDaLegenda(
-                            rotulo: 'Despesas',
+                          ItemDaLegenda(
                             cor: context.cores.despesa,
+                            rotulo: 'Despesas',
                           ),
                         ],
                       ),
@@ -322,45 +322,6 @@ class _GraficoDeBarras extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ItemDaLegenda extends StatelessWidget {
-  const _ItemDaLegenda({required this.rotulo, required this.cor});
-
-  final String rotulo;
-  final Color cor;
-
-  @override
-  Widget build(final BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      SizedBox.square(
-        dimension: 12,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
-        ),
-      ),
-      const SizedBox(width: Espacos.pequeno),
-      Text(rotulo, style: Theme.of(context).textTheme.bodySmall),
-    ],
-  );
-}
-
-class _TextoSecundario extends StatelessWidget {
-  const _TextoSecundario(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(final BuildContext context) {
-    final tema = Theme.of(context);
-    return Text(
-      texto,
-      style: tema.textTheme.bodyMedium?.copyWith(
-        color: tema.colorScheme.onSurfaceVariant,
       ),
     );
   }

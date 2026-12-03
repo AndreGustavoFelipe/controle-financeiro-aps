@@ -129,7 +129,7 @@ class _Filtros extends StatelessWidget {
           else
             InputChip(
               avatar: const Icon(Icons.sell_outlined),
-              label: Text(_nomeDa(categoria)),
+              label: Text(categoria.rotulo),
               onPressed: () => _escolherCategoria(context, vm),
               onDeleted: () => vm.alterarCategoria(null),
               deleteButtonTooltipMessage: 'Limpar categoria',
@@ -213,17 +213,10 @@ class _FolhaDeCategorias extends StatelessWidget {
                 const SizedBox(height: Espacos.grande),
                 CabecalhoDeSecao(titulo: tipo.rotuloPlural),
                 const SizedBox(height: Espacos.pequeno),
-                Wrap(
-                  spacing: Espacos.pequeno,
-                  runSpacing: Espacos.pequeno,
-                  children: [
-                    for (final categoria in doTipo)
-                      ChoiceChip(
-                        label: Text(_nomeDa(categoria)),
-                        selected: categoria.id == escolhida,
-                        onSelected: (_) => escolher(categoria.id),
-                      ),
-                  ],
+                ChipsDeCategoria(
+                  categorias: doTipo,
+                  escolhida: escolhida,
+                  aoEscolher: escolher,
                 ),
               ],
           ],
@@ -232,9 +225,6 @@ class _FolhaDeCategorias extends StatelessWidget {
     );
   }
 }
-
-String _nomeDa(final Categoria categoria) =>
-    categoria.ativa ? categoria.nome : '${categoria.nome} (desativada)';
 
 class _Grupo extends StatelessWidget {
   const _Grupo(this.grupo, {required this.primeiro, required this.aoTocar});
@@ -271,10 +261,6 @@ class _Item extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final (:lancamento, :categoria) = item;
-    final receita = categoria.tipo == TipoLancamento.receita;
-    final valor = receita
-        ? '+${formatarMoeda(lancamento.valor)}'
-        : formatarMoeda(-lancamento.valor);
     return ItemDeLista(
       titulo: categoria.nome,
       subtitulo: switch (lancamento.descricao) {
@@ -283,12 +269,7 @@ class _Item extends StatelessWidget {
       },
       icone: categoria.tipo.icone,
       tom: categoria.tipo.tom,
-      fim: Text(
-        valor,
-        style: context.tipografia.valor.copyWith(
-          color: receita ? context.cores.receita : context.cores.despesa,
-        ),
-      ),
+      fim: ValorComSinal(valor: lancamento.valor, tipo: categoria.tipo),
       aoTocar: aoTocar,
     );
   }

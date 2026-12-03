@@ -185,6 +185,55 @@ void main() {
         await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
         await fotografar(tester, 'novo_lancamento_pendencias_$sufixo');
       });
+
+      testWidgets('pendencias_confirmar_$sufixo', (final tester) async {
+        await prepararDemo(tester);
+        final router = await abrirApp(tester, brilho, escala);
+        router.go(Rotas.pendencias);
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Confirmar').first);
+        await fotografar(tester, 'pendencias_confirmar_$sufixo');
+      });
+
+      testWidgets('recorrencias_encerradas_$sufixo', (final tester) async {
+        await prepararDemo(tester);
+        await tester.runAsync(() async {
+          final ana = conta.sessao.usuarioId;
+          final recorrencias = criarRecorrencias(db, conta.sessao);
+          await recorrencias.cadastrar(
+            tipo: TipoLancamento.receita,
+            categoriaId: (await categoria(
+              db,
+              ana,
+              'Salário',
+              TipoLancamento.receita,
+            )).id,
+            descricao: 'Salário',
+            valor: Decimal.parse('5000'),
+            periodicidade: Periodicidade.mensal,
+            dataInicio: DateTime(2026, 11, 5),
+          );
+          final academia = await recorrencias.cadastrar(
+            tipo: TipoLancamento.despesa,
+            categoriaId: (await categoria(
+              db,
+              ana,
+              'Saúde',
+              TipoLancamento.despesa,
+            )).id,
+            descricao: 'Academia',
+            valor: Decimal.parse('120'),
+            periodicidade: Periodicidade.mensal,
+            dataInicio: DateTime(2026, 6, 10),
+          );
+          await recorrencias.encerrar(academia);
+        });
+        final router = await abrirApp(tester, brilho, escala);
+        router.go(Rotas.recorrencias);
+        await tester.pumpAndSettle();
+        expect(find.text('Encerradas'), findsOneWidget);
+        await fotografar(tester, 'recorrencias_encerradas_$sufixo');
+      });
     }
   }
 }

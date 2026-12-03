@@ -109,16 +109,21 @@ no escuro). Sombra só a do próprio Material em menu e diálogo.
 | `BotaoAcao(rotulo:, onPressed:, ocupado:, bloqueio:, aoBloqueado:, icone:)` | a ação principal, no rodapé (pílula, 52 de altura, largura toda). `icone` opcional à esquerda (ex.: `Icons.add` em "Novo lançamento"). Apagado mas tocável com `bloqueio` |
 | `ConteudoOuErro(pronto:, erro:, aoTentarDeNovo:, child:)` | toda tela que lê dados: indicador enquanto lê; erro como `EstadoVazio` de bloqueio com "Tentar de novo" |
 | `CampoRotulado(rotulo:, pendencia:, child:)` | todo campo de formulário (e grupo de escolha, como o `SeletorDeTipo`). Rótulo em cima; a pendência pinta a borda e mostra ícone + frase + (?) "Entenda" |
-| `CampoDecimal(controller:, aoMudar:)` | todo valor em dinheiro: já traz "R$ " e a dica "0,00" |
+| `CampoDecimal(controller:, aoMudar:, destaque:, autofocus:, textInputAction:)` | todo valor em dinheiro: já traz "R$ " e a dica "0,00". `destaque: true` põe texto, dica e "R$" no `valorMedio` (o valor principal do formulário: lançamento, recorrência, confirmação da ocorrência). `autofocus` abre com o teclado (folha do aporte); `textInputAction: next` pula de campo pelo teclado (Limites) |
+| `ChipsDeCategoria(categorias:, escolhida:, aoEscolher:)` | escolha da categoria num toque (formulários de lançamento e recorrência, filtro do histórico). A desativada aparece como "Nome (desativada)", pelo `categoria.rotulo` |
 | `CampoDeData(data:, aoEscolher:, abrirEm:, textoVazio:, aoLimpar:, rotuloLimpar:)` | toda data: abre o calendário em `data ?? abrirEm` (sem os dois, fica desligado). Com `aoLimpar` e data escolhida, o ícone vira um X com `rotuloLimpar` (ex.: prazo opcional: `textoVazio: 'Sem prazo'`, `rotuloLimpar: 'Sem prazo'`) |
 | `SeletorDeTipo(tipo:, aoMudar:, plural:)` | escolha entre Despesa e Receita (com ícone, largura toda). `plural: true` mostra "Despesas"/"Receitas" (filtro de lista) |
 | `SeletorDeMes(competencia:, aoAnterior:, aoProximo:)` | troca de mês: pílula com as setas e o mês no meio |
 | `BarraDeProgresso(percentual:, cor:, rotulo:)` | consumo do limite e progresso da meta (10 de altura, pontas redondas) |
+| `LinhaDeProgresso(titulo:, percentual:, cor:, rotulo:, corDoPercentual:, destaque:, espaco:)` | título à esquerda, percentual à direita (some quando nulo) e a `BarraDeProgresso` embaixo (Orçamento, Metas). `destaque` põe o percentual em `valorMedio` (total do mês); `espaco` é a distância até a barra |
 | `CartaoSecao(child:, titulo:, acao:, aoTocar:)` | agrupa um bloco da tela (resumo, gráfico, formulário curto). Com `titulo`, traz o `CabecalhoDeSecao` dentro; com `aoTocar`, o cartão inteiro é tocável |
 | `CabecalhoDeSecao(titulo:, acao:)` | título de um grupo fora de cartão (lista agrupada, "Alertas do mês"); `acao` à direita (ex.: `TextButton` "Ver tudo") |
 | `ValorEmDestaque(rotulo:, valor:, tamanho:, tom:, icone:)` | o número que responde a tela. `TamanhoDoValor.grande` (saldo, total) ou `.medio` (receitas e despesas lado a lado). `tom` pinta o valor (nulo = `onSurface`); `icone` põe um `IconeDestacado` pequeno antes do rótulo. O leitor lê rótulo e valor juntos |
 | `IconeDestacado(icone:, tom:, tamanho:)` | ícone num quadrado arredondado com o fundo do tom (40 por padrão). Decorativo: fora do leitor de tela |
 | `ItemDeLista(titulo:, subtitulo:, icone:, tom:, fim:, aoTocar:)` | linha de lista: `IconeDestacado` + título + subtítulo + `fim` (valor, etiqueta, botão). Tocável com `aoTocar` |
+| `ValorComSinal(valor:, tipo:, apagado:)` | valor de item de lista com sinal e cor do tipo ("+R$ 10,00" receita, "-R$ 10,00" despesa) em `tipografia.valor`; `apagado` deixa cinza o que não vale mais (recorrência encerrada) |
+| `TextoSecundario(texto, icone:)` | frase de apoio em `bodyMedium` `onSurfaceVariant` (dica, "Faltam R$ x", vazio dentro de cartão); com `icone`, um ícone pequeno antes (prazo da meta) |
+| `ItemDaLegenda(cor:, rotulo:, fim:)` | legenda de gráfico: bolinha da cor e rótulo. Sem `fim`, chave compacta em `bodySmall` (Análise); com `fim` (valor), linha de largura toda lida junto pelo leitor de tela (Painel) |
 | `Etiqueta(texto:, tom:, icone:)` | estado curto em pílula: "Desativada", "Encerrada", a faixa do alerta ("80% do limite" em aviso, "Limite atingido" em bloqueio) |
 | `EstadoVazio(icone:, titulo:, mensagem:, rotuloDaAcao:, aoAgir:, tom:)` | lista ou tela sem dados: ícone grande, frase curta, explicação e o botão que resolve |
 | `mostrarSucesso` / `mostrarErro` | aviso flutuante com ícone (nunca `SnackBar` na mão) |
@@ -140,7 +145,7 @@ Divider, indicadores de progresso, calendário.
   separa). Lista agrupada (por data, por estado) usa `CabecalhoDeSecao` entre os grupos. Lista curta de opções
   (Mais) pode ir dentro de um `CartaoSecao`.
 - **Item**: ícone pelo tipo (`tipo.icone`, `tipo.tom`), título = o que a pessoa reconhece (categoria, descrição),
-  subtítulo = data e detalhe, `fim` = valor com sinal e cor no estilo `tipografia.valor`, ou `Etiqueta`.
+  subtítulo = data e detalhe, `fim` = `ValorComSinal`, ou `Etiqueta`.
 - **Vazio**: `EstadoVazio` com o ícone da área, título curto ("Nenhum lançamento"), uma frase do que fazer
   e, se a ação principal não estiver no rodapé, o botão. Vazio por filtro diz que é o filtro ("Nenhum lançamento
   neste filtro") e oferece limpar.
@@ -160,7 +165,8 @@ Divider, indicadores de progresso, calendário.
 - **Mês**: `SeletorDeMes` logo abaixo do resumo (Painel) ou no topo (Orçamento, Análise), largura toda.
 - **Alerta dentro da tela**: `CartaoSecao` tocável com `ItemDeLista` de tom `aviso` (ícone + "3 alertas neste mês"
   + seta), levando à tela que resolve.
-- **Progresso**: título e `Etiqueta`/percentual na mesma linha, `BarraDeProgresso` embaixo, "R$ x de R$ y" abaixo.
+- **Progresso**: `LinhaDeProgresso` (título e percentual na mesma linha, a barra embaixo) e "R$ x de R$ y" abaixo,
+  com a `Etiqueta` da faixa quando houver.
 - **Bottom sheet**: `showModalBottomSheet` com `isScrollControlled` e `showDragHandle`; título `titleLarge`, conteúdo
   com padding `grande`; resultado pelo `Navigator.pop(ctx, valor)` (arquitetura §9).
 
@@ -173,8 +179,8 @@ Divider, indicadores de progresso, calendário.
   "Ver análise" como `acao` do cartão.
 - **Lançamentos**: filtros em chips; lista de `ItemDeLista` (ícone do tipo, categoria, data · descrição, valor com
   sinal); vazio com `EstadoVazio`; "Novo lançamento" com `Icons.add` no rodapé.
-- **Novo lançamento**: `SeletorDeTipo` no topo, Valor (`CampoDecimal` com R$), Data (`CampoDeData`), Categoria,
-  Descrição (opcional); "Salvar" no rodapé; excluir na AppBar quando edita.
+- **Novo lançamento**: `SeletorDeTipo` no topo, Valor (`CampoDecimal` em destaque), Data (`CampoDeData`), Categoria
+  (`ChipsDeCategoria`), Descrição (opcional); "Salvar" no rodapé; excluir na AppBar quando edita.
 
 ## 6. Conferência
 
@@ -182,6 +188,7 @@ Toda tela nova ou mudada: em claro e escuro, com fonte em 1,3×, teclado aberto,
 test/acessibilidade_test.dart confere contraste, área de toque e rótulo; o que falhar se corrige no tema ou no
 componente, não na tela. O emulador só sobe quando o André pedir; o visual se confere pelos prints de
 test/visual/prints_test.dart (todas as telas com os dados de exemplo, claro e escuro, fonte 1× e 1,3×, e as marcas
-de validação do novo lançamento, numa tela de 411×914 com Roboto e os ícones reais):
+de validação do novo lançamento, a folha de confirmar ocorrência e as recorrências ativas e encerradas juntas,
+numa tela de 411×914 com Roboto e os ícones reais):
 `flutter test test/visual --tags visual --run-skipped` grava os PNG em build/prints/ (fora do git). A tag `visual`
 fica pulada no `flutter test` normal (dart_test.yaml).

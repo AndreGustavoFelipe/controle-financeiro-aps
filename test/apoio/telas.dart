@@ -48,7 +48,7 @@ void registrarTelas(final AppDatabase db, final Conta conta) {
       () => MaisViewModel(servico: conta.conta, recorrencias: recorrencias),
     )
     ..registerFactory<LancamentosViewModel>(
-      () => LancamentosViewModel(servico: lancamentos),
+      () => LancamentosViewModel(servico: lancamentos, agora: () => agoraFixo),
     )
     ..registerFactoryParam<LancamentoViewModel, int?, void>(
       (final id, _) => LancamentoViewModel(
@@ -83,7 +83,8 @@ void registrarTelas(final AppDatabase db, final Conta conta) {
       () => CategoriasViewModel(servico: categorias),
     )
     ..registerFactoryParam<NovaCategoriaViewModel, TipoLancamento?, void>(
-      (final tipo, _) => NovaCategoriaViewModel(servico: categorias, tipo: tipo),
+      (final tipo, _) =>
+          NovaCategoriaViewModel(servico: categorias, tipo: tipo),
     )
     ..registerFactory<RecorrenciasViewModel>(
       () => RecorrenciasViewModel(servico: recorrencias),

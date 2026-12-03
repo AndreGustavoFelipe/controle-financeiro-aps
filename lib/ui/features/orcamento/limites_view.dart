@@ -93,18 +93,17 @@ class _Corpo extends StatelessWidget {
                       style: context.tipografia.tituloDeSecao,
                     ),
                     const SizedBox(height: Espacos.minimo),
-                    Text(
+                    const TextoSecundario(
                       'Deixe em branco a categoria sem limite.',
-                      style: textos.bodyMedium?.copyWith(
-                        color: tema.colorScheme.onSurfaceVariant,
-                      ),
                     ),
                     const SizedBox(height: Espacos.grande),
-                    for (final (:categoria, :limite) in vm.categorias)
+                    for (final (indice, (:categoria, :limite))
+                        in vm.categorias.indexed)
                       _CampoDoLimite(
                         key: ValueKey(categoria.id),
                         rotulo: categoria.nome,
                         inicial: limite,
+                        ultimo: indice == vm.categorias.length - 1,
                         pendencia: vm.pendenciaDe(
                           CampoLimites.limite,
                           id: categoria.id,
@@ -124,6 +123,7 @@ class _CampoDoLimite extends StatefulWidget {
   const _CampoDoLimite({
     required this.rotulo,
     required this.inicial,
+    required this.ultimo,
     required this.pendencia,
     required this.aoMudar,
     super.key,
@@ -131,6 +131,7 @@ class _CampoDoLimite extends StatefulWidget {
 
   final String rotulo;
   final Decimal? inicial;
+  final bool ultimo;
   final Pendencia? pendencia;
   final void Function(Decimal? valor, {required bool vazio}) aoMudar;
 
@@ -158,6 +159,9 @@ class _CampoDoLimiteState extends State<_CampoDoLimite> {
     pendencia: widget.pendencia,
     child: CampoDecimal(
       controller: _controle,
+      textInputAction: widget.ultimo
+          ? TextInputAction.done
+          : TextInputAction.next,
       aoMudar: (final valor) =>
           widget.aoMudar(valor, vazio: _controle.text.trim().isEmpty),
     ),

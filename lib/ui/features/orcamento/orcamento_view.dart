@@ -158,26 +158,12 @@ class _Total extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text('Total do mês', style: tipografia.tituloDeSecao),
-            ),
-            if (consumo.percentual case final percentual?)
-              Text(
-                formatarPercentual(percentual),
-                style: tipografia.valorMedio.copyWith(
-                  color: faixa == null
-                      ? Theme.of(context).colorScheme.onSurface
-                      : _corDa(context, faixa),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: Espacos.intermediario),
-        BarraDeProgresso(
+        LinhaDeProgresso(
+          titulo: Text('Total do mês', style: tipografia.tituloDeSecao),
           percentual: consumo.percentual,
           cor: _corDa(context, faixa),
+          corDoPercentual: faixa == null ? null : _corDa(context, faixa),
+          destaque: true,
           rotulo: 'Total do mês',
         ),
         const SizedBox(height: Espacos.intermediario),
@@ -200,25 +186,13 @@ class _ConsumoDaCategoria extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(nome, style: tema.textTheme.titleSmall)),
-            if (consumo.percentual case final percentual?)
-              Text(
-                formatarPercentual(percentual),
-                style: context.tipografia.valor.copyWith(
-                  color: faixa == null
-                      ? tema.colorScheme.onSurface
-                      : _corDa(context, faixa),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: Espacos.pequeno),
-        BarraDeProgresso(
+        LinhaDeProgresso(
+          titulo: Text(nome, style: tema.textTheme.titleSmall),
           percentual: consumo.percentual,
           cor: _corDa(context, faixa),
+          corDoPercentual: faixa == null ? null : _corDa(context, faixa),
           rotulo: nome,
+          espaco: Espacos.pequeno,
         ),
         const SizedBox(height: Espacos.pequeno),
         _GastoDoLimite(

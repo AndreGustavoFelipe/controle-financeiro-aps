@@ -1,3 +1,4 @@
+import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/domain/model/pendencia.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
@@ -324,5 +325,148 @@ void main() {
 
     expect(tocou, isTrue);
     expect(find.text('Desativada'), findsOneWidget);
+  });
+
+  testWidgets('CampoDecimal repassa foco e ação do teclado e, em destaque, '
+      'usa o estilo do valor', (final tester) async {
+    final controle = TextEditingController();
+    addTearDown(controle.dispose);
+    await tester.pumpWidget(
+      _tela(
+        child: CampoDecimal(
+          controller: controle,
+          aoMudar: (_) {},
+          destaque: true,
+          autofocus: true,
+          textInputAction: TextInputAction.next,
+        ),
+      ),
+    );
+
+    final campo = tester.widget<TextField>(find.byType(TextField));
+    expect(campo.autofocus, isTrue);
+    expect(campo.textInputAction, TextInputAction.next);
+    final contexto = tester.element(find.byType(TextField));
+    expect(
+      Theme.of(contexto).textTheme.bodyLarge?.fontSize,
+      contexto.tipografia.valorMedio.fontSize,
+    );
+  });
+
+  testWidgets('ChipsDeCategoria marca a escolhida e devolve o id tocado', (
+    final tester,
+  ) async {
+    int? escolhida;
+    await tester.pumpWidget(
+      _tela(
+        child: ChipsDeCategoria(
+          categorias: const [
+            Categoria(
+              id: 1,
+              usuarioId: 1,
+              nome: 'Mercado',
+              tipo: TipoLancamento.despesa,
+              ativa: true,
+            ),
+            Categoria(
+              id: 2,
+              usuarioId: 1,
+              nome: 'Academia',
+              tipo: TipoLancamento.despesa,
+              ativa: false,
+            ),
+          ],
+          escolhida: 1,
+          aoEscolher: (final id) => escolhida = id,
+        ),
+      ),
+    );
+
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Mercado'))
+          .selected,
+      isTrue,
+    );
+    await tester.tap(find.text('Academia (desativada)'));
+
+    expect(escolhida, 2);
+  });
+
+  testWidgets('ValorComSinal põe + na receita e - na despesa', (
+    final tester,
+  ) async {
+    await tester.pumpWidget(
+      _tela(
+        child: Column(
+          children: [
+            ValorComSinal(
+              valor: Decimal.parse('10'),
+              tipo: TipoLancamento.receita,
+            ),
+            ValorComSinal(
+              valor: Decimal.parse('10'),
+              tipo: TipoLancamento.despesa,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text(r'+R$ 10,00'), findsOneWidget);
+    expect(find.text(r'-R$ 10,00'), findsOneWidget);
+  });
+
+  testWidgets('LinhaDeProgresso mostra o percentual só quando há', (
+    final tester,
+  ) async {
+    await tester.pumpWidget(
+      _tela(
+        child: Column(
+          children: [
+            LinhaDeProgresso(
+              titulo: const Text('Mercado'),
+              percentual: Decimal.parse('80'),
+              cor: Colors.green,
+              rotulo: 'Mercado',
+            ),
+            const LinhaDeProgresso(
+              titulo: Text('Lazer'),
+              percentual: null,
+              cor: Colors.green,
+              rotulo: 'Lazer',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('80,0%'), findsOneWidget);
+    expect(find.byType(BarraDeProgresso), findsNWidgets(2));
+  });
+
+  testWidgets('TextoSecundario e ItemDaLegenda mostram o texto', (
+    final tester,
+  ) async {
+    await tester.pumpWidget(
+      _tela(
+        child: const Column(
+          children: [
+            TextoSecundario('Sem prazo', icone: Icons.event_outlined),
+            ItemDaLegenda(cor: Colors.indigo, rotulo: 'Receitas'),
+            ItemDaLegenda(
+              cor: Colors.indigo,
+              rotulo: 'Mercado',
+              fim: Text(r'R$ 10,00'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Sem prazo'), findsOneWidget);
+    expect(find.byIcon(Icons.event_outlined), findsOneWidget);
+    expect(find.text('Receitas'), findsOneWidget);
+    expect(find.text(r'R$ 10,00'), findsOneWidget);
   });
 }

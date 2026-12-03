@@ -80,11 +80,7 @@ class _Cartao extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final (:meta, :acumulado, :percentual) = item;
-    final tema = Theme.of(context);
-    final textos = tema.textTheme;
-    final secundario = textos.bodyMedium?.copyWith(
-      color: tema.colorScheme.onSurfaceVariant,
-    );
+    final textos = Theme.of(context).textTheme;
     final falta = faltaParaMeta(acumulado, meta.valorAlvo);
     final atingida = falta == Decimal.zero;
     final prazo = meta.prazo;
@@ -93,30 +89,24 @@ class _Cartao extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              IconeDestacado(
-                icone: Icons.flag_outlined,
-                tom: atingida ? Tom.receita : Tom.marca,
-              ),
-              const SizedBox(width: Espacos.intermediario),
-              Expanded(
-                child: Text(
-                  meta.titulo,
-                  style: textos.titleMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          LinhaDeProgresso(
+            titulo: Row(
+              children: [
+                IconeDestacado(
+                  icone: Icons.flag_outlined,
+                  tom: atingida ? Tom.receita : Tom.marca,
                 ),
-              ),
-              const SizedBox(width: Espacos.pequeno),
-              Text(
-                formatarPercentual(percentual),
-                style: context.tipografia.valor,
-              ),
-            ],
-          ),
-          const SizedBox(height: Espacos.intermediario),
-          BarraDeProgresso(
+                const SizedBox(width: Espacos.intermediario),
+                Expanded(
+                  child: Text(
+                    meta.titulo,
+                    style: textos.titleMedium,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
             percentual: percentual,
             cor: context.cores.progressoOk,
             rotulo: meta.titulo,
@@ -139,42 +129,16 @@ class _Cartao extends StatelessWidget {
                   icone: Icons.check_circle_outline,
                 )
               else
-                Text('Faltam ${formatarMoeda(falta)}', style: secundario),
+                TextoSecundario('Faltam ${formatarMoeda(falta)}'),
               if (prazo != null)
-                _ComIcone(
+                TextoSecundario(
+                  'Prazo: ${formatarData(prazo)}',
                   icone: Icons.event_outlined,
-                  texto: 'Prazo: ${formatarData(prazo)}',
                 ),
             ],
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ComIcone extends StatelessWidget {
-  const _ComIcone({required this.icone, required this.texto});
-
-  final IconData icone;
-  final String texto;
-
-  @override
-  Widget build(final BuildContext context) {
-    final tema = Theme.of(context);
-    final cor = tema.colorScheme.onSurfaceVariant;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icone, size: 16, color: cor),
-        const SizedBox(width: Espacos.minimo),
-        Flexible(
-          child: Text(
-            texto,
-            style: tema.textTheme.bodyMedium?.copyWith(color: cor),
-          ),
-        ),
-      ],
     );
   }
 }

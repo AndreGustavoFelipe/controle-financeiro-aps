@@ -111,7 +111,8 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 | `BotaoAcao(rotulo:, onPressed:, ocupado:, bloqueio:, aoBloqueado:, icone:)` | pílula de 52, largura toda no rodapé; `icone` opcional à esquerda; ocupado: progresso no botão e sem toque; com `bloqueio`: aparece apagado (`surfaceContainerHighest` com texto `onSurfaceVariant`, contraste de 4,5:1) mas tocável; o toque chama `aoBloqueado` e rola até o `CampoRotulado` cuja pendência é a do bloqueio (ADR-011) |
 | `ConteudoOuErro(pronto:, erro:, aoTentarDeNovo:, child:)` | erro como `EstadoVazio` de bloqueio com "Tentar de novo", senão o indicador de espera, senão o conteúdo |
 | `CampoRotulado(rotulo:, pendencia:, child:)` | rótulo fora do campo, fundido ao campo para o leitor de tela; borda, ícone e frase em `bloqueio` (vermelho) ou `aviso` (âmbar); (?) "Entenda" abre a explicação e as "Possíveis soluções" |
-| `CampoDecimal(controller:, aoMudar:)` | dinheiro: "R$ " no início e dica "0,00"; teclado numérico, só dígitos, ponto e vírgula; devolve `lerDecimal(texto)` |
+| `CampoDecimal(controller:, aoMudar:, destaque:, autofocus:, textInputAction:)` | dinheiro: "R$ " no início e dica "0,00"; teclado numérico, só dígitos, ponto e vírgula; devolve `lerDecimal(texto)`. `destaque` troca o `bodyLarge` pelo `valorMedio` (texto, dica e "R$"); `autofocus` e `textInputAction` vão direto ao `TextField` |
+| `ChipsDeCategoria(categorias:, escolhida:, aoEscolher:)` | `ChoiceChip` por categoria num `Wrap`; a extensão `RotuloDaCategoria` dá `categoria.rotulo` ("Nome (desativada)" quando desativada) (Lançamento, Lançamentos, Nova recorrência) |
 | `CampoDeData(data:, aoEscolher:, abrirEm:, textoVazio:, aoLimpar:, rotuloLimpar:)` | data por calendário (2000 a 2100) aberto em `data ?? abrirEm`; sem os dois, sem toque; com `aoLimpar` e data, o X com `rotuloLimpar` |
 | `SeletorDeTipo(tipo:, aoMudar:, plural:)` | Despesa/Receita em `SegmentedButton` de largura toda, com ícone; a extensão `AparenciaDoTipo` dá `tipo.icone` e `tipo.tom` |
 | `mostrarErro` / `mostrarSucesso` | SnackBar flutuante com ícone (erro em `errorContainer`, com fechar) |
@@ -119,12 +120,16 @@ Copiado da §5 da arquitetura, sem mudança de lógica.
 | `ouvirResultado` / `fecharSeAtual` | consumo único do resultado do Command; pop depois de await só se a rota é a da frente |
 | `SeletorDeMes(competencia:, aoAnterior:, aoProximo:)` | pílula com as setas "Mês anterior" e "Próximo mês" e o mês por extenso no meio (Painel, Orçamento, Análise) |
 | `BarraDeProgresso(percentual:, cor:, rotulo:)` | barra de 10 do percentual (`Decimal?`; nulo = vazia, acima de 100% fica cheia), com o rótulo para o leitor de tela (Orçamento, Metas, Meta) |
+| `LinhaDeProgresso(titulo:, percentual:, cor:, rotulo:, corDoPercentual:, destaque:, espaco:)` | `titulo` (widget) e `formatarPercentual` na mesma linha (o percentual some quando nulo; cor padrão `onSurface`), `BarraDeProgresso` embaixo (Orçamento, Metas) |
 | `CartaoSecao(child:, titulo:, acao:, aoTocar:, preenchimento:)` | cartão de um bloco da tela, com `CabecalhoDeSecao` opcional; tocável com `aoTocar` |
 | `CabecalhoDeSecao(titulo:, acao:)` | título de grupo (cabeçalho para o leitor de tela) com ação opcional à direita |
 | `ValorEmDestaque(rotulo:, valor:, tamanho:, tom:, icone:)` | rótulo + `formatarMoeda(valor)` em `valorGrande` ou `valorMedio`, lidos juntos |
 | `IconeDestacado(icone:, tom:, tamanho:)` | ícone decorativo num quadrado arredondado com as cores do `Tom` |
 | `ItemDeLista(titulo:, subtitulo:, icone:, tom:, fim:, aoTocar:)` | `ListTile` com `IconeDestacado`, título, subtítulo e o `fim` (valor, etiqueta, botão) |
 | `Etiqueta(texto:, tom:, icone:)` | estado curto em pílula com as cores do `Tom` |
+| `ValorComSinal(valor:, tipo:, apagado:)` | "+R$" na receita e "-R$" na despesa, em `tipografia.valor` com a cor do `tipo.tom`; `apagado` em `onSurfaceVariant` (Lançamentos, Recorrências, Pendências) |
+| `TextoSecundario(texto, icone:)` | `bodyMedium` em `onSurfaceVariant`; com `icone`, ícone de 16 antes (Painel, Análise, Metas, Meta, Pendências, Limites) |
+| `ItemDaLegenda(cor:, rotulo:, fim:)` | bolinha de 12 da cor + rótulo; sem `fim`, `bodySmall` compacto; com `fim`, linha de largura toda em `bodyMedium`, lida junto (`MergeSemantics`) (Painel, Análise) |
 | `EstadoVazio(icone:, titulo:, mensagem:, rotuloDaAcao:, aoAgir:, tom:)` | vazio e erro de leitura: ícone grande, título, explicação e o botão que resolve |
 
 O barrel também exporta `Espacos`, `Raios` e, de `tema.dart`, `CoresDaMarca`, `TipografiaDaMarca`, `Tom` e a extensão
@@ -425,3 +430,12 @@ Um teste confere que cada regex barra o caso que deve.
   `CabecalhoDeSecao`, `ValorEmDestaque`, `IconeDestacado`, `ItemDeLista`, `Etiqueta`, `EstadoVazio`, `SeletorDeTipo`
   (repetido em 4 telas) e `CampoDeData` (repetido em 5); cada um nasce com pelo menos um uso e as telas restantes
   migram na onda 2. Contratos antigos mantidos; `BotaoAcao` ganha `icone`, `CampoDecimal` mostra "R$ ".
+- ADR-031 (03/12) — Redesign, integração: o que a onda 2 deixou repetido entre features (a trava 11 não deixa uma
+  importar outra) vai para `ui/core`, sem mudança visual: `ChipsDeCategoria` (lançamento, histórico, recorrência),
+  `ValorComSinal` (o `ValorDoTipo` da recorrência e o valor do histórico; outro nome porque `ValorDoTipo` já é um
+  typedef do domínio), `TextoSecundario` (o `_TextoSecundario` da Análise e o `_ComIcone` das Metas, que eram o mesmo
+  texto com e sem ícone), `ItemDaLegenda` (Painel e Análise) e `LinhaDeProgresso` (Orçamento e Metas). O campo de valor
+  grande vira `CampoDecimal(destaque: true)`, que ganha também `autofocus` (folha do aporte) e `textInputAction`
+  (Limites: "próximo" até o último campo). Ficam na feature: `CartaoComAcoes` (só recorrências), a aparência da faixa
+  de alerta (só Orçamento), o `CampoDeSenha` (só conta) e o resumo do detalhe da meta (`ValorEmDestaque` alinhado
+  pela base com o percentual, que a `LinhaDeProgresso` não cobre).
