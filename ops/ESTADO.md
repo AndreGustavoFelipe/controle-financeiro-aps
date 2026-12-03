@@ -57,7 +57,7 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 | 2 | design-painel | PRONTA | 8% | ba71c39 | 25 nas pastas | revisor APROVADO; app_test na integração |
 | 2 | design-lancamentos | PRONTA | 8% | 38f8736 | 82 (pastas, arquitetura, acessibilidade) | revisor REPROVADO só por duplicação → integração |
 | 2 | design-orcamento | PRONTA | 8% | 9b39509 | 21 nas pastas | revisor APROVADO |
-| 3 | integração (pai) | EM ANDAMENTO | 20% | | | |
+| 3 | integração (pai) | PRONTA | 20% | f8fc7d9, 2f0fdb2 | 327 + 1 pulado | revisão final APROVADA; polimento das 3 ressalvas |
 
 - 03/12 Vigia testado antes do redesign: autoteste 25/25; gate real libera filha com 5 h em 5%; gate simulado (limiar 1%, espera máxima 3 s) segurou e devolveu 2; ferramenta comum liberada; hook chamado há 1 s.
 - 03/12 Emulador desligado a pedido do André (só liga quando ele pedir); design-base avisada; conferência visual por prints de teste de widget.
@@ -67,3 +67,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 03/12 D19 ajustada: leitura pela pai a cada 4 min; 2 sessões de telas por vez.
 - 03/12 design-conta (9e3b513) e design-painel (ba71c39) PRONTAS, revisor APROVADO. Retomando design-lancamentos e design-orcamento (5 h 30%, semanal 18%).
 - 03/12 Onda 2 completa (38f8736, 9b39509). Onda 3 iniciada (5 h 46%, semanal 20%).
+- 03/12 Redesign concluído: integração f8fc7d9, polimento 2f0fdb2; analyze 0, 327 testes + 1 pulado (prints), 84 prints. Uso: 5 h 72%, semanal 24%. Pendente do André: reverter a formatação de 6 arquivos (ver DECISOES, 03/12) e conferir o visual.
