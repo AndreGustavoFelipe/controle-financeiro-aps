@@ -188,3 +188,25 @@ Resposta: A (André, 03/12): "o projeto subiu corretamente, mas agora preciso qu
   não parece receita); padrões repetidos (tipo 4×, data 5×) viraram componente já, com um uso cada, e a onda 2
   migra o resto; barra de abas limita a escala de fonte a 1,1× (o resto escala até 1,3×) para "Lançamentos"
   não quebrar; conferência visual por prints de teste (test/visual, tag `visual`, 76 PNG em build/prints).
+
+## D19 — Leitura contínua do uso (vigia)
+O que era: na onda 2 as 4 sessões rodaram subagentes em segundo plano; a última leitura gravada foi às 07:28
+(5 h em 75%) e a janela estourou sem o vigia ver (todas pararam com "You've hit your 5-hour limit"; nada
+perdido, o trabalho ficou nos arquivos). Impacto: com leitura velha o vigia não segura nada. Opções: menos
+sessões em paralelo; a pai acordar a cada poucos minutos para ler (caro, o contexto dela é grande); uma
+sessão pequena só para ler o uso a cada 3 min e gravar com `vigia.py atualizar`. Seguida: sessão
+`vigia-leitor` (modelo barato), ativa enquanto houver sessão de trabalho rodando; a lógica do vigia não muda.
+  Ajuste no mesmo dia: o app não deixa a pai abrir sessão nova num turno que não veio do André. Seguida no
+  lugar: a pai lê o uso a cada 4 min (sleep em segundo plano) e grava; e só 2 sessões de telas por vez
+  (conta + painel, depois lançamentos + orçamento), para o uso subir mais devagar que a leitura.
+- 03/12 — design-conta (revisor APROVADO): olho de mostrar senha, começando oculta (`CampoDeSenha` privado em conta/); aceite do termo também pelo sheet ("Aceitar o termo"), a caixa continua; Sair numa seção "Conta" separada no Mais; categorias ativas primeiro e desativadas sob cabeçalho próprio; dois executores (economia de uso).
+- 03/12 — design-painel (revisor APROVADO): ação principal do Painel passa a ser "Novo lançamento" no rodapé e "Ver análise" fica no cartão do gráfico (docs/design.md §5); cartões Receitas/Despesas em `Row` simples (o `IntrinsicHeight` sobrava espaço em 1,3×); um executor só (economia de uso). Faltam testes de "mês só com receitas" e "saldo não pisca" (ponta para a integração).
+- 03/12 — design-lancamentos (revisor REPROVADO só por duplicação entre lançamentos e recorrências, que a
+  sessão não podia resolver; vai para a integração): tipo fixo no topo do formulário (sempre à mão, e o
+  alvo "Tipo" passou a 48 de altura); categoria por chips em vez de lista suspensa (um toque); ignorar
+  ocorrência pede confirmação (não tem volta); histórico agrupado por dia ("Hoje", "Ontem"), e o rótulo não
+  é recalculado na virada da meia-noite com a tela aberta (relê ao voltar).
+- 03/12 — design-orcamento (revisor APROVADO): categorias do Orçamento da mais consumida para a menos (a VM
+  ordena, com teste); alertas no fim da tela (as etiquetas das categorias já avisam de cara); aportes
+  vazios como `ItemDeLista`; Limites sem categoria de despesa mostra vazio com Salvar desligado; folha do
+  aporte com Cancelar.

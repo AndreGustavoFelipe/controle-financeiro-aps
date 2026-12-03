@@ -53,13 +53,17 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 | Onda | Sessão | Status | Semanal ao iniciar | Commit | Testes | Observação |
 |---|---|---|---|---|---|---|
 | 1 | design-base | PRONTA | 1% | 62661a5 | 308 + 1 pulado | revisor APROVADO; quadro de design no artifact |
-| 2 | design-conta | EM ANDAMENTO | 8% | | | |
-| 2 | design-painel | EM ANDAMENTO | 8% | | | |
-| 2 | design-lancamentos | EM ANDAMENTO | 8% | | | |
-| 2 | design-orcamento | EM ANDAMENTO | 8% | | | |
-| 3 | integração (pai) | PENDENTE | | | | |
+| 2 | design-conta | PRONTA | 8% | 9e3b513 | 31 nas pastas | revisor APROVADO; app_test na integração |
+| 2 | design-painel | PRONTA | 8% | ba71c39 | 25 nas pastas | revisor APROVADO; app_test na integração |
+| 2 | design-lancamentos | PRONTA | 8% | 38f8736 | 82 (pastas, arquitetura, acessibilidade) | revisor REPROVADO só por duplicação → integração |
+| 2 | design-orcamento | PRONTA | 8% | 9b39509 | 21 nas pastas | revisor APROVADO |
+| 3 | integração (pai) | EM ANDAMENTO | 20% | | | |
 
 - 03/12 Vigia testado antes do redesign: autoteste 25/25; gate real libera filha com 5 h em 5%; gate simulado (limiar 1%, espera máxima 3 s) segurou e devolveu 2; ferramenta comum liberada; hook chamado há 1 s.
 - 03/12 Emulador desligado a pedido do André (só liga quando ele pedir); design-base avisada; conferência visual por prints de teste de widget.
 - 03/12 AVD desativado de forma reversível (F:\dev\avd\controle_financeiro.ini → .ini.desligado) para ninguém ligar o emulador sem o André pedir. Para religar: renomear de volta.
 - 03/12 Onda 1 PRONTA (62661a5): analyze 0, 308 testes + 1 pulado (prints). 5 h 54%, semanal 8%. Onda 2 começa.
+- 03/12 Onda 2 parou no limite de 5 h (reset 11:30): leitura do uso velha porque os subagentes das sessões rodavam em segundo plano. Correção D19: sessão vigia-leitor grava o uso a cada 3 min. Retomando as 4 sessões (5 h 7%, semanal 15%).
+- 03/12 D19 ajustada: leitura pela pai a cada 4 min; 2 sessões de telas por vez.
+- 03/12 design-conta (9e3b513) e design-painel (ba71c39) PRONTAS, revisor APROVADO. Retomando design-lancamentos e design-orcamento (5 h 30%, semanal 18%).
+- 03/12 Onda 2 completa (38f8736, 9b39509). Onda 3 iniciada (5 h 46%, semanal 20%).
