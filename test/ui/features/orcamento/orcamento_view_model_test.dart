@@ -17,6 +17,7 @@ void main() {
   late AppDatabase db;
   late OrcamentoService servico;
   late LancamentoService lancamentos;
+  late int ana;
   late Categoria alimentacao;
 
   setUp(() async {
@@ -25,7 +26,7 @@ void main() {
     final conta = criarConta(db);
     servico = criarOrcamento(db, conta.sessao);
     lancamentos = criarLancamentos(db, conta.sessao, orcamento: servico);
-    final ana = await cadastrarUsuario(conta, 'ana@exemplo.com');
+    ana = await cadastrarUsuario(conta, 'ana@exemplo.com');
     alimentacao = await categoria(
       db,
       ana,
@@ -98,5 +99,42 @@ void main() {
         'O total do mês atingiu o limite',
       ]),
     );
+  });
+
+  test('as categorias vêm da mais consumida para a menos', () async {
+    final lazer = await categoria(db, ana, 'Lazer', TipoLancamento.despesa);
+    final moradia = await categoria(db, ana, 'Moradia', TipoLancamento.despesa);
+    final transporte = await categoria(
+      db,
+      ana,
+      'Transporte',
+      TipoLancamento.despesa,
+    );
+    await servico.definirLimites(DateTime(2026, 12), {
+      alimentacao.id: Decimal.parse('100'),
+      lazer.id: Decimal.parse('100'),
+      moradia.id: Decimal.parse('100'),
+      transporte.id: Decimal.parse('100'),
+    });
+    for (final (categoriaId, valor) in [
+      (alimentacao.id, '50'),
+      (moradia.id, '90'),
+    ]) {
+      await lancamentos.registrar(
+        tipo: TipoLancamento.despesa,
+        categoriaId: categoriaId,
+        valor: Decimal.parse(valor),
+        data: DateTime(2026, 12, 3),
+      );
+    }
+
+    final vm = await criarVm();
+
+    expect(vm.categorias.map((final c) => c.nome), [
+      'Moradia',
+      'Alimentação',
+      'Lazer',
+      'Transporte',
+    ]);
   });
 }

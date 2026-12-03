@@ -50,13 +50,19 @@ class _CorpoState extends State<_Corpo> {
       titulo: 'Orçamento',
       rodape: BotaoAcao(
         rotulo: 'Definir limites',
+        icone: Icons.tune,
         onPressed: () => context.push<void>(Rotas.limites(vm.competencia)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacos.pequeno),
+            padding: const EdgeInsets.fromLTRB(
+              Espacos.medio,
+              Espacos.pequeno,
+              Espacos.medio,
+              0,
+            ),
             child: SeletorDeMes(
               competencia: vm.competencia,
               aoAnterior: vm.mesAnterior,
@@ -69,15 +75,12 @@ class _CorpoState extends State<_Corpo> {
               erro: vm.erroLeitura,
               aoTentarDeNovo: vm.ler,
               child: vm.categorias.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(Espacos.grande),
-                        child: Text(
-                          'Nenhum limite definido para este mês',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                      ),
+                  ? const EstadoVazio(
+                      icone: Icons.savings_outlined,
+                      titulo: 'Nenhum limite definido para este mês',
+                      mensagem:
+                          'Defina quanto quer gastar em cada categoria e '
+                          'acompanhe aqui quanto já usou.',
                     )
                   : _Acompanhamento(vm),
             ),
@@ -95,40 +98,47 @@ class _Acompanhamento extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final textos = Theme.of(context).textTheme;
+    const margem = EdgeInsets.symmetric(horizontal: Espacos.medio);
+    // Sem margem lateral na lista: o ItemDeLista já traz a dele e assim o ícone
+    // do alerta fica alinhado com a borda dos cartões.
     return ListView(
-      padding: const EdgeInsets.all(Espacos.medio),
+      padding: const EdgeInsets.symmetric(vertical: Espacos.medio),
       children: [
-        if (vm.total case final total?)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(Espacos.medio),
-              child: _Consumo(
-                titulo: 'Total do mês',
-                consumo: total,
-                destaque: true,
-              ),
+        if (vm.total case final total?) ...[
+          Padding(
+            padding: margem,
+            child: CartaoSecao(child: _Total(total)),
+          ),
+          const SizedBox(height: Espacos.intermediario),
+        ],
+        Padding(
+          padding: margem,
+          child: CartaoSecao(
+            titulo: 'Por categoria',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (indice, (:nome, :consumo))
+                    in vm.categorias.indexed) ...[
+                  if (indice > 0) const SizedBox(height: Espacos.medio),
+                  _ConsumoDaCategoria(nome: nome, consumo: consumo),
+                ],
+              ],
             ),
           ),
-        const SizedBox(height: Espacos.grande),
-        for (final (:nome, :consumo) in vm.categorias)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Espacos.grande),
-            child: _Consumo(titulo: nome, consumo: consumo),
-          ),
+        ),
         if (vm.alertas.isNotEmpty) ...[
-          Text('Alertas do mês', style: textos.titleMedium),
-          const SizedBox(height: Espacos.pequeno),
+          const SizedBox(height: Espacos.grande),
+          const Padding(
+            padding: margem,
+            child: CabecalhoDeSecao(titulo: 'Alertas do mês'),
+          ),
+          const SizedBox(height: Espacos.minimo),
           for (final alerta in vm.alertas)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                alerta.faixa == FaixaAlerta.cem
-                    ? Icons.error_outline
-                    : Icons.warning_amber_outlined,
-                color: _corDa(context, alerta.faixa),
-              ),
-              title: Text(textoDoAlerta(alerta)),
+            ItemDeLista(
+              icone: alerta.faixa._icone,
+              tom: alerta.faixa._tom,
+              titulo: textoDoAlerta(alerta),
             ),
         ],
       ],
@@ -136,75 +146,128 @@ class _Acompanhamento extends StatelessWidget {
   }
 }
 
-class _Consumo extends StatelessWidget {
-  const _Consumo({
-    required this.titulo,
-    required this.consumo,
-    this.destaque = false,
-  });
+class _Total extends StatelessWidget {
+  const _Total(this.consumo);
 
-  final String titulo;
   final Consumo consumo;
-  final bool destaque;
 
   @override
   Widget build(final BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final cor = _corDa(context, consumo.faixa);
-    final percentual = switch (consumo.percentual) {
-      final valor? => formatarPercentual(valor),
-      null => '',
-    };
+    final tipografia = context.tipografia;
+    final faixa = consumo.faixa;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
             Expanded(
-              child: Text(
-                titulo,
-                style: destaque ? textos.titleMedium : textos.titleSmall,
-              ),
+              child: Text('Total do mês', style: tipografia.tituloDeSecao),
             ),
-            Text(
-              percentual,
-              style: textos.titleSmall?.copyWith(
-                color: consumo.faixa == null ? null : cor,
+            if (consumo.percentual case final percentual?)
+              Text(
+                formatarPercentual(percentual),
+                style: tipografia.valorMedio.copyWith(
+                  color: faixa == null
+                      ? Theme.of(context).colorScheme.onSurface
+                      : _corDa(context, faixa),
+                ),
               ),
-            ),
+          ],
+        ),
+        const SizedBox(height: Espacos.intermediario),
+        BarraDeProgresso(
+          percentual: consumo.percentual,
+          cor: _corDa(context, faixa),
+          rotulo: 'Total do mês',
+        ),
+        const SizedBox(height: Espacos.intermediario),
+        _GastoDoLimite(consumo: consumo, estilo: tipografia.valor),
+      ],
+    );
+  }
+}
+
+class _ConsumoDaCategoria extends StatelessWidget {
+  const _ConsumoDaCategoria({required this.nome, required this.consumo});
+
+  final String nome;
+  final Consumo consumo;
+
+  @override
+  Widget build(final BuildContext context) {
+    final tema = Theme.of(context);
+    final faixa = consumo.faixa;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(nome, style: tema.textTheme.titleSmall)),
+            if (consumo.percentual case final percentual?)
+              Text(
+                formatarPercentual(percentual),
+                style: context.tipografia.valor.copyWith(
+                  color: faixa == null
+                      ? tema.colorScheme.onSurface
+                      : _corDa(context, faixa),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: Espacos.pequeno),
         BarraDeProgresso(
           percentual: consumo.percentual,
-          cor: cor,
-          rotulo: titulo,
+          cor: _corDa(context, faixa),
+          rotulo: nome,
         ),
-        const SizedBox(height: Espacos.minimo),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${formatarMoeda(consumo.gasto)} de '
-                '${formatarMoeda(consumo.limite)}',
-                style: destaque ? textos.titleMedium : textos.bodyMedium,
-              ),
-            ),
-            if (consumo.faixa case final faixa?)
-              Text(
-                faixa.rotulo,
-                style: textos.labelLarge?.copyWith(color: cor),
-              ),
-          ],
+        const SizedBox(height: Espacos.pequeno),
+        _GastoDoLimite(
+          consumo: consumo,
+          estilo: tema.textTheme.bodyMedium?.copyWith(
+            color: tema.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
   }
 }
 
+class _GastoDoLimite extends StatelessWidget {
+  const _GastoDoLimite({required this.consumo, required this.estilo});
+
+  final Consumo consumo;
+  final TextStyle? estilo;
+
+  @override
+  Widget build(final BuildContext context) => Wrap(
+    spacing: Espacos.pequeno,
+    runSpacing: Espacos.minimo,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        '${formatarMoeda(consumo.gasto)} de ${formatarMoeda(consumo.limite)}',
+        style: estilo,
+      ),
+      if (consumo.faixa case final faixa?)
+        Etiqueta(texto: faixa.rotulo, tom: faixa._tom, icone: faixa._icone),
+    ],
+  );
+}
+
+extension on FaixaAlerta {
+  Tom get _tom => switch (this) {
+    FaixaAlerta.oitenta => Tom.aviso,
+    FaixaAlerta.cem => Tom.bloqueio,
+  };
+
+  IconData get _icone => switch (this) {
+    FaixaAlerta.oitenta => Icons.warning_amber_rounded,
+    FaixaAlerta.cem => Icons.error_outline,
+  };
+}
+
 Color _corDa(final BuildContext context, final FaixaAlerta? faixa) =>
     switch (faixa) {
       null => context.cores.progressoOk,
-      FaixaAlerta.oitenta => context.cores.aviso,
-      FaixaAlerta.cem => context.cores.bloqueio,
+      final faixa => context.tom(faixa._tom).frente,
     };

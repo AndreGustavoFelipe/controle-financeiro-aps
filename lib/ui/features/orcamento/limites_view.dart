@@ -35,20 +35,27 @@ class _Corpo extends StatelessWidget {
         fecharSeAtual(context);
       },
     );
-    final textos = Theme.of(context).textTheme;
+    final tema = Theme.of(context);
+    final textos = tema.textTheme;
+    final temCategorias = vm.pronto && vm.categorias.isNotEmpty;
     return TelaBase(
       titulo: 'Limites do mês',
       rodape: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (vm.pronto) ...[
+          if (temCategorias) ...[
             Row(
               children: [
                 Expanded(
-                  child: Text('Total do mês', style: textos.titleMedium),
+                  child: Text(
+                    'Total do mês',
+                    style: textos.labelLarge?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
-                Text(formatarMoeda(vm.total), style: textos.titleMedium),
+                Text(formatarMoeda(vm.total), style: context.tipografia.valor),
               ],
             ),
             const SizedBox(height: Espacos.pequeno),
@@ -58,7 +65,7 @@ class _Corpo extends StatelessWidget {
             ocupado: vm.salvar.running,
             bloqueio: vm.bloqueioDe(AcaoLimites.salvar),
             aoBloqueado: () => vm.tentar(AcaoLimites.salvar),
-            onPressed: vm.pronto ? vm.salvar.execute : null,
+            onPressed: temCategorias ? vm.salvar.execute : null,
           ),
         ],
       ),
@@ -66,35 +73,48 @@ class _Corpo extends StatelessWidget {
         pronto: vm.pronto,
         erro: vm.erroLeitura,
         aoTentarDeNovo: vm.ler,
-        // Coluna, e não lista preguiçosa: todo campo fica construído para o
-        // botão apagado achar e rolar até o que bloqueia.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Espacos.medio),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(formatarMes(vm.competencia), style: textos.titleMedium),
-              const SizedBox(height: Espacos.minimo),
-              Text(
-                'Deixe em branco a categoria sem limite.',
-                style: textos.bodyMedium,
-              ),
-              const SizedBox(height: Espacos.medio),
-              for (final (:categoria, :limite) in vm.categorias)
-                _CampoDoLimite(
-                  key: ValueKey(categoria.id),
-                  rotulo: categoria.nome,
-                  inicial: limite,
-                  pendencia: vm.pendenciaDe(
-                    CampoLimites.limite,
-                    id: categoria.id,
-                  ),
-                  aoMudar: (final valor, {required final vazio}) =>
-                      vm.alterarLimite(categoria.id, valor, vazio: vazio),
+        child: vm.categorias.isEmpty
+            ? const EstadoVazio(
+                icone: Icons.category_outlined,
+                titulo: 'Nenhuma categoria de despesa',
+                mensagem:
+                    'Crie uma categoria de despesa em Mais, Categorias, '
+                    'para definir um limite.',
+              )
+            // Coluna, e não lista preguiçosa: todo campo fica construído para o
+            // botão apagado achar e rolar até o que bloqueia.
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(Espacos.medio),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      formatarMes(vm.competencia),
+                      style: context.tipografia.tituloDeSecao,
+                    ),
+                    const SizedBox(height: Espacos.minimo),
+                    Text(
+                      'Deixe em branco a categoria sem limite.',
+                      style: textos.bodyMedium?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: Espacos.grande),
+                    for (final (:categoria, :limite) in vm.categorias)
+                      _CampoDoLimite(
+                        key: ValueKey(categoria.id),
+                        rotulo: categoria.nome,
+                        inicial: limite,
+                        pendencia: vm.pendenciaDe(
+                          CampoLimites.limite,
+                          id: categoria.id,
+                        ),
+                        aoMudar: (final valor, {required final vazio}) =>
+                            vm.alterarLimite(categoria.id, valor, vazio: vazio),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-        ),
+              ),
       ),
     );
   }

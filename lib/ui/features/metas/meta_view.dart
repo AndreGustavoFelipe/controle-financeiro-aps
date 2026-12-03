@@ -36,6 +36,7 @@ class _Corpo extends StatelessWidget {
       titulo: vm.meta?.titulo ?? 'Meta',
       rodape: BotaoAcao(
         rotulo: 'Registrar aporte',
+        icone: Icons.add,
         ocupado: vm.registrarAporte.running,
         onPressed: vm.pronto ? () => _aportar(context, vm) : null,
       ),
@@ -74,22 +75,33 @@ class _Detalhe extends StatelessWidget {
     final vm = context.watch<MetaViewModel>();
     final meta = vm.meta!;
     final tema = Theme.of(context);
-    final textos = tema.textTheme;
     final prazo = meta.prazo;
     return ListView(
-      padding: const EdgeInsets.all(Espacos.medio),
+      padding: const EdgeInsets.symmetric(vertical: Espacos.medio),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(Espacos.medio),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Espacos.medio),
+          child: CartaoSecao(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  formatarPercentual(vm.percentual),
-                  style: context.tipografia.valorGrande,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: ValorEmDestaque(
+                        rotulo: 'Guardado',
+                        valor: vm.acumulado,
+                      ),
+                    ),
+                    const SizedBox(width: Espacos.pequeno),
+                    Text(
+                      formatarPercentual(vm.percentual),
+                      style: context.tipografia.valorMedio,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: Espacos.pequeno),
+                const SizedBox(height: Espacos.intermediario),
                 BarraDeProgresso(
                   percentual: vm.percentual,
                   cor: context.cores.progressoOk,
@@ -97,45 +109,92 @@ class _Detalhe extends StatelessWidget {
                 ),
                 const SizedBox(height: Espacos.pequeno),
                 Text(
-                  '${formatarMoeda(vm.acumulado)} de '
-                  '${formatarMoeda(meta.valorAlvo)}',
-                  style: textos.titleMedium,
-                ),
-                Text(
-                  vm.falta > Decimal.zero
-                      ? 'Faltam ${formatarMoeda(vm.falta)}'
-                      : 'Meta atingida',
-                  style: textos.bodyLarge,
-                ),
-                if (prazo != null)
-                  Text(
-                    'Prazo: ${formatarData(prazo)}',
-                    style: textos.bodyMedium,
+                  'Meta de ${formatarMoeda(meta.valorAlvo)}',
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
                   ),
+                ),
+                const SizedBox(height: Espacos.intermediario),
+                Wrap(
+                  spacing: Espacos.medio,
+                  runSpacing: Espacos.pequeno,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (vm.falta > Decimal.zero)
+                      _ComIcone(
+                        icone: Icons.flag_outlined,
+                        texto: 'Faltam ${formatarMoeda(vm.falta)}',
+                      )
+                    else
+                      const Etiqueta(
+                        texto: 'Meta atingida',
+                        tom: Tom.receita,
+                        icone: Icons.check_circle_outline,
+                      ),
+                    _ComIcone(
+                      icone: Icons.event_outlined,
+                      texto: prazo == null
+                          ? 'Sem prazo'
+                          : 'Prazo: ${formatarData(prazo)}',
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: Espacos.grande),
-        Text('Aportes', style: textos.titleMedium),
-        const SizedBox(height: Espacos.pequeno),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(
+            Espacos.medio,
+            Espacos.grande,
+            Espacos.medio,
+            Espacos.pequeno,
+          ),
+          child: CabecalhoDeSecao(titulo: 'Aportes'),
+        ),
         if (vm.aportes.isEmpty)
-          Text(
-            'Nenhum aporte ainda',
-            style: textos.bodyMedium?.copyWith(
-              color: tema.colorScheme.onSurfaceVariant,
-            ),
+          const ItemDeLista(
+            icone: Icons.savings_outlined,
+            titulo: 'Nenhum aporte ainda',
+            subtitulo: 'Cada valor guardado aparece aqui.',
           )
         else
           for (final aporte in vm.aportes)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(formatarData(aporte.dataAporte)),
-              trailing: Text(
+            ItemDeLista(
+              icone: Icons.savings_outlined,
+              tom: Tom.marca,
+              titulo: formatarData(aporte.dataAporte),
+              fim: Text(
                 formatarMoeda(aporte.valor),
-                style: textos.titleMedium,
+                style: context.tipografia.valor,
               ),
             ),
+      ],
+    );
+  }
+}
+
+class _ComIcone extends StatelessWidget {
+  const _ComIcone({required this.icone, required this.texto});
+
+  final IconData icone;
+  final String texto;
+
+  @override
+  Widget build(final BuildContext context) {
+    final tema = Theme.of(context);
+    final cor = tema.colorScheme.onSurfaceVariant;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icone, size: 16, color: cor),
+        const SizedBox(width: Espacos.minimo),
+        Flexible(
+          child: Text(
+            texto,
+            style: tema.textTheme.bodyMedium?.copyWith(color: cor),
+          ),
+        ),
       ],
     );
   }
@@ -160,6 +219,8 @@ class _FolhaState extends State<_Folha> {
   @override
   Widget build(final BuildContext context) {
     final vm = context.watch<MetaViewModel>();
+    final tema = Theme.of(context);
+    final meta = vm.meta;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -171,11 +232,17 @@ class _FolhaState extends State<_Folha> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Registrar aporte',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: Espacos.medio),
+            Text('Registrar aporte', style: tema.textTheme.titleLarge),
+            if (meta != null && vm.falta > Decimal.zero) ...[
+              const SizedBox(height: Espacos.minimo),
+              Text(
+                'Faltam ${formatarMoeda(vm.falta)} para ${meta.titulo}',
+                style: tema.textTheme.bodyMedium?.copyWith(
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            const SizedBox(height: Espacos.grande),
             CampoRotulado(
               rotulo: 'Valor',
               pendencia: vm.pendenciaDe(CampoAporte.valor),
@@ -187,39 +254,23 @@ class _FolhaState extends State<_Folha> {
             ),
             CampoRotulado(
               rotulo: 'Data',
-              child: Semantics(
-                button: true,
-                child: InkWell(
-                  onTap: () => _escolherData(vm),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      suffixIcon: Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(formatarData(vm.data)),
-                  ),
-                ),
-              ),
+              child: CampoDeData(data: vm.data, aoEscolher: vm.alterarData),
             ),
-            const SizedBox(height: Espacos.medio),
+            const SizedBox(height: Espacos.pequeno),
             BotaoAcao(
               rotulo: 'Registrar',
               bloqueio: vm.bloqueioDe(AcaoAporte.registrar),
               aoBloqueado: () => vm.tentar(AcaoAporte.registrar),
               onPressed: () => Navigator.of(context).pop(true),
             ),
+            const SizedBox(height: Espacos.pequeno),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _escolherData(final MetaViewModel vm) async {
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: vm.data,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (escolhida != null) vm.alterarData(escolhida);
   }
 }

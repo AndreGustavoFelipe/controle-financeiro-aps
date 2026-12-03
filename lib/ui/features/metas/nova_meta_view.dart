@@ -1,7 +1,6 @@
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/metas/nova_meta_view_model.dart';
-import 'package:controle_financeiro/utils/formato.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -46,7 +45,6 @@ class _CorpoState extends State<_Corpo> {
         fecharSeAtual(context);
       },
     );
-    final prazo = vm.prazo;
     return TelaBase(
       titulo: 'Nova meta',
       rodape: BotaoAcao(
@@ -65,7 +63,11 @@ class _CorpoState extends State<_Corpo> {
             child: TextField(
               controller: _titulo,
               onChanged: vm.alterarTitulo,
+              textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                hintText: 'Ex.: Reserva de emergência',
+              ),
             ),
           ),
           CampoRotulado(
@@ -81,42 +83,17 @@ class _CorpoState extends State<_Corpo> {
           ),
           CampoRotulado(
             rotulo: 'Prazo (opcional)',
-            child: Semantics(
-              button: true,
-              child: InkWell(
-                onTap: () => _escolherPrazo(context, vm),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    suffixIcon: prazo == null
-                        ? const Icon(Icons.calendar_today_outlined)
-                        : IconButton(
-                            icon: const Icon(Icons.close),
-                            tooltip: 'Sem prazo',
-                            onPressed: () => vm.alterarPrazo(null),
-                          ),
-                  ),
-                  child: Text(
-                    prazo == null ? 'Sem prazo' : formatarData(prazo),
-                  ),
-                ),
-              ),
+            child: CampoDeData(
+              data: vm.prazo,
+              aoEscolher: vm.alterarPrazo,
+              abrirEm: vm.dataDoCalendario,
+              textoVazio: 'Sem prazo',
+              aoLimpar: () => vm.alterarPrazo(null),
+              rotuloLimpar: 'Sem prazo',
             ),
           ),
         ],
       ),
     );
-  }
-
-  Future<void> _escolherPrazo(
-    final BuildContext context,
-    final NovaMetaViewModel vm,
-  ) async {
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: vm.dataDoCalendario,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (escolhida != null) vm.alterarPrazo(escolhida);
   }
 }

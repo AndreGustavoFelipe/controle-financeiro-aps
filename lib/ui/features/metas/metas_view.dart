@@ -1,9 +1,11 @@
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/config/router.dart';
 import 'package:controle_financeiro/data/services/meta_service.dart';
+import 'package:controle_financeiro/domain/model/progresso_meta.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/metas/metas_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
+import 'package:decimal/decimal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +31,7 @@ class _Corpo extends StatelessWidget {
       titulo: 'Metas',
       rodape: BotaoAcao(
         rotulo: 'Nova meta',
+        icone: Icons.add,
         onPressed: () => _abrir(context, vm, Rotas.novaMeta),
       ),
       child: ConteudoOuErro(
@@ -36,17 +39,18 @@ class _Corpo extends StatelessWidget {
         erro: vm.erroLeitura,
         aoTentarDeNovo: vm.ler,
         child: vm.metas.isEmpty
-            ? Center(
-                child: Text(
-                  'Nenhuma meta ainda',
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
+            ? const EstadoVazio(
+                icone: Icons.flag_outlined,
+                titulo: 'Nenhuma meta ainda',
+                mensagem:
+                    'Crie uma meta para juntar dinheiro para um objetivo e '
+                    'acompanhe aqui quanto falta.',
               )
             : ListView.separated(
                 padding: const EdgeInsets.all(Espacos.medio),
                 itemCount: vm.metas.length,
                 separatorBuilder: (_, _) =>
-                    const SizedBox(height: Espacos.pequeno),
+                    const SizedBox(height: Espacos.intermediario),
                 itemBuilder: (_, final i) => _Cartao(
                   vm.metas[i],
                   aoTocar: () =>
@@ -76,44 +80,101 @@ class _Cartao extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final (:meta, :acumulado, :percentual) = item;
-    final textos = Theme.of(context).textTheme;
+    final tema = Theme.of(context);
+    final textos = tema.textTheme;
+    final secundario = textos.bodyMedium?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final falta = faltaParaMeta(acumulado, meta.valorAlvo);
+    final atingida = falta == Decimal.zero;
     final prazo = meta.prazo;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: aoTocar,
-        child: Padding(
-          padding: const EdgeInsets.all(Espacos.medio),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CartaoSecao(
+      aoTocar: aoTocar,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(child: Text(meta.titulo, style: textos.titleMedium)),
-                  Text(
-                    formatarPercentual(percentual),
-                    style: textos.titleSmall,
-                  ),
-                ],
+              IconeDestacado(
+                icone: Icons.flag_outlined,
+                tom: atingida ? Tom.receita : Tom.marca,
               ),
-              const SizedBox(height: Espacos.pequeno),
-              BarraDeProgresso(
-                percentual: percentual,
-                cor: context.cores.progressoOk,
-                rotulo: meta.titulo,
+              const SizedBox(width: Espacos.intermediario),
+              Expanded(
+                child: Text(
+                  meta.titulo,
+                  style: textos.titleMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              const SizedBox(height: Espacos.minimo),
+              const SizedBox(width: Espacos.pequeno),
               Text(
-                '${formatarMoeda(acumulado)} de '
-                '${formatarMoeda(meta.valorAlvo)}',
-                style: textos.bodyMedium,
+                formatarPercentual(percentual),
+                style: context.tipografia.valor,
               ),
-              if (prazo != null)
-                Text('Prazo: ${formatarData(prazo)}', style: textos.bodySmall),
             ],
           ),
-        ),
+          const SizedBox(height: Espacos.intermediario),
+          BarraDeProgresso(
+            percentual: percentual,
+            cor: context.cores.progressoOk,
+            rotulo: meta.titulo,
+          ),
+          const SizedBox(height: Espacos.pequeno),
+          Text(
+            '${formatarMoeda(acumulado)} de ${formatarMoeda(meta.valorAlvo)}',
+            style: textos.bodyMedium,
+          ),
+          const SizedBox(height: Espacos.pequeno),
+          Wrap(
+            spacing: Espacos.medio,
+            runSpacing: Espacos.pequeno,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (atingida)
+                const Etiqueta(
+                  texto: 'Meta atingida',
+                  tom: Tom.receita,
+                  icone: Icons.check_circle_outline,
+                )
+              else
+                Text('Faltam ${formatarMoeda(falta)}', style: secundario),
+              if (prazo != null)
+                _ComIcone(
+                  icone: Icons.event_outlined,
+                  texto: 'Prazo: ${formatarData(prazo)}',
+                ),
+            ],
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _ComIcone extends StatelessWidget {
+  const _ComIcone({required this.icone, required this.texto});
+
+  final IconData icone;
+  final String texto;
+
+  @override
+  Widget build(final BuildContext context) {
+    final tema = Theme.of(context);
+    final cor = tema.colorScheme.onSurfaceVariant;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icone, size: 16, color: cor),
+        const SizedBox(width: Espacos.minimo),
+        Flexible(
+          child: Text(
+            texto,
+            style: tema.textTheme.bodyMedium?.copyWith(color: cor),
+          ),
+        ),
+      ],
     );
   }
 }

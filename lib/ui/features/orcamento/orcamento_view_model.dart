@@ -21,8 +21,8 @@ class OrcamentoViewModel extends ChangeNotifier
 
   Acompanhamento? _acompanhamento;
   bool get pronto => _acompanhamento != null;
-  List<ConsumoDaCategoria> get categorias =>
-      _acompanhamento?.categorias ?? const [];
+  List<ConsumoDaCategoria> _categorias = const [];
+  List<ConsumoDaCategoria> get categorias => _categorias;
   Consumo? get total => _acompanhamento?.total;
   List<AlertaDoMes> get alertas => _acompanhamento?.alertas ?? const [];
 
@@ -33,6 +33,7 @@ class OrcamentoViewModel extends ChangeNotifier
     // terminar por último.
     if (descartado || pedida != _competencia) return;
     _acompanhamento = acompanhamento;
+    _categorias = _daMaisConsumida(acompanhamento.categorias);
     notifyListeners();
   });
 
@@ -45,7 +46,28 @@ class OrcamentoViewModel extends ChangeNotifier
   Future<void> _irPara(final DateTime mes) {
     _competencia = mes;
     _acompanhamento = null;
+    _categorias = const [];
     notifyListeners();
     return ler();
+  }
+
+  // List.sort não é estável: o índice desempata e mantém a ordem do service.
+  static List<ConsumoDaCategoria> _daMaisConsumida(
+    final List<ConsumoDaCategoria> categorias,
+  ) {
+    final indexadas = categorias.indexed.toList()
+      ..sort((final a, final b) {
+        final porPercentual = switch ((
+          a.$2.consumo.percentual,
+          b.$2.consumo.percentual,
+        )) {
+          (null, null) => 0,
+          (null, _) => 1,
+          (_, null) => -1,
+          (final pa?, final pb?) => pb.compareTo(pa),
+        };
+        return porPercentual != 0 ? porPercentual : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, categoria) in indexadas) categoria];
   }
 }
