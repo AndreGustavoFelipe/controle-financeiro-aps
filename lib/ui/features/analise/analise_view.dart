@@ -1,4 +1,6 @@
 import 'package:controle_financeiro/config/dependencies.dart';
+import 'package:controle_financeiro/data/services/analise_service.dart';
+import 'package:controle_financeiro/domain/model/analise_gastos.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/analise/analise_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
@@ -30,7 +32,12 @@ class _Corpo extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacos.pequeno),
+            padding: const EdgeInsets.fromLTRB(
+              Espacos.medio,
+              Espacos.medio,
+              Espacos.medio,
+              0,
+            ),
             child: SeletorDeMes(
               competencia: vm.competencia,
               aoAnterior: vm.mesAnterior,
@@ -42,13 +49,16 @@ class _Corpo extends StatelessWidget {
               pronto: vm.pronto,
               erro: vm.erroLeitura,
               aoTentarDeNovo: vm.ler,
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(Espacos.medio),
-                children: [
-                  _Comparacao(vm),
-                  const SizedBox(height: Espacos.grande),
-                  _Evolucao(vm),
-                ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Comparacao(vm),
+                    const SizedBox(height: Espacos.intermediario),
+                    _Evolucao(vm),
+                  ],
+                ),
               ),
             ),
           ),
@@ -64,80 +74,74 @@ class _Comparacao extends StatelessWidget {
   final AnaliseViewModel vm;
 
   @override
-  Widget build(final BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Comparação com o mês anterior', style: textos.titleMedium),
-        const SizedBox(height: Espacos.pequeno),
-        if (vm.comparacao.isEmpty)
-          Text(
-            'Sem despesas neste mês nem no anterior',
-            style: textos.bodyLarge,
-          )
-        else
-          for (final item in vm.comparacao) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Espacos.pequeno),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(item.categoria, style: textos.titleSmall),
-                      ),
-                      const SizedBox(width: Espacos.pequeno),
-                      _Variacao(
-                        variacao: item.variacao,
-                        texto: vm.textoDaVariacao(item),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Espacos.minimo),
-                  Text('Este mês: ${formatarMoeda(item.atual)}'),
-                  Text('Mês anterior: ${formatarMoeda(item.anterior)}'),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-          ],
-      ],
-    );
-  }
+  Widget build(final BuildContext context) => CartaoSecao(
+    titulo: 'Comparação com o mês anterior',
+    child: vm.comparacao.isEmpty
+        ? const _TextoSecundario('Sem despesas neste mês nem no anterior')
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (indice, item) in vm.comparacao.indexed) ...[
+                if (indice > 0) const Divider(height: Espacos.grande),
+                _LinhaDaComparacao(
+                  item: item,
+                  textoDaVariacao: vm.textoDaVariacao(item),
+                ),
+              ],
+            ],
+          ),
+  );
 }
 
-class _Variacao extends StatelessWidget {
-  const _Variacao({required this.variacao, required this.texto});
+class _LinhaDaComparacao extends StatelessWidget {
+  const _LinhaDaComparacao({required this.item, required this.textoDaVariacao});
 
-  final Decimal? variacao;
-  final String texto;
+  final ComparacaoDaCategoria item;
+  final String textoDaVariacao;
 
   @override
   Widget build(final BuildContext context) {
-    final neutra = Theme.of(context).colorScheme.onSurfaceVariant;
-    final (icone, cor) = switch (variacao) {
-      null => (null, neutra),
-      final v when v > Decimal.zero => (
-        Icons.arrow_upward,
-        context.cores.despesa,
-      ),
-      final v when v < Decimal.zero => (
-        Icons.arrow_downward,
-        context.cores.receita,
-      ),
-      _ => (Icons.remove, neutra),
+    final tema = Theme.of(context);
+    final secundario = tema.textTheme.bodyMedium?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final (tom, icone) = switch (item.variacao) {
+      null => (Tom.neutro, null),
+      final v when v > Decimal.zero => (Tom.despesa, Icons.arrow_upward),
+      final v when v < Decimal.zero => (Tom.receita, Icons.arrow_downward),
+      _ => (Tom.neutro, Icons.remove),
     };
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icone != null) Icon(icone, size: 18, color: cor),
-        Text(
-          texto,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cor),
-        ),
-      ],
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(item.categoria, style: tema.textTheme.titleSmall),
+              ),
+              const SizedBox(width: Espacos.pequeno),
+              Etiqueta(texto: textoDaVariacao, tom: tom, icone: icone),
+            ],
+          ),
+          const SizedBox(height: Espacos.pequeno),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: 'Este mês: ', style: secundario),
+                TextSpan(
+                  text: formatarMoeda(item.atual),
+                  style: context.tipografia.valor,
+                ),
+              ],
+            ),
+          ),
+          Text(
+            'Mês anterior: ${formatarMoeda(item.anterior)}',
+            style: secundario,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -149,72 +153,130 @@ class _Evolucao extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Evolução dos últimos 6 meses', style: textos.titleMedium),
-        const SizedBox(height: Espacos.pequeno),
-        if (vm.evolucaoVazia)
-          Text('Sem lançamentos nestes 6 meses', style: textos.bodyLarge)
-        else ...[
-          // A lista abaixo diz o mesmo em texto para o leitor de tela.
-          ExcludeSemantics(child: _GraficoDeBarras(vm)),
-          const SizedBox(height: Espacos.pequeno),
-          Wrap(
-            spacing: Espacos.medio,
-            children: [
-              _ItemDaLegenda(rotulo: 'Receitas', cor: context.cores.receita),
-              _ItemDaLegenda(rotulo: 'Despesas', cor: context.cores.despesa),
-            ],
-          ),
-          const SizedBox(height: Espacos.medio),
-          for (final mes in vm.evolucao)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Espacos.minimo),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: Text(formatarMes(mes.mes))),
-                  const SizedBox(width: Espacos.pequeno),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+    final evolucao = vm.evolucao;
+    return CartaoSecao(
+      titulo: 'Evolução dos últimos 6 meses',
+      child: vm.evolucaoVazia
+          ? const _TextoSecundario('Sem lançamentos nestes 6 meses')
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // A lista abaixo diz o mesmo em texto para o leitor de tela.
+                ExcludeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'Receitas ${formatarMoeda(mes.receitas)}',
-                        style: textos.bodyMedium?.copyWith(
-                          color: context.cores.receita,
-                        ),
+                      Wrap(
+                        spacing: Espacos.medio,
+                        runSpacing: Espacos.minimo,
+                        children: [
+                          _ItemDaLegenda(
+                            rotulo: 'Receitas',
+                            cor: context.cores.receita,
+                          ),
+                          _ItemDaLegenda(
+                            rotulo: 'Despesas',
+                            cor: context.cores.despesa,
+                          ),
+                        ],
                       ),
-                      Text(
-                        'Despesas ${formatarMoeda(mes.despesas)}',
-                        style: textos.bodyMedium?.copyWith(
-                          color: context.cores.despesa,
-                        ),
-                      ),
+                      const SizedBox(height: Espacos.medio),
+                      _GraficoDeBarras(evolucao),
                     ],
                   ),
+                ),
+                const SizedBox(height: Espacos.medio),
+                for (final (indice, mes) in evolucao.reversed.indexed) ...[
+                  if (indice > 0) const Divider(height: Espacos.medio),
+                  _LinhaDoMes(mes: mes, escolhido: indice == 0),
                 ],
-              ),
+              ],
             ),
+    );
+  }
+}
+
+class _LinhaDoMes extends StatelessWidget {
+  const _LinhaDoMes({required this.mes, required this.escolhido});
+
+  final TotaisDoMes mes;
+  final bool escolhido;
+
+  @override
+  Widget build(final BuildContext context) {
+    final tema = Theme.of(context);
+    final textos = tema.textTheme;
+    final rotulo = textos.bodySmall?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final valor = context.tipografia.valor;
+    TextSpan linha(final String nome, final Decimal total, final Color cor) =>
+        TextSpan(
+          children: [
+            TextSpan(text: '$nome ', style: rotulo),
+            TextSpan(
+              text: formatarMoeda(total),
+              style: valor.copyWith(color: cor),
+            ),
+          ],
+        );
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              formatarMes(mes.mes),
+              style: escolhido
+                  ? textos.titleSmall
+                  : textos.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+            ),
+          ),
+          const SizedBox(width: Espacos.pequeno),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text.rich(linha('Receitas', mes.receitas, context.cores.receita)),
+              Text.rich(linha('Despesas', mes.despesas, context.cores.despesa)),
+            ],
+          ),
         ],
-      ],
+      ),
     );
   }
 }
 
 class _GraficoDeBarras extends StatelessWidget {
-  const _GraficoDeBarras(this.vm);
+  const _GraficoDeBarras(this.evolucao);
 
-  final AnaliseViewModel vm;
+  final List<TotaisDoMes> evolucao;
+
+  static const _larguraDaBarra = 12.0;
 
   @override
   Widget build(final BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
-    final estiloDoMes = Theme.of(context).textTheme.bodySmall;
-    final evolucao = vm.evolucao;
+    final tema = Theme.of(context);
+    final esquema = tema.colorScheme;
+    final doMes = tema.textTheme.bodySmall?.copyWith(
+      color: esquema.onSurfaceVariant,
+    );
+    final doEscolhido = tema.textTheme.labelLarge?.copyWith(
+      color: esquema.onSurface,
+    );
+    const topo = BorderRadius.vertical(
+      top: Radius.circular(_larguraDaBarra / 2),
+    );
+    BarChartRodData barra(final Decimal valor, final Color cor) =>
+        BarChartRodData(
+          toY: valor.toDouble(),
+          color: cor,
+          width: _larguraDaBarra,
+          borderRadius: topo,
+        );
     return SizedBox(
-      height: 200,
+      height: 180,
       child: BarChart(
         BarChartData(
           barTouchData: const BarTouchData(enabled: false),
@@ -233,13 +295,18 @@ class _GraficoDeBarras extends StatelessWidget {
                 showTitles: true,
                 // O rótulo cresce com a fonte do sistema.
                 reservedSize: MediaQuery.textScalerOf(context).scale(28),
-                getTitlesWidget: (final valor, final meta) => SideTitleWidget(
-                  meta: meta,
-                  child: Text(
-                    formatarMesCurto(evolucao[valor.toInt()].mes),
-                    style: estiloDoMes,
-                  ),
-                ),
+                getTitlesWidget: (final valor, final meta) {
+                  final indice = valor.toInt();
+                  return SideTitleWidget(
+                    meta: meta,
+                    child: Text(
+                      formatarMesCurto(evolucao[indice].mes),
+                      style: indice == evolucao.length - 1
+                          ? doEscolhido
+                          : doMes,
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -247,17 +314,10 @@ class _GraficoDeBarras extends StatelessWidget {
             for (final (indice, mes) in evolucao.indexed)
               BarChartGroupData(
                 x: indice,
+                barsSpace: Espacos.minimo,
                 barRods: [
-                  BarChartRodData(
-                    toY: mes.receitas.toDouble(),
-                    color: context.cores.receita,
-                    width: 10,
-                  ),
-                  BarChartRodData(
-                    toY: mes.despesas.toDouble(),
-                    color: context.cores.despesa,
-                    width: 10,
-                  ),
+                  barra(mes.receitas, context.cores.receita),
+                  barra(mes.despesas, context.cores.despesa),
                 ],
               ),
           ],
@@ -283,8 +343,25 @@ class _ItemDaLegenda extends StatelessWidget {
           decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
         ),
       ),
-      const SizedBox(width: Espacos.minimo),
-      Text(rotulo),
+      const SizedBox(width: Espacos.pequeno),
+      Text(rotulo, style: Theme.of(context).textTheme.bodySmall),
     ],
   );
+}
+
+class _TextoSecundario extends StatelessWidget {
+  const _TextoSecundario(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(final BuildContext context) {
+    final tema = Theme.of(context);
+    return Text(
+      texto,
+      style: tema.textTheme.bodyMedium?.copyWith(
+        color: tema.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
 }
