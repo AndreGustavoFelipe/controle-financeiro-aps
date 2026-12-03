@@ -226,3 +226,7 @@ sessão pequena só para ler o uso a cada 3 min e gravar com `vigia.py atualizar
   (ocorrencia_dao, ocorrencias_recorrencia, pendencia, ouvir_resultado, com_pendencias e o teste do service
   de recorrência), quebrando o alinhamento dos comentários copiados da arquitetura. A reversão foi bloqueada
   para ele pelas permissões, e a pai não a faz no lugar dele: ficam fora dos commits, para o André reverter.
+- 03/12 — o André pediu o emulador com o app para testar depois do redesign. Era: qual APK instalar. Opções:
+  release sem dados de exemplo (como no 02/12), release com `--dart-define=AMBIENTE=demo`, ou debug. Seguida:
+  release com o demo (impacto: a conta nova já vem com dois meses de lançamentos, limites e alertas, então
+  Painel, Análise e Orçamento aparecem cheios; nada muda no código).

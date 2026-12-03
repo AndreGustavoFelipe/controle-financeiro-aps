@@ -68,3 +68,4 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 03/12 design-conta (9e3b513) e design-painel (ba71c39) PRONTAS, revisor APROVADO. Retomando design-lancamentos e design-orcamento (5 h 30%, semanal 18%).
 - 03/12 Onda 2 completa (38f8736, 9b39509). Onda 3 iniciada (5 h 46%, semanal 20%).
 - 03/12 Redesign concluído: integração f8fc7d9, polimento 2f0fdb2; analyze 0, 327 testes + 1 pulado (prints), 84 prints. Uso: 5 h 72%, semanal 24%. Pendente do André: reverter a formatação de 6 arquivos (ver DECISOES, 03/12) e conferir o visual.
+- 03/12 Emulador religado a pedido do André (AVD reativado: .ini.desligado → .ini). APK release com o demo (60,4 MB) instalado por cima do de 02/12 e aberto: abriu no Painel com a conta que já existia, sem erro no log.
