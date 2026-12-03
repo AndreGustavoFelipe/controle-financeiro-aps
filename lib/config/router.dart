@@ -34,7 +34,8 @@ abstract final class Rotas {
       '${competencia.month.toString().padLeft(2, '0')}';
   static const metas = '/metas';
   static const novaMeta = '/metas/nova';
-  static String meta(final int id) => '$metas/$id';
+  static String meta(final int id, {final bool aportar = false}) =>
+      '$metas/$id${aportar ? '?aportar=1' : ''}';
   static const mais = '/mais';
   static const categorias = '/categorias';
   static String novaCategoria(final TipoLancamento tipo) =>
@@ -124,6 +125,7 @@ GoRouter criarRouter({required final SessaoService sessao}) {
                 ':id',
                 (final estado) => MetaView(
                   id: int.tryParse(estado.pathParameters['id'] ?? '') ?? 0,
+                  aportar: estado.uri.queryParameters['aportar'] == '1',
                 ),
               ),
             ],

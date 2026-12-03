@@ -125,19 +125,21 @@ class _Cartao extends StatelessWidget {
     return CartaoComAcoes(
       item: ItemDeLista(
         titulo: recorrencia.descricao,
-        subtitulo:
-            'Prevista para ${formatarData(ocorrencia.dataPrevista)} · '
-            '${categoria.nome}',
+        subtitulo: categoria.nome,
         icone: categoria.tipo.icone,
         tom: categoria.tipo.tom,
         fim: ValorComSinal(valor: recorrencia.valor, tipo: categoria.tipo),
+      ),
+      detalhe: TextoSecundario(
+        'Prevista para ${formatarData(ocorrencia.dataPrevista)}',
+        icone: Icons.event_outlined,
       ),
       acoes: [
         TextButton(
           onPressed: ocupado ? null : aoIgnorar,
           child: const Text('Ignorar'),
         ),
-        FilledButton.tonal(
+        FilledButton(
           onPressed: ocupado ? null : aoConfirmar,
           child: const Text('Confirmar'),
         ),

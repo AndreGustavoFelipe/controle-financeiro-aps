@@ -138,9 +138,7 @@ class _Cartao extends StatelessWidget {
     return CartaoComAcoes(
       item: ItemDeLista(
         titulo: recorrencia.descricao,
-        subtitulo:
-            '${recorrencia.periodicidade.rotulo} · ${categoria.nome} · '
-            'desde ${formatarData(recorrencia.dataInicio)}',
+        subtitulo: '${recorrencia.periodicidade.rotulo} · ${categoria.nome}',
         icone: categoria.tipo.icone,
         tom: ativa ? categoria.tipo.tom : Tom.neutro,
         fim: ValorComSinal(
@@ -148,6 +146,10 @@ class _Cartao extends StatelessWidget {
           tipo: categoria.tipo,
           apagado: !ativa,
         ),
+      ),
+      detalhe: TextoSecundario(
+        'Desde ${formatarData(recorrencia.dataInicio)}',
+        icone: Icons.event_outlined,
       ),
       acoes: [
         if (ativa)

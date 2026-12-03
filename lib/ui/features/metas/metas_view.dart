@@ -51,11 +51,15 @@ class _Corpo extends StatelessWidget {
                 itemCount: vm.metas.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: Espacos.intermediario),
-                itemBuilder: (_, final i) => _Cartao(
-                  vm.metas[i],
-                  aoTocar: () =>
-                      _abrir(context, vm, Rotas.meta(vm.metas[i].meta.id)),
-                ),
+                itemBuilder: (_, final i) {
+                  final id = vm.metas[i].meta.id;
+                  return _Cartao(
+                    vm.metas[i],
+                    aoTocar: () => _abrir(context, vm, Rotas.meta(id)),
+                    aoAportar: () =>
+                        _abrir(context, vm, Rotas.meta(id, aportar: true)),
+                  );
+                },
               ),
       ),
     );
@@ -72,10 +76,11 @@ class _Corpo extends StatelessWidget {
 }
 
 class _Cartao extends StatelessWidget {
-  const _Cartao(this.item, {required this.aoTocar});
+  const _Cartao(this.item, {required this.aoTocar, required this.aoAportar});
 
   final MetaComProgresso item;
   final VoidCallback aoTocar;
+  final VoidCallback aoAportar;
 
   @override
   Widget build(final BuildContext context) {
@@ -136,6 +141,15 @@ class _Cartao extends StatelessWidget {
                   icone: Icons.event_outlined,
                 ),
             ],
+          ),
+          const SizedBox(height: Espacos.pequeno),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: OutlinedButton.icon(
+              onPressed: aoAportar,
+              icon: const Icon(Icons.add),
+              label: const Text('Aportar'),
+            ),
           ),
         ],
       ),

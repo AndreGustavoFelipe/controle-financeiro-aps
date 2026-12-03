@@ -7,20 +7,30 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class MetaView extends StatelessWidget {
-  const MetaView({required this.id, super.key});
+  const MetaView({required this.id, this.aportar = false, super.key});
 
   final int id;
+  final bool aportar;
 
   @override
   Widget build(final BuildContext context) =>
       ChangeNotifierProvider<MetaViewModel>(
         create: (_) => getIt<MetaViewModel>(param1: id)..ler(),
-        child: const _Corpo(),
+        child: _Corpo(aportar: aportar),
       );
 }
 
-class _Corpo extends StatelessWidget {
-  const _Corpo();
+class _Corpo extends StatefulWidget {
+  const _Corpo({required this.aportar});
+
+  final bool aportar;
+
+  @override
+  State<_Corpo> createState() => _CorpoState();
+}
+
+class _CorpoState extends State<_Corpo> {
+  late bool _aportarAoAbrir = widget.aportar;
 
   @override
   Widget build(final BuildContext context) {
@@ -32,6 +42,12 @@ class _Corpo extends StatelessWidget {
         if (registrou) mostrarSucesso(context, 'Aporte registrado.');
       },
     );
+    if (_aportarAoAbrir && vm.pronto) {
+      _aportarAoAbrir = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _aportar(context, vm);
+      });
+    }
     return TelaBase(
       titulo: vm.meta?.titulo ?? 'Meta',
       rodape: BotaoAcao(

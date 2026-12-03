@@ -371,6 +371,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('120,0%'), findsOneWidget);
     expect(find.text('R\$ 120,00 de R\$ 100,00'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Aportar'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Registrar'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '30');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Registrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aporte registrado.'), findsOneWidget);
+    expect(find.text('150,0%'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('R\$ 150,00 de R\$ 100,00'), findsOneWidget);
   });
 
   testWidgets('a análise abre pelo Mais', (final tester) async {
@@ -408,6 +424,8 @@ void main() {
 
     expect(find.text('Recorrência cadastrada.'), findsOneWidget);
     expect(find.text('Aluguel'), findsOneWidget);
+    expect(find.text('Mensal · Moradia'), findsOneWidget);
+    expect(find.text('Desde 01/12/2026'), findsOneWidget);
     expect(find.text('Encerrar'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -415,7 +433,8 @@ void main() {
 
     await tester.tap(find.text('Pendências'));
     await tester.pumpAndSettle();
-    expect(find.text('Prevista para 01/12/2026 · Moradia'), findsOneWidget);
+    expect(find.text('Prevista para 01/12/2026'), findsOneWidget);
+    expect(find.text('Moradia'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Confirmar'));
     await tester.pumpAndSettle();
     expect(find.text('Confirmar ocorrência'), findsOneWidget);

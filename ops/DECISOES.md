@@ -216,3 +216,13 @@ sessão pequena só para ler o uso a cada 3 min e gravar com `vigia.py atualizar
   privados os de uso único (`CartaoComAcoes`, faixa de alerta, `CampoDeSenha`). Detalhe da meta fora da
   `LinhaDeProgresso` (alinhamento pela base do valor). `ChipsDeCategoria` importa a classe `Categoria` do
   drift: primeiro import de `data/` em `ui/core`, aceito pela §3 como modelo de UI.
+- 03/12 — revisão final do redesign: APROVADO com 3 ressalvas visuais, corrigidas no polimento.
+  "Confirmar" da pendência virou botão cheio (ação principal) e "Ignorar" ficou secundário; o cartão da meta
+  ganhou "Aportar", que abre o detalhe já com a folha de aporte (opções: só o detalhe, 2 toques, ou detalhe
+  com a folha via `Rotas.meta(id, aportar:)` → `?aportar=1`, sem regra nova; seguida: a segunda, 1 toque;
+  impacto: mudança pequena no router, só um parâmetro de consulta); a data das recorrências e pendências
+  foi para uma linha própria (com `\n` ainda sobravam palavras soltas em 1,3×).
+- 03/12 — o executor do polimento rodou `dart format` e mexeu só na formatação de 6 arquivos fora do escopo
+  (ocorrencia_dao, ocorrencias_recorrencia, pendencia, ouvir_resultado, com_pendencias e o teste do service
+  de recorrência), quebrando o alinhamento dos comentários copiados da arquitetura. A reversão foi bloqueada
+  para ele pelas permissões, e a pai não a faz no lugar dele: ficam fora dos commits, para o André reverter.
