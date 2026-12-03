@@ -27,6 +27,12 @@ class CategoriasViewModel extends ChangeNotifier
 
   List<Categoria> get categoriasDoTipo => _categorias[_tipo] ?? const [];
 
+  List<Categoria> get ativasDoTipo =>
+      categoriasDoTipo.where((final c) => c.ativa).toList();
+
+  List<Categoria> get desativadasDoTipo =>
+      categoriasDoTipo.where((final c) => !c.ativa).toList();
+
   void alterarTipo(final TipoLancamento valor) {
     if (valor == _tipo) return;
     _tipo = valor;

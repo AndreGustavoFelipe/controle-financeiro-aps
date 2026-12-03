@@ -62,6 +62,27 @@ void main() {
     expect(naTela.ativa, isFalse);
   });
 
+  test('separa ativas e desativadas do tipo na ordem da lista', () async {
+    final vm = await criarVm();
+    final lazer = await categoria(db, ana, 'Lazer', TipoLancamento.despesa);
+
+    await vm.desativar.execute(lazer.id);
+
+    expect(vm.ativasDoTipo, hasLength(8));
+    expect(vm.ativasDoTipo.every((final c) => c.ativa), isTrue);
+    expect(vm.ativasDoTipo.any((final c) => c.id == lazer.id), isFalse);
+    expect(
+      vm.ativasDoTipo.map((final c) => c.id),
+      vm.categoriasDoTipo.where((final c) => c.ativa).map((final c) => c.id),
+    );
+    expect(vm.desativadasDoTipo.map((final c) => c.id), [lazer.id]);
+
+    vm.alterarTipo(TipoLancamento.receita);
+
+    expect(vm.desativadasDoTipo, isEmpty);
+    expect(vm.ativasDoTipo, hasLength(vm.categoriasDoTipo.length));
+  });
+
   test('desativar a categoria de outro usuário vira erro', () async {
     final vm = await criarVm();
 

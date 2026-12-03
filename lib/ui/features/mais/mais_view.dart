@@ -45,33 +45,63 @@ class _CorpoState extends State<_Corpo> {
     final vm = context.watch<MaisViewModel>();
     ouvirResultado(context, vm.sair);
     final pendencias = vm.erroLeitura == null ? vm.pendencias : null;
+    const preenchimento = EdgeInsets.symmetric(vertical: Espacos.pequeno);
     return TelaBase(
       titulo: 'Mais',
       child: ListView(
+        padding: const EdgeInsets.all(Espacos.medio),
         children: [
-          for (final (icone, titulo, rota) in const [
-            (Icons.category_outlined, 'Categorias', Rotas.categorias),
-            (Icons.repeat, 'Recorrências', Rotas.recorrencias),
-            (Icons.pending_actions_outlined, 'Pendências', Rotas.pendencias),
-            (Icons.insights_outlined, 'Análise de gastos', Rotas.analise),
-          ])
-            ListTile(
-              leading: Icon(icone),
-              title: Text(titulo),
-              trailing: rota == Rotas.pendencias && pendencias != null
-                  ? Badge.count(
-                      count: pendencias,
-                      isLabelVisible: pendencias > 0,
-                    )
-                  : null,
-              onTap: () => context.push<void>(rota),
+          CartaoSecao(
+            preenchimento: preenchimento,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (icone, titulo, subtitulo, rota) in const [
+                  (
+                    Icons.category_outlined,
+                    'Categorias',
+                    'Organize despesas e receitas',
+                    Rotas.categorias,
+                  ),
+                  (
+                    Icons.repeat,
+                    'Recorrências',
+                    'Lançamentos que se repetem',
+                    Rotas.recorrencias,
+                  ),
+                  (
+                    Icons.pending_actions_outlined,
+                    'Pendências',
+                    'Lançamentos a confirmar',
+                    Rotas.pendencias,
+                  ),
+                  (
+                    Icons.insights_outlined,
+                    'Análise de gastos',
+                    'Compare meses e veja a evolução',
+                    Rotas.analise,
+                  ),
+                ])
+                  _Opcao(
+                    icone: icone,
+                    titulo: titulo,
+                    subtitulo: subtitulo,
+                    contagem: rota == Rotas.pendencias ? pendencias : null,
+                    aoTocar: () => context.push<void>(rota),
+                  ),
+              ],
             ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Sair'),
-            enabled: !vm.sair.running,
-            onTap: () => _sair(context, vm),
+          ),
+          const SizedBox(height: Espacos.grande),
+          const CabecalhoDeSecao(titulo: 'Conta'),
+          const SizedBox(height: Espacos.pequeno),
+          CartaoSecao(
+            preenchimento: preenchimento,
+            child: ItemDeLista(
+              titulo: 'Sair',
+              icone: Icons.logout,
+              aoTocar: vm.sair.running ? null : () => _sair(context, vm),
+            ),
           ),
         ],
       ),
@@ -86,5 +116,44 @@ class _CorpoState extends State<_Corpo> {
       rotuloConfirmar: 'Sair',
     );
     if (confirmou) await vm.sair.execute();
+  }
+}
+
+class _Opcao extends StatelessWidget {
+  const _Opcao({
+    required this.icone,
+    required this.titulo,
+    required this.subtitulo,
+    required this.contagem,
+    required this.aoTocar,
+  });
+
+  final IconData icone;
+  final String titulo;
+  final String subtitulo;
+  final int? contagem;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(final BuildContext context) {
+    final contagem = this.contagem;
+    const seta = Icon(Icons.chevron_right);
+    final avisa = contagem != null && contagem > 0;
+    return ItemDeLista(
+      titulo: titulo,
+      subtitulo: subtitulo,
+      icone: icone,
+      tom: avisa ? Tom.aviso : Tom.marca,
+      fim: avisa
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Etiqueta(texto: '$contagem', tom: Tom.aviso),
+                seta,
+              ],
+            )
+          : seta,
+      aoTocar: aoTocar,
+    );
   }
 }

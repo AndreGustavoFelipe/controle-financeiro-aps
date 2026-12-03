@@ -59,35 +59,32 @@ class _CorpoState extends State<_Corpo> {
         pronto: vm.pronto,
         erro: vm.erroLeitura,
         aoTentarDeNovo: vm.ler,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(Espacos.medio),
-          children: [
-            CampoRotulado(
-              rotulo: 'Tipo',
-              child: SegmentedButton<TipoLancamento>(
-                segments: [
-                  for (final tipo in const [
-                    TipoLancamento.despesa,
-                    TipoLancamento.receita,
-                  ])
-                    ButtonSegment(value: tipo, label: Text(tipo.rotulo)),
-                ],
-                selected: {vm.tipo},
-                onSelectionChanged: (final escolhidos) =>
-                    vm.alterarTipo(escolhidos.first),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CampoRotulado(
+                rotulo: 'Tipo',
+                child: SeletorDeTipo(tipo: vm.tipo, aoMudar: vm.alterarTipo),
               ),
-            ),
-            CampoRotulado(
-              rotulo: 'Nome',
-              pendencia: vm.pendenciaDe(CampoNovaCategoria.nome),
-              child: TextField(
-                controller: _nome,
-                onChanged: vm.alterarNome,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.done,
+              CampoRotulado(
+                rotulo: 'Nome',
+                pendencia: vm.pendenciaDe(CampoNovaCategoria.nome),
+                child: TextField(
+                  controller: _nome,
+                  onChanged: vm.alterarNome,
+                  autofocus: true,
+                  decoration: const InputDecoration(hintText: 'Ex.: Academia'),
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (vm.pronto) vm.salvar.execute();
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

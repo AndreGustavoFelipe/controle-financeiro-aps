@@ -1,7 +1,6 @@
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/config/router.dart';
 import 'package:controle_financeiro/data/local/app_database.dart';
-import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/categorias/categorias_view_model.dart';
 import 'package:go_router/go_router.dart';
@@ -30,11 +29,13 @@ class _Corpo extends StatelessWidget {
       vm.desativar,
       aoOk: (_) => mostrarSucesso(context, 'Categoria desativada.'),
     );
-    final textos = Theme.of(context).textTheme;
+    final ativas = vm.ativasDoTipo;
+    final desativadas = vm.desativadasDoTipo;
     return TelaBase(
       titulo: 'Categorias',
       rodape: BotaoAcao(
         rotulo: 'Nova categoria',
+        icone: Icons.add,
         onPressed: () => _nova(context, vm),
       ),
       child: ConteudoOuErro(
@@ -49,45 +50,58 @@ class _Corpo extends StatelessWidget {
                 Espacos.medio,
                 Espacos.medio,
                 Espacos.medio,
-                0,
+                Espacos.pequeno,
               ),
-              child: CampoRotulado(
-                rotulo: 'Tipo',
-                child: SegmentedButton<TipoLancamento>(
-                  segments: [
-                    for (final tipo in const [
-                      TipoLancamento.despesa,
-                      TipoLancamento.receita,
-                    ])
-                      ButtonSegment(
-                        value: tipo,
-                        label: Text(tipo.rotuloPlural),
-                      ),
-                  ],
-                  selected: {vm.tipo},
-                  onSelectionChanged: (final escolhidos) =>
-                      vm.alterarTipo(escolhidos.first),
-                ),
+              child: SeletorDeTipo(
+                tipo: vm.tipo,
+                aoMudar: vm.alterarTipo,
+                plural: true,
               ),
             ),
             Expanded(
-              child: vm.categoriasDoTipo.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Nenhuma categoria de '
-                        '${vm.tipo.rotulo.toLowerCase()}',
-                        style: textos.bodyLarge,
-                      ),
+              child: ativas.isEmpty && desativadas.isEmpty
+                  ? EstadoVazio(
+                      icone: Icons.category_outlined,
+                      titulo:
+                          'Nenhuma categoria de '
+                          '${vm.tipo.rotulo.toLowerCase()}',
+                      mensagem: 'Toque em "Nova categoria" para criar uma.',
                     )
-                  : ListView.separated(
-                      itemCount: vm.categoriasDoTipo.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (_, final i) => _Item(
-                        vm.categoriasDoTipo[i],
-                        ocupado: vm.desativar.running,
-                        aoDesativar: () =>
-                            _desativar(context, vm, vm.categoriasDoTipo[i]),
+                  : ListView(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: Espacos.pequeno,
                       ),
+                      children: [
+                        for (final categoria in ativas)
+                          ItemDeLista(
+                            titulo: categoria.nome,
+                            icone: categoria.tipo.icone,
+                            tom: categoria.tipo.tom,
+                            fim: TextButton(
+                              onPressed: vm.desativar.running
+                                  ? null
+                                  : () => _desativar(context, vm, categoria),
+                              child: const Text('Desativar'),
+                            ),
+                          ),
+                        if (desativadas.isNotEmpty) ...[
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              Espacos.medio,
+                              Espacos.grande,
+                              Espacos.medio,
+                              Espacos.pequeno,
+                            ),
+                            child: CabecalhoDeSecao(titulo: 'Desativadas'),
+                          ),
+                          for (final categoria in desativadas)
+                            ItemDeLista(
+                              titulo: categoria.nome,
+                              icone: categoria.tipo.icone,
+                              fim: const Etiqueta(texto: 'Desativada'),
+                            ),
+                        ],
+                      ],
                     ),
             ),
           ],
@@ -112,32 +126,11 @@ class _Corpo extends StatelessWidget {
     final confirmou = await mostrarConfirmacao(
       context,
       titulo: 'Desativar a categoria ${categoria.nome}?',
-      mensagem: 'Ela continua nos lançamentos já feitos.',
+      mensagem:
+          'Ela deixa de aparecer em novos lançamentos e continua nos '
+          'lançamentos já feitos.',
       rotuloConfirmar: 'Desativar',
     );
     if (confirmou) await vm.desativar.execute(categoria.id);
   }
-}
-
-class _Item extends StatelessWidget {
-  const _Item(
-    this.categoria, {
-    required this.ocupado,
-    required this.aoDesativar,
-  });
-
-  final Categoria categoria;
-  final bool ocupado;
-  final VoidCallback aoDesativar;
-
-  @override
-  Widget build(final BuildContext context) => ListTile(
-    title: Text(categoria.nome),
-    trailing: categoria.ativa
-        ? TextButton(
-            onPressed: ocupado ? null : aoDesativar,
-            child: const Text('Desativar'),
-          )
-        : const Etiqueta(texto: 'Desativada'),
-  );
 }
