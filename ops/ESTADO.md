@@ -47,3 +47,16 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 - 02/12 D16: build Android de verificação (debug) — o app nunca tinha sido compilado para Android; necessário antes da entrega.
 - 02/12 Build Android debug OK (build/app/outputs/flutter-apk/app-debug.apk). Primeiro build falhou por falta do NDK 28.2: instalado em F:\dev\android-sdk (o Gradle também instalou CMake 3.22.1). Revisão final dos extras: REPROVADO → correção 9390e6d, analyze 0, testes 293/293. Tudo pronto (5 h 58%, semanal 35%). Push pendente até o André pedir (D14).
 - 02/12 Emulador: AEHD 2.2 instalado (André aceitou o UAC), AVD controle_financeiro (Android 15 x86_64, Pixel 6) em F:\dev\avd. APK release (60,5 MB) instalado e aberto: tela Entrar ok, sem erro no log.
+
+## Redesign (D18)
+
+| Onda | Sessão | Status | Semanal ao iniciar | Commit | Testes | Observação |
+|---|---|---|---|---|---|---|
+| 1 | design-base | PENDENTE | | | | |
+| 2 | design-conta | PENDENTE | | | | |
+| 2 | design-painel | PENDENTE | | | | |
+| 2 | design-lancamentos | PENDENTE | | | | |
+| 2 | design-orcamento | PENDENTE | | | | |
+| 3 | integração (pai) | PENDENTE | | | | |
+
+- 03/12 Vigia testado antes do redesign: autoteste 25/25; gate real libera filha com 5 h em 5%; gate simulado (limiar 1%, espera máxima 3 s) segurou e devolveu 2; ferramenta comum liberada; hook chamado há 1 s.

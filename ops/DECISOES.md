@@ -164,3 +164,20 @@ Formato: data — assunto. O que era. Impacto. Opções. Seguida.
 - 02/12 — "Sem prazo" na meta. Opções: Cancelar do calendário apaga ou botão próprio. Impacto: fechar o calendário sem querer não apaga o prazo. Seguida: X "Sem prazo" no campo.
 - 02/12 — barra de progresso repetida 3 vezes e TelaEmBreve sem uso. Seguida: componente `BarraDeProgresso` (Orçamento usa, visual igual); TelaEmBreve removida porque nenhuma rota usa mais (fica no histórico do git).
 - 02/12 — revisão final dos extras (REPROVADO, 1 ciclo de correção). `pendenciaDoValor` foi para `domain/model/valor.dart` (ui/helper e utils quebrariam as travas 1 e 7); lançamento usa a mesma função; comentário repetido saiu de 6 VMs (fica só a cópia literal da §6); nova trava 11 no teste de arquitetura: feature não importa feature (ADR-029).
+
+## D18 — Redesign
+Pedido do André (03/12): design intuitivo, moderno, fácil de usar, ótima experiência; sub-sessões que trabalham
+com subagentes, uma análise por tela; a pai guia até o fim, anota as decisões e vigia o uso; testar o vigia antes.
+Plano em specs/design/00-design-pai.md: onda 1 fundação (tema, componentes, navegação, direção visual) sozinha;
+onda 2 quatro sessões em paralelo, cada uma dona das suas pastas de feature; onda 3 integração e conferência
+visual no emulador. Só apresentação: regra, rota, banco e service não mudam.
+Resposta: A (André, 03/12): "o projeto subiu corretamente, mas agora preciso que tu trabalhe no design dele."
+- 03/12 — sub-sessões na mesma pasta ou em worktrees. Opções: worktree por sessão (exige merge das branches
+  no fim) ou mesma pasta com donos de arquivos separados. Impacto: na mesma pasta não há merge; o risco de
+  uma sessão pisar na outra fica coberto pela divisão de pastas. Seguida: mesma pasta, sem commit nas
+  sessões; a pai comita por sessão.
+- 03/12 — ferramenta de design. Opções: só código ou direção visual na ferramenta de design dos artifacts
+  antes. Seguida: a fundação monta a direção visual na ferramenta de design (se disponível na sessão) e
+  depois implementa; o guia fica em docs/design.md.
+- 03/12 — D16 no redesign. Conferir design exige ver a tela. Seguida: build de depuração com dados de
+  exemplo na fundação e na integração, com prints pelo adb.
