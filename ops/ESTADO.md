@@ -52,13 +52,14 @@ Status: PENDENTE, EM ANDAMENTO, BLOQUEADA (motivo), REDUZIDA (o que ficou em bre
 
 | Onda | Sessão | Status | Semanal ao iniciar | Commit | Testes | Observação |
 |---|---|---|---|---|---|---|
-| 1 | design-base | EM ANDAMENTO | 1% | | | |
-| 2 | design-conta | PENDENTE | | | | |
-| 2 | design-painel | PENDENTE | | | | |
-| 2 | design-lancamentos | PENDENTE | | | | |
-| 2 | design-orcamento | PENDENTE | | | | |
+| 1 | design-base | PRONTA | 1% | 62661a5 | 308 + 1 pulado | revisor APROVADO; quadro de design no artifact |
+| 2 | design-conta | EM ANDAMENTO | 8% | | | |
+| 2 | design-painel | EM ANDAMENTO | 8% | | | |
+| 2 | design-lancamentos | EM ANDAMENTO | 8% | | | |
+| 2 | design-orcamento | EM ANDAMENTO | 8% | | | |
 | 3 | integração (pai) | PENDENTE | | | | |
 
 - 03/12 Vigia testado antes do redesign: autoteste 25/25; gate real libera filha com 5 h em 5%; gate simulado (limiar 1%, espera máxima 3 s) segurou e devolveu 2; ferramenta comum liberada; hook chamado há 1 s.
 - 03/12 Emulador desligado a pedido do André (só liga quando ele pedir); design-base avisada; conferência visual por prints de teste de widget.
 - 03/12 AVD desativado de forma reversível (F:\dev\avd\controle_financeiro.ini → .ini.desligado) para ninguém ligar o emulador sem o André pedir. Para religar: renomear de volta.
+- 03/12 Onda 1 PRONTA (62661a5): analyze 0, 308 testes + 1 pulado (prints). 5 h 54%, semanal 8%. Onda 2 começa.
