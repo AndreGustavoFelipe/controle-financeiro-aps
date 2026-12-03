@@ -1,7 +1,7 @@
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/data/local/dao/ocorrencia_dao.dart';
-import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/partes_da_recorrencia.dart';
 import 'package:controle_financeiro/ui/features/recorrencias/pendencias_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +17,6 @@ class PendenciasView extends StatelessWidget {
         child: const _Corpo(),
       );
 }
-
-enum _Decisao { confirmar, ignorar }
 
 class _Corpo extends StatelessWidget {
   const _Corpo();
@@ -38,6 +36,7 @@ class _Corpo extends StatelessWidget {
       vm.ignorar,
       aoOk: (_) => mostrarSucesso(context, 'Ocorrência ignorada.'),
     );
+    final tema = Theme.of(context);
     final ocupado = vm.confirmar.running || vm.ignorar.running;
     return TelaBase(
       titulo: 'Pendências',
@@ -46,79 +45,115 @@ class _Corpo extends StatelessWidget {
         erro: vm.erroLeitura,
         aoTentarDeNovo: vm.ler,
         child: vm.pendentes.isEmpty
-            ? Center(
-                child: Text(
-                  'Não há ocorrências a confirmar',
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
+            ? const EstadoVazio(
+                icone: Icons.task_alt,
+                titulo: 'Não há ocorrências a confirmar',
+                mensagem: 'Quando uma recorrência vencer, ela aparece aqui.',
               )
-            : ListView.separated(
-                itemCount: vm.pendentes.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (_, final i) => _Item(
-                  vm.pendentes[i],
-                  aoTocar: ocupado
-                      ? null
-                      : () => _abrir(context, vm, vm.pendentes[i]),
-                ),
+            : ListView(
+                padding: const EdgeInsets.all(Espacos.medio),
+                children: [
+                  Text(
+                    'Confirme para registrar o lançamento ou ignore se não '
+                    'aconteceu.',
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  for (final pendente in vm.pendentes) ...[
+                    const SizedBox(height: Espacos.intermediario),
+                    _Cartao(
+                      pendente,
+                      ocupado: ocupado,
+                      aoConfirmar: () => _confirmar(context, vm, pendente),
+                      aoIgnorar: () => _ignorar(context, vm, pendente),
+                    ),
+                  ],
+                ],
               ),
       ),
     );
   }
 
-  Future<void> _abrir(
+  Future<void> _confirmar(
     final BuildContext context,
     final PendenciasViewModel vm,
     final OcorrenciaComRecorrencia pendente,
   ) async {
     vm.escolher(pendente);
-    final decisao = await showModalBottomSheet<_Decisao>(
+    final confirmou = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => ChangeNotifierProvider<PendenciasViewModel>.value(
         value: vm,
-        child: const _Folha(),
+        child: _Folha(pendente),
       ),
     );
-    switch (decisao) {
-      case _Decisao.confirmar:
-        await vm.confirmar.execute();
-      case _Decisao.ignorar:
-        await vm.ignorar.execute();
-      case null:
-    }
+    if (confirmou ?? false) await vm.confirmar.execute();
+  }
+
+  Future<void> _ignorar(
+    final BuildContext context,
+    final PendenciasViewModel vm,
+    final OcorrenciaComRecorrencia pendente,
+  ) async {
+    final confirmou = await mostrarConfirmacao(
+      context,
+      titulo: 'Ignorar esta ocorrência?',
+      mensagem: 'Ela sai da lista e não vira lançamento.',
+      rotuloConfirmar: 'Ignorar',
+    );
+    if (!confirmou) return;
+    vm.escolher(pendente);
+    await vm.ignorar.execute();
   }
 }
 
-class _Item extends StatelessWidget {
-  const _Item(this.pendente, {required this.aoTocar});
+class _Cartao extends StatelessWidget {
+  const _Cartao(
+    this.pendente, {
+    required this.ocupado,
+    required this.aoConfirmar,
+    required this.aoIgnorar,
+  });
 
   final OcorrenciaComRecorrencia pendente;
-  final VoidCallback? aoTocar;
+  final bool ocupado;
+  final VoidCallback aoConfirmar;
+  final VoidCallback aoIgnorar;
 
   @override
   Widget build(final BuildContext context) {
     final (:ocorrencia, :recorrencia, :categoria) = pendente;
-    final receita = categoria.tipo == TipoLancamento.receita;
-    return ListTile(
-      title: Text(recorrencia.descricao),
-      subtitle: Text(
-        '${formatarData(ocorrencia.dataPrevista)} · ${categoria.nome}',
+    return CartaoComAcoes(
+      item: ItemDeLista(
+        titulo: recorrencia.descricao,
+        subtitulo:
+            'Prevista para ${formatarData(ocorrencia.dataPrevista)} · '
+            '${categoria.nome}',
+        icone: categoria.tipo.icone,
+        tom: categoria.tipo.tom,
+        fim: ValorDoTipo(valor: recorrencia.valor, tipo: categoria.tipo),
       ),
-      trailing: Text(
-        formatarMoeda(recorrencia.valor),
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: receita ? context.cores.receita : context.cores.despesa,
+      acoes: [
+        TextButton(
+          onPressed: ocupado ? null : aoIgnorar,
+          child: const Text('Ignorar'),
         ),
-      ),
-      onTap: aoTocar,
+        FilledButton.tonal(
+          onPressed: ocupado ? null : aoConfirmar,
+          child: const Text('Confirmar'),
+        ),
+      ],
     );
   }
 }
 
 class _Folha extends StatefulWidget {
-  const _Folha();
+  const _Folha(this.pendente);
+
+  final OcorrenciaComRecorrencia pendente;
 
   @override
   State<_Folha> createState() => _FolhaState();
@@ -145,6 +180,7 @@ class _FolhaState extends State<_Folha> {
   @override
   Widget build(final BuildContext context) {
     final vm = context.watch<PendenciasViewModel>();
+    final tema = Theme.of(context);
     final data = vm.data;
     return SafeArea(
       child: SingleChildScrollView(
@@ -157,15 +193,19 @@ class _FolhaState extends State<_Folha> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text('Confirmar ocorrência', style: tema.textTheme.titleLarge),
+            const SizedBox(height: Espacos.minimo),
             Text(
-              'Confirmar ocorrência',
-              style: Theme.of(context).textTheme.titleLarge,
+              widget.pendente.recorrencia.descricao,
+              style: tema.textTheme.bodyMedium?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
             ),
-            const SizedBox(height: Espacos.medio),
+            const SizedBox(height: Espacos.grande),
             CampoRotulado(
               rotulo: 'Valor',
               pendencia: vm.pendenciaDe(CampoOcorrencia.valor),
-              child: CampoDecimal(
+              child: CampoDeValorEmDestaque(
                 controller: _valor,
                 aoMudar: (final valor) =>
                     vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
@@ -173,47 +213,18 @@ class _FolhaState extends State<_Folha> {
             ),
             CampoRotulado(
               rotulo: 'Data',
-              child: Semantics(
-                button: true,
-                child: InkWell(
-                  onTap: data == null ? null : () => _escolherData(vm, data),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      suffixIcon: Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(data == null ? '' : formatarData(data)),
-                  ),
-                ),
-              ),
+              child: CampoDeData(data: data, aoEscolher: vm.alterarData),
             ),
-            const SizedBox(height: Espacos.medio),
+            const SizedBox(height: Espacos.pequeno),
             BotaoAcao(
               rotulo: 'Confirmar',
               bloqueio: vm.bloqueioDe(AcaoOcorrencia.confirmar),
               aoBloqueado: () => vm.tentar(AcaoOcorrencia.confirmar),
-              onPressed: () => Navigator.of(context).pop(_Decisao.confirmar),
-            ),
-            const SizedBox(height: Espacos.pequeno),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(_Decisao.ignorar),
-              child: const Text('Ignorar'),
+              onPressed: () => Navigator.of(context).pop(true),
             ),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _escolherData(
-    final PendenciasViewModel vm,
-    final DateTime atual,
-  ) async {
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: atual,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (escolhida != null) vm.alterarData(escolhida);
   }
 }

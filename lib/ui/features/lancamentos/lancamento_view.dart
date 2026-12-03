@@ -1,4 +1,5 @@
 import 'package:controle_financeiro/config/dependencies.dart';
+import 'package:controle_financeiro/data/local/app_database.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/lancamentos/lancamento_view_model.dart';
 import 'package:controle_financeiro/utils/formato.dart';
@@ -117,61 +118,133 @@ class _FormularioState extends State<_Formulario> {
   @override
   Widget build(final BuildContext context) {
     final vm = context.watch<LancamentoViewModel>();
-    return ListView(
-      padding: const EdgeInsets.all(Espacos.medio),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CampoRotulado(
-          rotulo: 'Tipo',
-          child: SeletorDeTipo(tipo: vm.tipo, aoMudar: vm.alterarTipo),
-        ),
-        CampoRotulado(
-          rotulo: 'Valor',
-          pendencia: vm.pendenciaDe(CampoLancamento.valor),
-          child: CampoDecimal(
-            controller: _valor,
-            aoMudar: (final valor) =>
-                vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Espacos.medio,
+            Espacos.medio,
+            Espacos.medio,
+            0,
+          ),
+          child: CampoRotulado(
+            rotulo: 'Tipo',
+            child: SeletorDeTipo(tipo: vm.tipo, aoMudar: vm.alterarTipo),
           ),
         ),
-        CampoRotulado(
-          rotulo: 'Data',
-          child: CampoDeData(data: vm.data, aoEscolher: vm.alterarData),
-        ),
-        CampoRotulado(
-          rotulo: 'Categoria',
-          pendencia: vm.pendenciaDe(CampoLancamento.categoria),
-          child: DropdownButtonFormField<int>(
-            // O campo guarda a escolha consigo: a chave por tipo o recria
-            // vazio quando a VM limpa a categoria.
-            key: ValueKey(vm.tipo),
-            initialValue: vm.categoriaId,
-            isExpanded: true,
-            hint: const Text('Escolha a categoria'),
-            items: [
-              for (final categoria in vm.categoriasDoTipo)
-                DropdownMenuItem(
-                  value: categoria.id,
-                  child: Text(
-                    categoria.ativa
-                        ? categoria.nome
-                        : '${categoria.nome} (desativada)',
-                  ),
-                ),
-            ],
-            onChanged: vm.alterarCategoria,
-          ),
-        ),
-        CampoRotulado(
-          rotulo: 'Descrição (opcional)',
-          pendencia: vm.pendenciaDe(CampoLancamento.descricao),
-          child: TextField(
-            controller: _descricao,
-            onChanged: vm.alterarDescricao,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.done,
-          ),
+        Expanded(
+          child: _Campos(valor: _valor, descricao: _descricao),
         ),
       ],
     );
   }
+}
+
+class _Campos extends StatelessWidget {
+  const _Campos({required this.valor, required this.descricao});
+
+  final TextEditingController valor;
+  final TextEditingController descricao;
+
+  @override
+  Widget build(final BuildContext context) {
+    final vm = context.watch<LancamentoViewModel>();
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        Espacos.medio,
+        0,
+        Espacos.medio,
+        Espacos.medio,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CampoRotulado(
+            rotulo: 'Valor',
+            pendencia: vm.pendenciaDe(CampoLancamento.valor),
+            child: _ValorGrande(
+              child: CampoDecimal(
+                controller: valor,
+                aoMudar: (final lido) =>
+                    vm.alterarValor(lido, vazio: valor.text.trim().isEmpty),
+              ),
+            ),
+          ),
+          CampoRotulado(
+            rotulo: 'Data',
+            child: CampoDeData(data: vm.data, aoEscolher: vm.alterarData),
+          ),
+          CampoRotulado(
+            rotulo: 'Categoria',
+            pendencia: vm.pendenciaDe(CampoLancamento.categoria),
+            child: _ChipsDeCategoria(
+              categorias: vm.categoriasDoTipo,
+              escolhida: vm.categoriaId,
+              aoEscolher: vm.alterarCategoria,
+            ),
+          ),
+          CampoRotulado(
+            rotulo: 'Descrição (opcional)',
+            pendencia: vm.pendenciaDe(CampoLancamento.descricao),
+            child: TextField(
+              controller: descricao,
+              onChanged: vm.alterarDescricao,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// O CampoDecimal desenha o texto, a dica e o "R$" em bodyLarge; trocar esse
+// estilo aqui deixa os três grandes sem mexer no componente.
+class _ValorGrande extends StatelessWidget {
+  const _ValorGrande({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(final BuildContext context) {
+    final tema = Theme.of(context);
+    return Theme(
+      data: tema.copyWith(
+        textTheme: tema.textTheme.copyWith(
+          bodyLarge: context.tipografia.valorMedio,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _ChipsDeCategoria extends StatelessWidget {
+  const _ChipsDeCategoria({
+    required this.categorias,
+    required this.escolhida,
+    required this.aoEscolher,
+  });
+
+  final List<Categoria> categorias;
+  final int? escolhida;
+  final ValueChanged<int> aoEscolher;
+
+  @override
+  Widget build(final BuildContext context) => Wrap(
+    spacing: Espacos.pequeno,
+    runSpacing: Espacos.pequeno,
+    children: [
+      for (final categoria in categorias)
+        ChoiceChip(
+          label: Text(
+            categoria.ativa ? categoria.nome : '${categoria.nome} (desativada)',
+          ),
+          selected: categoria.id == escolhida,
+          onSelected: (_) => aoEscolher(categoria.id),
+        ),
+    ],
+  );
 }

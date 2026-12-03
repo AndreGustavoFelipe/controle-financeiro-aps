@@ -19,6 +19,14 @@ class RecorrenciasViewModel extends ChangeNotifier
 
   List<RecorrenciaComCategoria> _recorrencias = const [];
   List<RecorrenciaComCategoria> get recorrencias => _recorrencias;
+  List<RecorrenciaComCategoria> get ativas => [
+    for (final item in _recorrencias)
+      if (item.recorrencia.ativa) item,
+  ];
+  List<RecorrenciaComCategoria> get encerradas => [
+    for (final item in _recorrencias)
+      if (!item.recorrencia.ativa) item,
+  ];
   bool _pronto = false;
   bool get pronto => _pronto;
 

@@ -7,6 +7,7 @@ import 'package:decimal/decimal.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../../../apoio/conta.dart';
 import '../../../apoio/lancamentos.dart';
@@ -16,6 +17,8 @@ void main() {
   late Conta conta;
   late Categoria alimentacao;
   late Categoria transporte;
+
+  setUpAll(() => initializeDateFormatting('pt_BR'));
 
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
@@ -48,6 +51,7 @@ void main() {
   Future<LancamentosViewModel> criarVm() async {
     final vm = LancamentosViewModel(
       servico: criarLancamentos(db, conta.sessao),
+      agora: () => agoraFixo,
     );
     addTearDown(vm.dispose);
     await vm.ler();
@@ -122,5 +126,71 @@ void main() {
 
     expect(vm.itens, isEmpty);
     expect(vm.filtrando, isTrue);
+  });
+
+  test(
+    'agrupa por dia, do mais novo ao mais velho, com o rótulo do dia',
+    () async {
+      final servico = criarLancamentos(db, conta.sessao);
+      for (final data in [
+        DateTime(2026, 12, 1),
+        DateTime(2026, 12, 1),
+        DateTime(2026, 11, 30),
+        DateTime(2025, 12, 2),
+      ]) {
+        await servico.registrar(
+          tipo: TipoLancamento.despesa,
+          categoriaId: alimentacao.id,
+          valor: Decimal.one,
+          data: data,
+        );
+      }
+      final vm = await criarVm();
+
+      expect(vm.grupos.map((final g) => g.rotulo), [
+        'Hoje',
+        'Ontem',
+        'Sexta-feira, 20 de novembro',
+        'Terça-feira, 10 de novembro',
+        'Sábado, 31 de outubro',
+        '2 de dezembro de 2025',
+      ]);
+      expect(vm.grupos.first.itens, hasLength(2));
+      expect(vm.grupos.expand((final g) => g.itens), hasLength(7));
+    },
+  );
+
+  test('a categoria escolhida acompanha o filtro', () async {
+    final vm = await criarVm();
+    expect(vm.categoriaEscolhida, isNull);
+
+    vm.alterarCategoria(transporte.id);
+
+    expect(vm.categoriaEscolhida?.nome, 'Transporte');
+  });
+
+  test('limpar os filtros tira período e categoria numa leitura só', () async {
+    final vm = await criarVm();
+    var aplicado = esperarItensNovos(vm);
+    vm
+      ..alterarPeriodo(DateTime(2026, 11), DateTime(2026, 11, 30))
+      ..alterarCategoria(transporte.id);
+    await aplicado;
+    expect(vm.itens, hasLength(1));
+
+    var leituras = 0;
+    void contar() => leituras++;
+    aplicado = esperarItensNovos(vm);
+    vm.limparFiltros();
+    vm.addListener(contar);
+    await aplicado;
+    vm.removeListener(contar);
+
+    expect(vm.filtrando, isFalse);
+    expect(vm.de, isNull);
+    expect(vm.ate, isNull);
+    expect(vm.categoriaEscolhida, isNull);
+    expect(vm.itens, hasLength(3));
+    expect(leituras, 1);
   });
 }

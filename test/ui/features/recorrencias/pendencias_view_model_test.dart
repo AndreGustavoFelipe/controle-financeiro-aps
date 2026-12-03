@@ -98,10 +98,7 @@ void main() {
     await vm.confirmar.execute();
 
     expect((vm.confirmar.result! as Ok<bool>).value, isFalse);
-    expect(
-      vm.pendenciaDe(CampoOcorrencia.valor)?.mensagem,
-      'Informe o valor',
-    );
+    expect(vm.pendenciaDe(CampoOcorrencia.valor)?.mensagem, 'Informe o valor');
     expect(await db.select(db.lancamentos).get(), isEmpty);
   });
 

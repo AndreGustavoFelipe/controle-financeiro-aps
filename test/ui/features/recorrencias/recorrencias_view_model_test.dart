@@ -47,6 +47,20 @@ void main() {
     expect(vm.recorrencias.single.recorrencia.ativa, isFalse);
   });
 
+  test('separa as ativas das encerradas', () async {
+    final vm = RecorrenciasViewModel(servico: servico);
+    await vm.ler();
+    expect(vm.ativas.map((final i) => i.recorrencia.descricao), ['Streaming']);
+    expect(vm.encerradas, isEmpty);
+
+    await vm.encerrar.execute(vm.ativas.single.recorrencia.id);
+
+    expect(vm.ativas, isEmpty);
+    expect(vm.encerradas.map((final i) => i.recorrencia.descricao), [
+      'Streaming',
+    ]);
+  });
+
   test('recorrência inexistente vira erro', () async {
     final vm = RecorrenciasViewModel(servico: servico);
     await vm.ler();

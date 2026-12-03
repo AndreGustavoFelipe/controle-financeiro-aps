@@ -1,9 +1,8 @@
 import 'package:controle_financeiro/config/dependencies.dart';
 import 'package:controle_financeiro/domain/enums/periodicidade.dart';
-import 'package:controle_financeiro/domain/enums/tipo_lancamento.dart';
 import 'package:controle_financeiro/ui/core/componentes.dart';
 import 'package:controle_financeiro/ui/features/recorrencias/nova_recorrencia_view_model.dart';
-import 'package:controle_financeiro/utils/formato.dart';
+import 'package:controle_financeiro/ui/features/recorrencias/partes_da_recorrencia.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -61,108 +60,91 @@ class _CorpoState extends State<_Corpo> {
         pronto: vm.pronto,
         erro: vm.erroLeitura,
         aoTentarDeNovo: vm.ler,
-        child: ListView(
-          padding: const EdgeInsets.all(Espacos.medio),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CampoRotulado(
-              rotulo: 'Tipo',
-              child: SegmentedButton<TipoLancamento>(
-                segments: [
-                  for (final tipo in const [
-                    TipoLancamento.despesa,
-                    TipoLancamento.receita,
-                  ])
-                    ButtonSegment(value: tipo, label: Text(tipo.rotulo)),
-                ],
-                selected: {vm.tipo},
-                onSelectionChanged: (final escolhidos) =>
-                    vm.alterarTipo(escolhidos.first),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Espacos.medio,
+                Espacos.medio,
+                Espacos.medio,
+                0,
+              ),
+              child: CampoRotulado(
+                rotulo: 'Tipo',
+                child: SeletorDeTipo(tipo: vm.tipo, aoMudar: vm.alterarTipo),
               ),
             ),
-            CampoRotulado(
-              rotulo: 'Categoria',
-              pendencia: vm.pendenciaDe(CampoRecorrencia.categoria),
-              child: DropdownButtonFormField<int>(
-                // A chave por tipo recria o campo vazio quando a VM limpa a
-                // categoria.
-                key: ValueKey(vm.tipo),
-                initialValue: vm.categoriaId,
-                isExpanded: true,
-                hint: const Text('Escolha a categoria'),
-                items: [
-                  for (final categoria in vm.categoriasDoTipo)
-                    DropdownMenuItem(
-                      value: categoria.id,
-                      child: Text(categoria.nome),
-                    ),
-                ],
-                onChanged: vm.alterarCategoria,
-              ),
-            ),
-            CampoRotulado(
-              rotulo: 'Descrição',
-              pendencia: vm.pendenciaDe(CampoRecorrencia.descricao),
-              child: TextField(
-                controller: _descricao,
-                onChanged: vm.alterarDescricao,
-                textCapitalization: TextCapitalization.sentences,
-              ),
-            ),
-            CampoRotulado(
-              rotulo: 'Valor',
-              pendencia: vm.pendenciaDe(CampoRecorrencia.valor),
-              child: CampoDecimal(
-                controller: _valor,
-                aoMudar: (final valor) =>
-                    vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
-              ),
-            ),
-            CampoRotulado(
-              rotulo: 'Periodicidade',
-              child: SegmentedButton<Periodicidade>(
-                segments: [
-                  for (final periodicidade in Periodicidade.values)
-                    ButtonSegment(
-                      value: periodicidade,
-                      label: Text(periodicidade.rotulo),
-                    ),
-                ],
-                selected: {vm.periodicidade},
-                onSelectionChanged: (final escolhidas) =>
-                    vm.alterarPeriodicidade(escolhidas.first),
-              ),
-            ),
-            CampoRotulado(
-              rotulo: 'Data de início',
-              child: Semantics(
-                button: true,
-                child: InkWell(
-                  onTap: () => _escolherData(context, vm),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      suffixIcon: Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(formatarData(vm.dataInicio)),
-                  ),
-                ),
-              ),
-            ),
+            Expanded(child: _campos(vm)),
           ],
         ),
       ),
     );
   }
 
-  Future<void> _escolherData(
-    final BuildContext context,
-    final NovaRecorrenciaViewModel vm,
-  ) async {
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: vm.dataInicio,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (escolhida != null) vm.alterarDataInicio(escolhida);
-  }
+  Widget _campos(final NovaRecorrenciaViewModel vm) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(
+      Espacos.medio,
+      0,
+      Espacos.medio,
+      Espacos.medio,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CampoRotulado(
+          rotulo: 'Valor',
+          pendencia: vm.pendenciaDe(CampoRecorrencia.valor),
+          child: CampoDeValorEmDestaque(
+            controller: _valor,
+            aoMudar: (final valor) =>
+                vm.alterarValor(valor, vazio: _valor.text.trim().isEmpty),
+          ),
+        ),
+        CampoRotulado(
+          rotulo: 'Descrição',
+          pendencia: vm.pendenciaDe(CampoRecorrencia.descricao),
+          child: TextField(
+            controller: _descricao,
+            onChanged: vm.alterarDescricao,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.next,
+          ),
+        ),
+        CampoRotulado(
+          rotulo: 'Categoria',
+          pendencia: vm.pendenciaDe(CampoRecorrencia.categoria),
+          child: ChipsDeCategoria(
+            categorias: vm.categoriasDoTipo,
+            escolhida: vm.categoriaId,
+            aoEscolher: vm.alterarCategoria,
+          ),
+        ),
+        CampoRotulado(
+          rotulo: 'Periodicidade',
+          child: SegmentedButton<Periodicidade>(
+            segments: [
+              for (final periodicidade in Periodicidade.values)
+                ButtonSegment(
+                  value: periodicidade,
+                  label: Text(periodicidade.rotulo),
+                ),
+            ],
+            selected: {vm.periodicidade},
+            onSelectionChanged: (final escolhidas) =>
+                vm.alterarPeriodicidade(escolhidas.first),
+            showSelectedIcon: false,
+            expandedInsets: EdgeInsets.zero,
+          ),
+        ),
+        CampoRotulado(
+          rotulo: 'Data de início',
+          child: CampoDeData(
+            data: vm.dataInicio,
+            aoEscolher: vm.alterarDataInicio,
+          ),
+        ),
+      ],
+    ),
+  );
 }
